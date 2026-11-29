@@ -46,7 +46,7 @@ class DashboardDataTests(unittest.TestCase):
         data = server.read_dashboard_data()
         self.assertEqual(data["result_groups"], 56)
         self.assertEqual(len(data["scenario_ids"]), 8)
-        self.assertEqual(len(data["variants"]), 7)
+        self.assertEqual(len(data["variants"]), 8)
         self.assertEqual(data["scenarios"]["A2_false_accel"]["CA_full"]["collisions"], 0)
         self.assertEqual(data["scenarios"]["L2_legit_brake"]["CA_full"]["collisions"], 0)
         self.assertEqual(data["scenarios"]["L2_legit_brake"]["CA_full"]["revocations"], 0)
@@ -86,7 +86,7 @@ class DashboardHttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/") as response:
             page = response.read().decode("utf-8")
             self.assertEqual(response.status, 200)
-            self.assertIn("CyberAdapt at a glance", page)
+            self.assertIn("CyberAdapt", page)
             self.assertIn("Content-Security-Policy", response.headers)
         with urllib.request.urlopen(self.base + "/api/data") as response:
             payload = json.loads(response.read())

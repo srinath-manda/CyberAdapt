@@ -17,6 +17,7 @@ CFG = {  # defence variants
  "CA_full":      dict(gate=True, trust="graded", dynh=True,  revoke=True,  enhanced_checks=True),
  "CA_norevoke":  dict(gate=True, trust="graded", dynh=True,  revoke=False, enhanced_checks=True),
  "CA_fixedh":    dict(gate=True, trust="graded", dynh=False, revoke=True,  enhanced_checks=True),
+ "CA_noconsist": dict(gate=True, trust="graded", dynh=True,  revoke=True,  enhanced_checks=True, consistency=False),  # ablation for the paper
 }
 def w_of_S(S): return max(W_MIN, min(1.0, (1 + math.exp(-ALPHA*BETA)) / (1 + math.exp(ALPHA*(S - BETA)))))
 def leader_profile(t, scen):
@@ -116,7 +117,7 @@ def run(cfgname, scen, seed, trace=False):
                         a_from_v = (p["v"] - pp["v"]) / dts; inc = abs(p["a"] - a_from_v)
                         zc = min(1.0, max(0.0, (inc/1.2 - 1)/(KAPPA - 1)))
                 zV = min(1.0, max(0.0, (dv/DV_LIM - 1)/(KAPPA - 1)))
-                z = max(zJ, zV, zc)
+                z = max(zJ, zV, zc if cfg.get("consistency", True) else 0.0)
                 prevp[i] = p
                 S[i] = max(z, RHO*S[i]) if cfg["trust"] == "graded" else S[i]
                 if cfg["trust"] == "binary" and (z >= 0.1): viol_time[i] = t

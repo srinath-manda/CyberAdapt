@@ -51,6 +51,7 @@ CFG = {
     "CA_full":          dict(gate=True,  trust="graded", dynh=True,  revoke=True,  enhanced_checks=True, crypto=True),
     "CA_norevoke":      dict(gate=True,  trust="graded", dynh=True,  revoke=False, enhanced_checks=True, crypto=True),
     "CA_fixedh":        dict(gate=True,  trust="graded", dynh=False, revoke=True,  enhanced_checks=True, crypto=True),
+    "CA_noconsist":     dict(gate=True,  trust="graded", dynh=True,  revoke=True,  enhanced_checks=True, consistency=False, crypto=True),
 }
 
 
@@ -353,9 +354,8 @@ def run(cfgname, scen, seed, trace=False):
                 if pp is not None and 0.05 < p["ts"] - pp["ts"] < 0.35:
                     dts = p["ts"] - pp["ts"]
                     J = abs(p["a"] - pp["a"]) / dts
-                    # Bug 5 fix: Leader exemption - use higher threshold for leader (src=0)
-                    J_threshold = J_LIM * 2.5 if p["src"] == 0 else J_LIM
-                    zJ = min(1.0, max(0.0, (J/J_threshold - 1)/(KAPPA - 1)))
+                    # Jerk plausibility check
+                    zJ = min(1.0, max(0.0, (J/J_LIM - 1)/(KAPPA - 1)))
                     if cfg.get("enhanced_checks", False):
                         arep[i].append((p["ts"], p["a"]))
                         arep[i] = [z_ for z_ in arep[i] if z_[0] > p["ts"] - 0.5]
@@ -371,7 +371,7 @@ def run(cfgname, scen, seed, trace=False):
                         zc = min(1.0, max(0.0, (inc/1.2 - 1)/(KAPPA - 1)))
 
                 zV = min(1.0, max(0.0, (dv/DV_LIM - 1)/(KAPPA - 1)))
-                z = max(zJ, zV, zc)
+                z = max(zJ, zV, zc if cfg.get("consistency", True) else 0.0)
                 prevp[i] = p
                 S[i] = max(z, RHO*S[i]) if cfg["trust"] == "graded" else S[i]
                 if cfg["trust"] == "binary" and (z >= 0.1): viol_time[i] = t
@@ -655,9 +655,8 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
                 if pp is not None and 0.05 < p["ts"] - pp["ts"] < 0.35:
                     dts = p["ts"] - pp["ts"]
                     J = abs(p["a"] - pp["a"]) / dts
-                    # Bug 5 fix: Leader exemption - use higher threshold for leader (src=0)
-                    J_threshold = J_LIM * 2.5 if p["src"] == 0 else J_LIM
-                    zJ = min(1.0, max(0.0, (J/J_threshold - 1)/(KAPPA - 1)))
+                    # Jerk plausibility check
+                    zJ = min(1.0, max(0.0, (J/J_LIM - 1)/(KAPPA - 1)))
                     if cfg.get("enhanced_checks", False):
                         arep[i].append((p["ts"], p["a"]))
                         arep[i] = [z_ for z_ in arep[i] if z_[0] > p["ts"] - 0.5]
@@ -673,7 +672,7 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
                         zc = min(1.0, max(0.0, (inc/1.2 - 1)/(KAPPA - 1)))
 
                 zV = min(1.0, max(0.0, (dv/DV_LIM - 1)/(KAPPA - 1)))
-                z = max(zJ, zV, zc)
+                z = max(zJ, zV, zc if cfg.get("consistency", True) else 0.0)
                 prevp[i] = p
                 S[i] = max(z, RHO*S[i]) if cfg["trust"] == "graded" else S[i]
                 if cfg["trust"] == "binary" and (z >= 0.1): viol_time[i] = t
