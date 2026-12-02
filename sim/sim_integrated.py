@@ -160,22 +160,36 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
                      enrollment=None):
     """
     Run the four-stage crypto gate (Algorithm 1) on a received packet:
-      1. Freshness window (|t - ts| <= 200 ms)
-      2. Bloom filter revocation check
-      3. RSU certificate + ZK-TAT proof verification (native Ristretto255 or Python fallback)
-      4. H-PO policy tag + payload MAC + monotonic sequence number check
+      1. Payload MAC + monotonic sequence number check (cheap, prevents DoS)
+      2. Bloom filter revocation check (sub-microsecond)
+      3. RSU certificate + ZK-TAT proof verification (expensive: native Ristretto255 or Python fallback)
+      4. H-PO policy tag match
     """
     src = p.get("src", -1)
     cred_id = p.get("cred_id", str(src))
     ts = p.get("ts", 0.0)
     freshness_ok = abs(t - ts) <= 0.2
 
-    # Stage 1 — Bloom revocation check
+    # Stage 1 — Payload MAC + Sequence number check (CHEAP, run FIRST to prevent DoS)
+    seq = p.get("seq", 0)
+    replay_detected = (not freshness_ok) or (src in last_seq and seq <= last_seq[src])
+
+    payload_mac = p.get("payload_mac")
+    if payload_mac is not None:
+        v = p.get("v", 0.0)
+        a = p.get("a", 0.0)
+        payload_str = f"{ts}|{v}|{a}|{seq}"
+        expected_mac = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
+        payload_valid = hmac.compare_digest(payload_mac, expected_mac)
+    else:
+        payload_valid = False
+
+    # Stage 2 — Bloom revocation check (sub-microsecond)
     t0 = time.perf_counter()
     bloom_hit = bloom.is_revoked(cred_id)
     bloom_us = (time.perf_counter() - t0) * 1e6
 
-    # Stage 2 — RSU cert + ZK-TAT verify
+    # Stage 3 — RSU cert + ZK-TAT verify (EXPENSIVE, run AFTER cheap checks)
     token = p.get("token")
     prove_us = p.get("prove_us", 0.0) if prove_us_override is None else prove_us_override
     pkt_ctx = _packet_context(p)
@@ -210,7 +224,7 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
             zktat_pass = False
         zktat_verify_us = (time.perf_counter() - t0) * 1e6
 
-    # Stage 3 — H-PO match
+    # Stage 4 — H-PO policy match
     hpo_tag = p.get("hpo_tag")
     if hpo_tag is None:
         hpo_pass = False
@@ -222,20 +236,6 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
         except Exception:
             hpo_pass = False
         hpo_us = (time.perf_counter() - t0) * 1e6
-
-    # Stage 4 — Sequence number freshness + Payload integrity MAC
-    seq = p.get("seq", 0)
-    replay_detected = (not freshness_ok) or (src in last_seq and seq <= last_seq[src])
-
-    payload_mac = p.get("payload_mac")
-    if payload_mac is not None:
-        v = p.get("v", 0.0)
-        a = p.get("a", 0.0)
-        payload_str = f"{ts}|{v}|{a}|{seq}"
-        expected_mac = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
-        payload_valid = hmac.compare_digest(payload_mac, expected_mac)
-    else:
-        payload_valid = False
 
     # Final acceptance: all stages must pass BEFORE updating last_seq (prevents unauthenticated seq DoS)
     accepted = (

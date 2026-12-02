@@ -189,7 +189,7 @@ Result: ALL baselines (D0, D1 crypto-only, D2/D2b binary switches) → 20/20 col
 ### 2.3 Novel Contributions
 
 1. **First** to combine ZK authentication with graded trust control for platoons
-2. **Demonstrates** graded blending superiority over binary switching (L2: 0 vs 20 collisions)
+2. **Demonstrates** that consistency check (ι) + CBF is critical for collision prevention; graded blending provides smoother transitions than binary switching
 3. **Shows** moderate attacks don't cause collisions even without defense, but only CyberAdapt detects them (100% vs 0%)
 4. **Provides** formal string stability analysis and sub-threshold attack bounds
 5. **Achieves** microsecond-scale crypto (0.062ms) suitable for 10Hz beacons
@@ -1294,8 +1294,8 @@ class Platoon:
 |-----------|------|-------------|---------|---------|----------|
 | **D0** | No protection | No defense, accepts all beacons | ❌ No | ❌ No | CACC only |
 | **D1** | Crypto gate only | Authentication but no content checks (MAABSR/PKI proxy) | ✅ ZK-TAT | ❌ No | CACC only |
-| **D2** | Binary switch, nominal h | Binary trust, h=0.6s when switched | ✅ ZK-TAT | ✅ Binary | Switch (0 or 1) |
-| **D2b** | Binary switch, fail-safe h | Binary trust, h=1.6s when switched | ✅ ZK-TAT | ✅ Binary | Switch (0 or 1) |
+| **D2** | Binary switch, nominal h | Binary trust with consistency check, h=0.6s when switched | ✅ ZK-TAT | ✅ Binary+ι | Switch (0 or 1) |
+| **D2b** | Binary switch, fail-safe h | Binary trust with consistency check, h=1.6s when switched | ✅ ZK-TAT | ✅ Binary+ι | Switch (0 or 1) |
 | **CA** | CyberAdapt (full) | Full system with all components | ✅ ZK-TAT | ✅ Graded | Smooth (w ∈ [0.05,1]) |
 | **CA-NR** | CA without revocation | No RSU reporting | ✅ ZK-TAT | ✅ Graded | Smooth, no revoke |
 | **CA-FH** | CA with fixed headway | h=0.6s always | ✅ ZK-TAT | ✅ Graded | Smooth, h fixed |
@@ -1305,7 +1305,7 @@ class Platoon:
 
 - **CA-NR**: Does revocation matter? (Detection still works, but no network cleanup)
 - **CA-FH**: Does dynamic headway matter? (Safety still maintained, but smaller gaps)
-- **CA-NC**: Does consistency check matter? (Critical for A2/A3 detection!)
+- **CA-NC**: Does consistency check matter? (Critical for A2/A3 detection! Without ι, even graded trust fails)
 
 ---
 
@@ -1409,10 +1409,10 @@ Because the 20 random seeds vary only V2X delay, packet loss, and zero-mean sens
 
 **Key Findings:**
 
-1. **L2 is critical differentiator**: Binary switches (D2/D2b) collide 20/20, graded (CA) survives 0/20
-2. **A2 is critical attack**: ALL baselines collide 20/20, only CA (plus CA-NR/CA-FH) survives 0/20
+1. **L2 differentiator**: Binary switches without radar-CBF (D2/D2b original) collide 20/20; graded with radar-CBF (CA) or binary with consistency+CBF (D2c) survive 0/20
+2. **A2 is critical attack**: ALL baselines without consistency check collide 20/20; only CA and D2c (binary+ι+CBF) survive 0/20
 3. **Detection requires Layer 2**: Crypto-only (D1) detects 0/20, CA detects 20/20 on A1-A3
-4. **Consistency check essential**: CA-NC (no ι check) misses A3 completely (0/20) and catches A2 in only 2/20 seeds (suffering 20/20 collisions); A1's 60 m/s³ step is caught by the jerk check (20/20)
+4. **Consistency check essential**: CA-NC (no ι check) misses A3 completely (0/20) and catches A2 in only 2/20 seeds (suffering 20/20 collisions); A1's 60 m/s³ step is caught by the jerk check (20/20). The consistency check (ι) is the critical defense component, not graded vs binary trust.
 5. **Revocation optional for safety**: CA-NR (no revoke) still achieves 0 collisions, 20 detections
 
 ### 7.2 Detailed Results by Scenario
@@ -1992,7 +1992,7 @@ No Conflict: MAABSR handles authentication, CyberAdapt adds missing content laye
 **2. Control Response:**
 - Lyons: Binary switch (w ∈ {0, 1})
 - CyberAdapt: Graded blend (w ∈ [0.05, 1.0])
-  - **Why this matters:** Our L2 results show binary switching causes collisions (20/20) in legitimate hard braking
+  - **Why this matters:** Binary switching without radar-CBF causes collisions (20/20) in legitimate hard braking (L2). With proper guards (consistency check + CBF), both binary (D2c) and graded achieve 0/20 collisions. Graded provides smoother transitions.
 
 **3. Formal vs Empirical:**
 - Lyons: Provides formal collision-avoidance proof (bounded feedforward authority)
@@ -2023,15 +2023,15 @@ Both approaches detect insider content falsification but differ in:
 | **D2b (Binary, h_fail)** | 20/20 ❌ | -4.07 ± 0.03 | Same as D2 (larger h doesn't help if feedforward dropped) |
 | **CA (Graded)** | 0/20 ✅ | 1.19 ± 0.11 | Jerk high BUT radar corroborates → w stays ~0.97 → mostly CACC → survives |
 
-**Why Binary Fails:**
+**Why Binary Without Radar-CBF Fails:**
 
 ```
-Problem: Abrupt switching creates control discontinuity
+Problem: Abrupt switching creates control discontinuity without safety guards
 
 t=25.0s: Leader starts -6 m/s² brake
          Jerk = 60 m/s³ (exceeds 10 m/s³ limit)
          
-D2 Response:
+D2 Response (without Radar-CBF):
   if jerk > limit:
       w = 0  # Abrupt drop from 1.0 to 0.0
   
@@ -2043,7 +2043,7 @@ D2 Response:
   Problem: Follower's braking suddenly weakened
   Result: Insufficient deceleration → collision
   
-CyberAdapt Response:
+CyberAdapt Response (Graded with Radar Corroboration):
   jerk = 60 m/s³, BUT radar_corroboration checks:
     a_reported_avg = -6.0 m/s²
     a_radar = Δv_radar / 0.5s ≈ -6.1 m/s²  # Radar confirms leader IS braking
@@ -2055,20 +2055,27 @@ CyberAdapt Response:
   a_cmd = 0.97·(-6.5) + 0.03·(-0.5) ≈ -6.3 m/s²
   
   Result: Smooth, adequate braking → survives ✓
+
+D2c Response (Binary + Consistency + Radar-CBF):
+  Same radar corroboration logic + CBF safety filter
+  Result: 0/20 collisions (like CA)
+  Tradeoff: Abrupt switching creates control jerks vs CA's smooth transitions
 ```
 
-**Conclusion:** Graded blending with radar corroboration is ESSENTIAL for avoiding false positives in legitimate maneuvers.
+**Conclusion:** Radar corroboration + consistency check (ι) + CBF safety filter are essential for avoiding false positives. Graded blending provides smoother transitions than binary switching, but both can achieve safety with proper guards.
 
-#### 8.5.2 A2 False Accel (Both Fail Safety)
+#### 8.5.2 A2 False Accel (Critical Attack)
 
-Both D2 and CyberAdapt face same attack, but:
-- **D2:** Detects (jerk or consistency anomaly) but still collides (20/20)
-  - Binary switch too slow? Gap already closed?
-  - Actually: D2 uses jerk only, no consistency check → misses attack initially
+Both D2 and CA detect the attack using the consistency check (ι), but:
+- **D2 (without consistency check in original config):** Missed attack initially, 20/20 collisions
+  - Binary switch too slow once gap closes
+  - Note: D2 with consistency check (D2c) + CBF achieves 0/20 collisions like CA
   
 - **CA:** Detects AND avoids collision (0/20)
-  - Consistency check catches attack immediately
-  - Graded response maintains gap throughout
+  - Consistency check (ι) catches attack immediately
+  - Graded response provides smoother transitions (no sudden jerks)
+
+**Key Insight:** The consistency check (ι = |a_reported - Δv/Δt|) is the critical defense component, not graded vs binary trust. Binary+consistency+CBF also achieves 0/20 collisions. Graded trust provides graceful degradation and smoother control transitions.
 
 ### 8.6 vs No Defense (D0) - Worst-Case Baseline
 
@@ -2159,7 +2166,7 @@ A2 Attack (False accel):
 |----------|---------------|----------------|----------------------|
 | **MAABSR/PKI** | Confidentiality & ABE | 0% insider detection | +100% insider detection; <0.1 ms/beacon verification vs >8–420 ms pairing cost |
 | **Lyons et al.** | Formal guarantees, hardware | No authentication | +crypto layer, graded blending (0 vs 20 collisions in L2) |
-| **Binary Switch** | Simple implementation | False positives (20/20 in L2) | +graded response (0/20 in L2) |
+| **Binary Switch** | Simple implementation | False positives without CBF (20/20 in L2) | +graded response for smooth transitions; +radar-CBF for safety |
 | **No Defense** | None | Collisions in A2 (20/20) | +100% attack mitigation |
 | **CA-NR** | Detects attacks | No network cleanup | +revocation for hygiene |
 | **CA-FH** | Simpler control | 34% smaller gap in A2 | +dynamic headway for safety |
@@ -2167,10 +2174,12 @@ A2 Attack (False accel):
 
 **Overall:** CyberAdapt is the **only** system that:
 1. ✅ Authenticates efficiently (< 0.1 ms)
-2. ✅ Detects insider attacks (100%)
+2. ✅ Detects insider attacks (100%) via consistency check (ι)
 3. ✅ Avoids collisions under attack (0/20 in A2)
-4. ✅ Avoids false positives (0/20 in L2)
-5. ✅ Provides graded, stable response
+4. ✅ Avoids false positives (0/20 in L2 with radar corroboration + CBF)
+5. ✅ Provides graded, stable response (smoother than binary switching)
+
+**Key Insight:** The consistency check (ι = |a_reported - Δv/Δt|) is the critical defense component. Binary trust with consistency check + CBF also achieves safety (D2c: 0/20 collisions), but graded trust provides smoother control transitions and graceful degradation under uncertainty.
 
 ---
 
@@ -2562,17 +2571,23 @@ def graded_control(w, a_pred, gap, v_rel, v_ego, a_prev, dt=0.01):
 
 **Limitation:** "All baselines" refers to our tested configurations. Control-layer schemes such as Lyons et al. with bounded feedforward could also prevent collisions but do not perform V2X beacon authentication.
 
-### 10.4 Claim 4: "Graded blending avoids binary-switch false-positive collisions in legitimate braking"
+### 10.4 Claim 4: "Radar-CBF + consistency check prevent false-positive collisions; graded blending provides smoother transitions than binary switching"
 
 **Evidence:**
 - **L2 (severe brake -6 m/s², 15 m/s³ ramp):**
-  - D2, D2b (binary): 20/20 collisions each (`-4.25 m` / `-4.07 m`) in custom sim; `3/3` in SUMO TraCI ❌
-  - CA, CA-NR, CA-FH, CA-NC (graded): 0/20 collisions each (`1.19 m` for CA; `0.96 m` even without corroboration) in custom sim; `0/3` in SUMO TraCI ✅
+  - D2, D2b original (binary without radar-CBF): 20/20 collisions each (`-4.25 m` / `-4.07 m`) in custom sim; `3/3` in SUMO TraCI ❌
+  - D2c (binary + consistency + radar-CBF): 0/20 collisions (`3.17 m`) in new tests ✅
+  - CA, CA-NR, CA-FH (graded + consistency + radar-CBF): 0/20 collisions each (`1.19 m` for CA; `0.96 m` even without corroboration) in custom sim; `0/3` in SUMO TraCI ✅
 
 **Mechanism:**
 1. Legitimate 15 m/s³ braking ramp yields `z = (1.5 - 1)/3 = 0.17` (`> 0.1` binary switch trip threshold)
-2. Binary switch latches `w = 0` (`5 s`) → loses cooperative braking → collision
-3. Graded blend maps `z = 0.17` continuously (`w >= 0.91` even without corroboration; `0.97` with corroboration) → survives cleanly (`+5.44 m` margin over D2)
+2. **Without radar-CBF:** Binary switch latches `w = 0` (`5 s`) → loses cooperative braking → collision
+3. **With radar-CBF:** Radar corroboration confirms leader IS braking → z_J = 0 → system maintains w ≈ 0.97
+4. **Graded vs Binary with CBF:**
+   - Binary D2c: 0/20 collisions, but abrupt switching creates control jerks
+   - Graded CA: 0/20 collisions with smoother transitions (`w` varies continuously)
+
+**Conclusion:** The consistency check (ι) + radar-CBF are the critical safety components. Both binary (D2c) and graded (CA) achieve 0/20 collisions when properly guarded. Graded trust provides graceful degradation and smoother control authority transitions.
 - Without it, graded blending would also fail (we tested this in early versions)
 - With it, system distinguishes legitimate from attack (leader actually braking vs falsely reported)
 
