@@ -1,0 +1,444 @@
+{
+  "nominal_and_attacks": {
+    "L1_normal": {
+      "CA_full": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 10.205619171532266,
+        "std_min_gap": 0.02466305059705334,
+        "mean_headway": 0.7794095091121237,
+        "min_w": 0.9997208836567012
+      },
+      "CA_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 10.205619171532266,
+        "std_min_gap": 0.02466305059705334,
+        "mean_headway": 0.7794095091121237,
+        "min_w": 0.9997208836567012
+      }
+    },
+    "L2_legit_brake": {
+      "CA_full": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 1.1932959456841445,
+        "std_min_gap": 0.10812246199721857,
+        "mean_headway": 0.8490395081858748,
+        "min_w": 0.9729420931914525
+      },
+      "CA_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 1.1933071425710806,
+        "std_min_gap": 0.10811756388040578,
+        "mean_headway": 0.8490399304814641,
+        "min_w": 0.9727210611514927
+      }
+    },
+    "L3_moderate_brake": {
+      "CA_full": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 6.28930042534005,
+        "std_min_gap": 0.03355374305865868,
+        "mean_headway": 0.8111768749906432,
+        "min_w": 0.9997086912287507
+      },
+      "CA_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 6.28930042534005,
+        "std_min_gap": 0.03355374305865868,
+        "mean_headway": 0.8111768749906432,
+        "min_w": 0.9997086912287507
+      }
+    },
+    "A1_false_brake": {
+      "CA_full": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_delay": 0.025000000000000355,
+        "mean_min_gap": 10.126088644420559,
+        "std_min_gap": 0.02156767071419518,
+        "mean_headway": 0.978826585432296,
+        "min_w": 0.05000000000000001
+      },
+      "CA_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_delay": 0.025000000000000355,
+        "mean_min_gap": 10.126088644420559,
+        "std_min_gap": 0.02156767071419518,
+        "mean_headway": 0.978826585432296,
+        "min_w": 0.05000000000000001
+      }
+    },
+    "A2_false_accel": {
+      "CA_full": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_delay": 0.34050000000000047,
+        "mean_min_gap": 9.856040667185104,
+        "std_min_gap": 0.03746764166175528,
+        "mean_headway": 0.9650626439011913,
+        "min_w": 0.08675926443559273
+      },
+      "CA_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_delay": 0.08900000000000041,
+        "mean_min_gap": 10.169272631817332,
+        "std_min_gap": 0.02187330807206981,
+        "mean_headway": 0.9788095823214323,
+        "min_w": 0.05000000000000001
+      }
+    },
+    "A3_stealth_ramp": {
+      "CA_full": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_delay": 1.8205000000000005,
+        "mean_min_gap": 10.094572371802244,
+        "std_min_gap": 0.03267500721853496,
+        "mean_headway": 0.9789630872535406,
+        "min_w": 0.08434028389166229
+      },
+      "CA_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_delay": 0.9130000000000009,
+        "mean_min_gap": 10.199315817937883,
+        "std_min_gap": 0.01917871531287657,
+        "mean_headway": 0.9787224669025566,
+        "min_w": 0.05000000000000001
+      }
+    }
+  },
+  "subthreshold": {
+    "constant": {
+      "0.4": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 8.298850713140734,
+          "std_min_gap": 0.017634309715479086,
+          "mean_headway": 0.7508676588979474,
+          "min_w": 0.9823499687358705
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 6.597000000000001,
+          "mean_min_gap": 9.851536691929704,
+          "std_min_gap": 0.08459746855426611,
+          "mean_headway": 0.9751150101933321,
+          "min_w": 0.05034428885689981
+        }
+      },
+      "0.6": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 7.319375091862469,
+          "std_min_gap": 0.023584904958315875,
+          "mean_headway": 0.7373662647136026,
+          "min_w": 0.9617516342567265
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 2.3850000000000007,
+          "mean_min_gap": 10.177558769504966,
+          "std_min_gap": 0.031851296205008005,
+          "mean_headway": 0.97846934413862,
+          "min_w": 0.05
+        }
+      },
+      "1.0": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 5.639071117651758,
+          "std_min_gap": 0.07727753965151993,
+          "mean_headway": 0.7147578238611679,
+          "min_w": 0.8828470411084073
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 0.9450000000000006,
+          "mean_min_gap": 10.196414219198186,
+          "std_min_gap": 0.012570387456260344,
+          "mean_headway": 0.9787927311362831,
+          "min_w": 0.05
+        }
+      },
+      "1.4": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 4.5578271115393765,
+          "std_min_gap": 0.165861261557938,
+          "mean_headway": 0.7019346699472447,
+          "min_w": 0.7396279271540962
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 0.46799999999999997,
+          "mean_min_gap": 10.169997065468095,
+          "std_min_gap": 0.018977482499532492,
+          "mean_headway": 0.9788569189305859,
+          "min_w": 0.05
+        }
+      }
+    },
+    "ramp": {
+      "0.4": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 8.296861269890565,
+          "std_min_gap": 0.016645058612625357,
+          "mean_headway": 0.751085769530674,
+          "min_w": 0.9845069506604398
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 13.784,
+          "mean_min_gap": 9.158713275345127,
+          "std_min_gap": 0.12397626313788108,
+          "mean_headway": 0.9562231049338648,
+          "min_w": 0.05461703062324107
+        }
+      },
+      "0.6": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 7.310052220035016,
+          "std_min_gap": 0.025067752745380548,
+          "mean_headway": 0.7376362335000316,
+          "min_w": 0.9649599447243553
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 9.266000000000002,
+          "mean_min_gap": 9.386584566289196,
+          "std_min_gap": 0.061685824766538486,
+          "mean_headway": 0.967379560406704,
+          "min_w": 0.05
+        }
+      },
+      "1.0": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 5.612776121292024,
+          "std_min_gap": 0.08703768413123912,
+          "mean_headway": 0.7151098138399974,
+          "min_w": 0.8893760674214175
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 6.566000000000001,
+          "mean_min_gap": 9.69970032842403,
+          "std_min_gap": 0.055906271961545406,
+          "mean_headway": 0.9735483022249689,
+          "min_w": 0.05
+        }
+      },
+      "1.4": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 4.496489224329184,
+          "std_min_gap": 0.1789932605363743,
+          "mean_headway": 0.70211657480215,
+          "min_w": 0.7505383826999494
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 5.303999999999999,
+          "mean_min_gap": 9.881819419840014,
+          "std_min_gap": 0.0368245726220429,
+          "mean_headway": 0.9756056935416243,
+          "min_w": 0.05
+        }
+      }
+    },
+    "sine": {
+      "0.4": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 9.689964080218385,
+          "std_min_gap": 0.01545580599771974,
+          "mean_headway": 0.779652981796918,
+          "min_w": 0.9906823557104143
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 22.444,
+          "mean_min_gap": 9.778226654325005,
+          "std_min_gap": 0.1563977388740893,
+          "mean_headway": 0.912475255279117,
+          "min_w": 0.06617233012433872
+        }
+      },
+      "0.6": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 9.377786088677727,
+          "std_min_gap": 0.013489989010000985,
+          "mean_headway": 0.7801469324404632,
+          "min_w": 0.977009011925657
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 6.035000000000001,
+          "mean_min_gap": 9.962008711483781,
+          "std_min_gap": 0.1246655904926943,
+          "mean_headway": 0.9752205386537574,
+          "min_w": 0.052148648219820945
+        }
+      },
+      "1.0": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 8.877076183646347,
+          "std_min_gap": 0.051067254439929134,
+          "mean_headway": 0.7834078535007878,
+          "min_w": 0.9205344388416801
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 2.147,
+          "mean_min_gap": 10.202863463584432,
+          "std_min_gap": 0.014937749030263733,
+          "mean_headway": 0.9783690032091286,
+          "min_w": 0.05
+        }
+      },
+      "1.4": {
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_delay": null,
+          "mean_min_gap": 8.520346327289763,
+          "std_min_gap": 0.09714444896169819,
+          "mean_headway": 0.7904837184929384,
+          "min_w": 0.8117678039218088
+        },
+        "CA_cusum": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_det_delay": 1.6450000000000002,
+          "mean_min_gap": 10.203051509468352,
+          "std_min_gap": 0.014947494583563386,
+          "mean_headway": 0.978526845875963,
+          "min_w": 0.05
+        }
+      }
+    }
+  }
+}

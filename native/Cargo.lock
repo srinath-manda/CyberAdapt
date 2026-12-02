@@ -69,7 +69,6 @@ name = "cyberadapt_native"
 version = "0.1.0"
 dependencies = [
  "curve25519-dalek",
- "fiat-crypto",
  "hmac",
  "rand",
  "sha2",

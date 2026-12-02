@@ -11,6 +11,7 @@ import math
 import random
 import threading
 import time
+import numpy as np
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from collections import deque
@@ -23,7 +24,35 @@ if str(_SIM) not in sys.path:
     sys.path.insert(0, str(_SIM))
 
 from crypto_gate import ZKTAT, HPO, RevocationBloomFilter
+try:
+    from crypto_native_bridge import (
+        is_native_available as _is_native_crypto,
+        zktat_prove_enrolled_native as _zktat_prove_enrolled_native,
+        zktat_verify_native as _zktat_verify_native,
+        rsu_cert_issue_native as _rsu_cert_issue_native,
+        rsu_cert_verify_native as _rsu_cert_verify_native,
+    )
+    _NATIVE_CRYPTO = _is_native_crypto()
+except Exception:
+    _NATIVE_CRYPTO = False
+    _zktat_prove_enrolled_native = None
+    _zktat_verify_native = None
+    _rsu_cert_issue_native = None
+    _rsu_cert_verify_native = None
+
 from trust_supervisor import CyberAdaptTrustController
+
+# Import SafetyMetricsCollector (Task 9.2)
+_VALIDATION = Path(__file__).resolve().parent.parent / "validation"
+if str(_VALIDATION) not in sys.path:
+    sys.path.insert(0, str(_VALIDATION))
+
+try:
+    from safety_metrics import SafetyMetricsCollector
+    SAFETY_METRICS_AVAILABLE = True
+except ImportError:
+    SAFETY_METRICS_AVAILABLE = False
+    SafetyMetricsCollector = None
 
 # ── Simulation constants (unchanged from sim.py) ─────────────────────────────
 DT = 0.01; T = 100.0; N = 8
@@ -44,10 +73,10 @@ _EPOCH_CTX = "CyberAdapt_epoch_1_highway_E0"
 # ── Defence configuration variants ───────────────────────────────────────────
 CFG = {
     "D0_none":          dict(gate=False, trust=None,     crypto=False),
-    "D1_crypto":        dict(gate=True,  trust=None,     crypto=False),
+    "D1_crypto":        dict(gate=True,  trust=None,     crypto=True),
     "D1_ma_abse_ar":    dict(gate=True,  trust=None,     crypto=True),
-    "D2_binary_hnom":   dict(gate=True,  trust="binary", hfail=False, crypto=False),
-    "D2b_binary_hfail": dict(gate=True,  trust="binary", hfail=True,  crypto=False),
+    "D2_binary_hnom":   dict(gate=True,  trust="binary", hfail=False, crypto=True),
+    "D2b_binary_hfail": dict(gate=True,  trust="binary", hfail=True,  crypto=True),
     "CA_full":          dict(gate=True,  trust="graded", dynh=True,  revoke=True,  enhanced_checks=True, crypto=True),
     "CA_norevoke":      dict(gate=True,  trust="graded", dynh=True,  revoke=False, enhanced_checks=True, crypto=True),
     "CA_fixedh":        dict(gate=True,  trust="graded", dynh=False, revoke=True,  enhanced_checks=True, crypto=True),
@@ -97,27 +126,59 @@ class PacketLogEntry:
     replay_detected: bool = False   # Bug 3 fix: sequence number freshness
 
 
+def _packet_context(p) -> str:
+    """Canonical context string binding epoch and telemetry payload."""
+    return f"{_EPOCH_CTX}|{p.get('ts', 0.0)}|{p.get('v', 0.0)}|{p.get('a', 0.0)}|{p.get('seq', 0)}"
+
+
+def _enroll_platoon_native(num_vehicles: int):
+    """Enroll vehicles with an honest RSU when the native Ristretto255 FFI is available."""
+    if not _NATIVE_CRYPTO:
+        return None
+    rsu_sk = hashlib.sha256(b"CyberAdapt/RSU/SK/v1").digest()
+    rsu_pk = None
+    vehicles = {}
+    for vid in range(num_vehicles):
+        vid_scalar = hashlib.sha256(f"CyberAdapt/VID/{vid}".encode("utf-8")).digest()
+        rand_scalar = hashlib.sha256(f"CyberAdapt/RAND/{vid}".encode("utf-8")).digest()
+        tok, _ = _zktat_prove_enrolled_native(
+            int.from_bytes(vid_scalar, "big"), rand_scalar, "enroll"
+        )
+        cert_bytes, pk_bytes = _rsu_cert_issue_native(rsu_sk, tok["commitment"], _EPOCH_CTX)
+        rsu_pk = pk_bytes
+        vehicles[vid] = {
+            "vid_int": int.from_bytes(vid_scalar, "big"),
+            "rand_bytes": rand_scalar,
+            "commitment": tok["commitment"],
+            "cert": cert_bytes,
+        }
+    return {"rsu_pk": rsu_pk, "vehicles": vehicles}
+
+
 def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
-                     prove_us_override=None, zktat_pass_override=None):
+                     prove_us_override=None, zktat_pass_override=None,
+                     enrollment=None):
     """
-    Run the four-stage crypto gate on a received packet.
-    Returns (accepted: bool, entry: PacketLogEntry).
-    
-    Bug 2 & 3 Fixes:
-    - Stage 4: Payload integrity verification (MAC check)
-    - Sequence number tracking for replay detection
+    Run the four-stage crypto gate (Algorithm 1) on a received packet:
+      1. Freshness window (|t - ts| <= 200 ms)
+      2. Bloom filter revocation check
+      3. RSU certificate + ZK-TAT proof verification (native Ristretto255 or Python fallback)
+      4. H-PO policy tag + payload MAC + monotonic sequence number check
     """
     src = p.get("src", -1)
     cred_id = p.get("cred_id", str(src))
+    ts = p.get("ts", 0.0)
+    freshness_ok = abs(t - ts) <= 0.2
 
     # Stage 1 — Bloom revocation check
     t0 = time.perf_counter()
     bloom_hit = bloom.is_revoked(cred_id)
     bloom_us = (time.perf_counter() - t0) * 1e6
 
-    # Stage 2 — ZK-TAT verify
+    # Stage 2 — RSU cert + ZK-TAT verify
     token = p.get("token")
     prove_us = p.get("prove_us", 0.0) if prove_us_override is None else prove_us_override
+    pkt_ctx = _packet_context(p)
 
     if zktat_pass_override is not None:
         zktat_pass = zktat_pass_override
@@ -125,10 +186,26 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
     elif token is None:
         zktat_pass = False
         zktat_verify_us = 0.0
+    elif token.get("backend") == "native" and _NATIVE_CRYPTO:
+        t0 = time.perf_counter()
+        try:
+            cert_ok = True
+            if enrollment is not None and p.get("cert") is not None:
+                cert_ok = _rsu_cert_verify_native(
+                    enrollment["rsu_pk"], token["commitment"], _EPOCH_CTX, p["cert"]
+                )
+            elif enrollment is not None:
+                cert_ok = False
+            tok_ok, rust_verify_us = _zktat_verify_native(token, pkt_ctx)
+            zktat_pass = bool(cert_ok and tok_ok)
+            zktat_verify_us = rust_verify_us
+        except Exception:
+            zktat_pass = False
+            zktat_verify_us = (time.perf_counter() - t0) * 1e6
     else:
         t0 = time.perf_counter()
         try:
-            zktat_pass = ZKTAT.verify(token, _EPOCH_CTX, smbp=True)
+            zktat_pass = ZKTAT.verify(token, pkt_ctx, smbp=True)
         except Exception:
             zktat_pass = False
         zktat_verify_us = (time.perf_counter() - t0) * 1e6
@@ -146,32 +223,31 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
             hpo_pass = False
         hpo_us = (time.perf_counter() - t0) * 1e6
 
-    # Bug 3 fix: Sequence number freshness check for replay detection
+    # Stage 4 — Sequence number freshness + Payload integrity MAC
     seq = p.get("seq", 0)
-    replay_detected = False
-    if src in last_seq and seq <= last_seq[src]:
-        replay_detected = True
-    else:
-        last_seq[src] = seq
+    replay_detected = (not freshness_ok) or (src in last_seq and seq <= last_seq[src])
 
-    # Stage 4 — Payload integrity check (Bug 2 fix)
-    payload_valid = True
     payload_mac = p.get("payload_mac")
     if payload_mac is not None:
-        # Reconstruct payload and verify MAC
-        ts = p.get("ts", 0.0)
         v = p.get("v", 0.0)
         a = p.get("a", 0.0)
         payload_str = f"{ts}|{v}|{a}|{seq}"
-        payload_bytes = payload_str.encode('utf-8')
-        expected_mac = hmac.new(_SHARED_SECRET, payload_bytes, hashlib.sha256).hexdigest()
+        expected_mac = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
         payload_valid = hmac.compare_digest(payload_mac, expected_mac)
     else:
-        # No MAC present (e.g., forged outsider packet) - fail payload check
         payload_valid = False
 
-    # Final acceptance: all stages must pass
-    accepted = zktat_pass and hpo_pass and not bloom_hit and payload_valid and not replay_detected
+    # Final acceptance: all stages must pass BEFORE updating last_seq (prevents unauthenticated seq DoS)
+    accepted = (
+        freshness_ok
+        and zktat_pass
+        and hpo_pass
+        and not bloom_hit
+        and payload_valid
+        and not replay_detected
+    )
+    if accepted:
+        last_seq[src] = seq
 
     entry = PacketLogEntry(
         t=t, src=src,
@@ -188,39 +264,70 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
     return accepted, entry
 
 
-def _attach_crypto_to_packet(pk, sender_id):
+def _attach_crypto_to_packet(pk, sender_id, enrollment=None):
     """
-    Prove ZK-TAT and compute H-PO tag for an outbound packet.
-    Attaches token, hpo_tag, cred_id, prove_us, payload_mac in-place and returns pk.
-    
-    Bug 2 & 3 Fix: Add payload MAC over "ts|v|a|seq" for tampering detection.
+    Prove ZK-TAT (bound to payload context) and compute H-PO tag for an outbound packet.
+    Uses constant-time Rust Ristretto255 + RSU certificate when available.
     """
-    # ZK-TAT prove with precomputed table (smbp=True avoids slow baseline scalar mult)
-    t0 = time.perf_counter()
-    token = ZKTAT.prove(sender_id, _EPOCH_CTX, smbp=True)
-    prove_us = (time.perf_counter() - t0) * 1e6
+    pkt_ctx = _packet_context(pk)
+    if _NATIVE_CRYPTO and enrollment is not None and sender_id in enrollment["vehicles"]:
+        v_info = enrollment["vehicles"][sender_id]
+        token_native, prove_us = _zktat_prove_enrolled_native(
+            v_info["vid_int"], v_info["rand_bytes"], pkt_ctx
+        )
+        token = dict(token_native, backend="native")
+        pk["cert"] = v_info["cert"]
+    elif _NATIVE_CRYPTO:
+        from crypto_native_bridge import zktat_prove_native as _prove_native
+        token_native, prove_us = _prove_native(sender_id, pkt_ctx)
+        token = dict(token_native, backend="native")
+    else:
+        t0 = time.perf_counter()
+        token = ZKTAT.prove(sender_id, pkt_ctx, smbp=True)
+        token["backend"] = "python"
+        prove_us = (time.perf_counter() - t0) * 1e6
 
     # H-PO tag
     hpo_tag = HPO.compute_tag(_ROLE_ATTR, _SHARED_SECRET)
 
-    # Payload MAC (Bug 2 & 3 fix): HMAC-SHA256 over "ts|v|a|seq"
-    # Binds crypto credentials to message payload for integrity verification
+    # Payload MAC over "ts|v|a|seq"
     payload_str = f"{pk['ts']}|{pk['v']}|{pk['a']}|{pk['seq']}"
-    payload_bytes = payload_str.encode('utf-8')
-    payload_mac = hmac.new(_SHARED_SECRET, payload_bytes, hashlib.sha256).hexdigest()
+    payload_mac = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
 
     pk["token"] = token
     pk["hpo_tag"] = hpo_tag
     pk["cred_id"] = str(sender_id)
     pk["prove_us"] = prove_us
-    pk["payload_mac"] = payload_mac  # Bug 2 & 3 fix
+    pk["payload_mac"] = payload_mac
     return pk
 
 
-def run(cfgname, scen, seed, trace=False):
+def run(cfgname, scen, seed, trace=False, collect_safety_metrics=False, attack_injector=None, j_lim=None):
+    """
+    Run platoon simulation with optional safety metrics collection (Task 9.2).
+    
+    Args:
+        cfgname: Defense configuration name
+        scen: Scenario name  
+        seed: Random seed
+        trace: If True, return detailed trajectory trace
+        collect_safety_metrics: If True, collect comprehensive safety metrics
+        attack_injector: Optional callable(t) -> float acceleration bias on vehicle 2
+        j_lim: Optional jerk threshold override (default J_LIM = 10.0 m/s^3)
+        
+    Returns:
+        dict with simulation results, optionally including 'safety_metrics' and 'crypto' keys
+    """
     cfg = CFG[cfgname]
     rnd = random.Random(seed)
     n = int(T/DT)
+    _j_lim = J_LIM if j_lim is None else float(j_lim)
+    
+    # Initialize safety metrics collector (Task 9.2)
+    safety_collector = None
+    if collect_safety_metrics and SAFETY_METRICS_AVAILABLE:
+        safety_collector = SafetyMetricsCollector(dt=DT, num_vehicles=N)
+        safety_collector.set_attack_time(T_ATK)
 
     x = [0.0]*N; v = [V0]*N; a = [0.0]*N; u = [0.0]*N
     d_init = D0 + H_NOM*V0
@@ -245,7 +352,8 @@ def run(cfgname, scen, seed, trace=False):
     use_crypto = cfg.get("crypto", False)
     crypto_latency = []
     bloom = RevocationBloomFilter() if use_crypto else None
-    last_seq = {}  # Bug 3 fix: sequence number tracking for replay detection
+    enrollment = _enroll_platoon_native(N) if use_crypto else None
+    last_seq = {}  # sequence number tracking for replay detection
 
     for i in range(1, N):
         wp = dict(ts=-0.1, v=V0, a=0.0, seq=0, cred=True, src=i-1, rx=0.0)
@@ -265,12 +373,24 @@ def run(cfgname, scen, seed, trace=False):
 
                 # Attach crypto to legitimate outbound packet
                 if use_crypto:
-                    _attach_crypto_to_packet(pk, i)
+                    _attach_crypto_to_packet(pk, i, enrollment=enrollment)
 
                 if i == 2: rec_for_replay.append(pk)
 
                 if rnd.random() > 0.02:
                     link[i+1].append(dict(pk, arr=t + rnd.uniform(0.010, 0.030)))
+
+                # Optional sub-threshold / custom attack injection on vehicle 2
+                if i == 2 and attack_injector is not None:
+                    bias = float(attack_injector(t))
+                    if bias != 0.0:
+                        f = dict(pk)
+                        f["a"] = pk["a"] + bias
+                        if use_crypto:
+                            _attach_crypto_to_packet(f, i, enrollment=enrollment)
+                        link[3] = [p for p in link[3] if not (p["ts"] == pk["ts"])] + (
+                            [dict(f, arr=t + rnd.uniform(0.010, 0.030))] if rnd.random() > 0.02 else []
+                        )
 
                 # Attack injection
                 if i == 2 and t >= T_ATK and scen in ("A1_false_brake", "A2_false_accel",
@@ -282,15 +402,16 @@ def run(cfgname, scen, seed, trace=False):
                     elif scen == "A3_stealth_ramp": f["a"] = -min(3.0, 1.5*tt)
                     elif scen == "A5_forged":
                         f["a"] = -6.0; f["cred"] = False
-                        # Outsider forged packet: no token, cred=False
-                        f.pop("token", None); f.pop("hpo_tag", None); f.pop("cred_id", None)
-                        f.pop("payload_mac", None)  # Bug 7 fix: Remove payload MAC as well
+                        f.pop("token", None); f.pop("cert", None); f.pop("hpo_tag", None)
+                        f.pop("cred_id", None); f.pop("payload_mac", None)
                     
-                    # Bug 8 fix: Insider attacks recompute payload MAC (compromised insider with key access)
+                    # Compromised insider holds valid credentials and re-signs modified payload
                     if scen in ("A1_false_brake", "A2_false_accel", "A3_stealth_ramp"):
-                        payload_str = f"{f['ts']}|{f['v']}|{f['a']}|{f['seq']}"
-                        payload_bytes = payload_str.encode('utf-8')
-                        f["payload_mac"] = hmac.new(_SHARED_SECRET, payload_bytes, hashlib.sha256).hexdigest()
+                        if use_crypto:
+                            _attach_crypto_to_packet(f, i, enrollment=enrollment)
+                        else:
+                            payload_str = f"{f['ts']}|{f['v']}|{f['a']}|{f['seq']}"
+                            f["payload_mac"] = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
 
                     if scen == "A5_forged":
                         link[3].append(dict(f, arr=t + 0.035))
@@ -299,12 +420,11 @@ def run(cfgname, scen, seed, trace=False):
                             [dict(f, arr=t + rnd.uniform(0.010, 0.030))] if rnd.random() > 0.02 else []
                         )
 
-                # Bug 3 fix: Strip credentials from A4_replay replayed packets
+                # A4_replay: replay recorded packets (old ts/seq, no fresh credentials)
                 if i == 2 and scen == "A4_replay" and t >= 60.0:
                     k = int((t - 60.0)/0.1) + 300
                     if k < len(rec_for_replay):
                         old = rec_for_replay[min(k, len(rec_for_replay)-1)]
-                        # Copy ONLY payload fields, exclude crypto credentials
                         replay_pkt = dict(
                             src=old["src"],
                             ts=old["ts"],
@@ -324,24 +444,15 @@ def run(cfgname, scen, seed, trace=False):
             link[i] = [p for p in q if p["arr"] > t]
 
             for p in sorted(ready, key=lambda z: z["arr"]):
-                # Hard gate (credential, freshness, revocation)
-                if cfg["gate"]:
-                    if (not p.get("cred", True)) or abs(t - p["ts"]) > 0.2 or (p["src"] in revoked):
-                        continue
-
-                # Crypto pipeline gate
                 if use_crypto:
-                    # A5_forged outsider packets: no token => ZK-TAT fails immediately
-                    if not p.get("cred", True) or p.get("token") is None:
-                        zktat_pass_override = False
-                    else:
-                        zktat_pass_override = None
-
                     accepted, _entry = _run_crypto_gate(
                         p, t, cfg, bloom, crypto_latency, last_seq,
-                        zktat_pass_override=zktat_pass_override,
+                        enrollment=enrollment,
                     )
-                    if not accepted:
+                    if (not accepted) or (p["src"] in revoked):
+                        continue
+                elif cfg["gate"]:
+                    if (not p.get("cred", True)) or abs(t - p["ts"]) > 0.2 or (p["src"] in revoked):
                         continue
 
                 lastp[i] = dict(p, rx=t)
@@ -355,7 +466,7 @@ def run(cfgname, scen, seed, trace=False):
                     dts = p["ts"] - pp["ts"]
                     J = abs(p["a"] - pp["a"]) / dts
                     # Jerk plausibility check
-                    zJ = min(1.0, max(0.0, (J/J_LIM - 1)/(KAPPA - 1)))
+                    zJ = min(1.0, max(0.0, (J/_j_lim - 1)/(KAPPA - 1)))
                     if cfg.get("enhanced_checks", False):
                         arep[i].append((p["ts"], p["a"]))
                         arep[i] = [z_ for z_ in arep[i] if z_[0] > p["ts"] - 0.5]
@@ -385,15 +496,14 @@ def run(cfgname, scen, seed, trace=False):
                             if lowt[i] == 0.0: lowt[i] = t
                             if t - lowt[i] >= 1.0 and p["src"] not in rev_pending:
                                 rev_pending[p["src"]] = t + 1.0
-                                # Also add to bloom on revocation
-                                if use_crypto and bloom is not None:
-                                    bloom.add(str(p["src"]))
                         else:
                             lowt[i] = 0.0
 
         for srcid, tt in list(rev_pending.items()):
             if t >= tt and srcid not in revoked:
                 revoked.add(srcid); rev_time = rev_time or t
+                if use_crypto and bloom is not None:
+                    bloom.add(str(srcid))
 
         # ── Sensing & control ─────────────────────────────────────────────────
         if step % 5 == 0:
@@ -446,6 +556,17 @@ def run(cfgname, scen, seed, trace=False):
                 res["peak_jerk"] = max(res["peak_jerk"], jerk)
                 res["peak_decel"] = max(res["peak_decel"], -a[i])
 
+        # Task 9.2: Record safety metrics at each timestep
+        if safety_collector is not None:
+            trust_scores = [w[i] for i in range(1, N)]
+            safety_collector.record_state(
+                t, 
+                np.array(x), 
+                np.array(v), 
+                np.array(a),
+                np.array(trust_scores) if trust_scores else None
+            )
+
         if trace and step % 10 == 0:
             tr.append((t, x[2]-x[3]-VL, v[3], weff[3], x[0]-x[1]-VL, v[0], hstate[3], weff[1], v[1]))
 
@@ -466,6 +587,17 @@ def run(cfgname, scen, seed, trace=False):
     res["rev"] = (rev_time - T_ATK) if rev_time else None
     res["minw"] = minw
     if trace: res["trace"] = tr
+
+    # Task 9.2: Finalize safety metrics collection
+    if safety_collector is not None:
+        # Mark detection time if detected
+        if first_det is not None:
+            safety_collector.mark_detection(first_det, detected_vehicle_id=2)
+        
+        # Get final metrics
+        safety_metrics = safety_collector.get_metrics()
+        res["safety_metrics"] = safety_metrics.to_dict()
+        res["safety_summary"] = safety_collector.summarize()
 
     # ── Crypto summary ────────────────────────────────────────────────────────
     if use_crypto and crypto_latency:
@@ -497,17 +629,24 @@ def run(cfgname, scen, seed, trace=False):
     return res
 
 
-def run_live(cfgname, scen, seed, inject_flag, stop_flag):
+def run_live(cfgname, scen, seed, inject_flag, stop_flag, collect_safety_metrics=False):
     """
     Generator version of run() for the live dashboard.
 
     Yields a state dict every simulation step.
     inject_flag (threading.Event): when set, injects a=-6.0 from vehicle 2.
     stop_flag   (threading.Event): when set, stops the generator.
+    collect_safety_metrics: If True, collect comprehensive safety metrics (Task 9.2)
     """
     cfg = CFG[cfgname]
     rnd = random.Random(seed)
     n = int(T/DT)
+    
+    # Initialize safety metrics collector (Task 9.2)
+    safety_collector = None
+    if collect_safety_metrics and SAFETY_METRICS_AVAILABLE:
+        safety_collector = SafetyMetricsCollector(dt=DT, num_vehicles=N)
+        safety_collector.set_attack_time(T_ATK)
 
     x = [0.0]*N; v = [V0]*N; a = [0.0]*N; u = [0.0]*N
     d_init = D0 + H_NOM*V0
@@ -531,7 +670,8 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
     crypto_latency = []
     crypto_log_live = deque(maxlen=50)
     bloom = RevocationBloomFilter() if use_crypto else None
-    last_seq = {}  # Bug 3 fix: sequence number tracking
+    enrollment = _enroll_platoon_native(N) if use_crypto else None
+    last_seq = {}  # sequence number tracking
 
     attack_active = False
 
@@ -559,7 +699,7 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
                 pk = dict(ts=t, v=vv, a=av, seq=seqn[i], cred=True, src=i)
 
                 if use_crypto:
-                    _attach_crypto_to_packet(pk, i)
+                    _attach_crypto_to_packet(pk, i, enrollment=enrollment)
 
                 if i == 2: rec_for_replay.append(pk)
 
@@ -576,14 +716,15 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
                     elif scen == "A3_stealth_ramp": f["a"] = -min(3.0, 1.5*tt_a)
                     elif scen == "A5_forged":
                         f["a"] = -6.0; f["cred"] = False
-                        f.pop("token", None); f.pop("hpo_tag", None); f.pop("cred_id", None)
-                        f.pop("payload_mac", None)  # Bug 7 fix: Remove payload MAC as well
+                        f.pop("token", None); f.pop("cert", None); f.pop("hpo_tag", None)
+                        f.pop("cred_id", None); f.pop("payload_mac", None)
                     
-                    # Bug 8 fix: Insider attacks recompute payload MAC (compromised insider with key access)
                     if scen in ("A1_false_brake", "A2_false_accel", "A3_stealth_ramp"):
-                        payload_str = f"{f['ts']}|{f['v']}|{f['a']}|{f['seq']}"
-                        payload_bytes = payload_str.encode('utf-8')
-                        f["payload_mac"] = hmac.new(_SHARED_SECRET, payload_bytes, hashlib.sha256).hexdigest()
+                        if use_crypto:
+                            _attach_crypto_to_packet(f, i, enrollment=enrollment)
+                        else:
+                            payload_str = f"{f['ts']}|{f['v']}|{f['a']}|{f['seq']}"
+                            f["payload_mac"] = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
                     if scen == "A5_forged":
                         link[3].append(dict(f, arr=t + 0.035))
                     else:
@@ -594,20 +735,20 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
                 # Live inject flag attack: inject a=-6.0 from vehicle 2
                 if i == 2 and attack_active:
                     f = dict(pk); f["a"] = -6.0
-                    # Bug 9 fix: Recompute payload MAC for live inject
-                    payload_str = f"{f['ts']}|{f['v']}|{f['a']}|{f['seq']}"
-                    payload_bytes = payload_str.encode('utf-8')
-                    f["payload_mac"] = hmac.new(_SHARED_SECRET, payload_bytes, hashlib.sha256).hexdigest()
+                    if use_crypto:
+                        _attach_crypto_to_packet(f, i, enrollment=enrollment)
+                    else:
+                        payload_str = f"{f['ts']}|{f['v']}|{f['a']}|{f['seq']}"
+                        f["payload_mac"] = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
                     link[3] = [p for p in link[3] if not (p["ts"] == pk["ts"])] + (
                         [dict(f, arr=t + rnd.uniform(0.010, 0.030))] if rnd.random() > 0.02 else []
                     )
 
-                # Bug 3 fix: Strip credentials from A4_replay replayed packets (run_live)
+                # A4_replay: replay recorded packets (old ts/seq, no fresh credentials)
                 if i == 2 and scen == "A4_replay" and t >= 60.0:
                     k = int((t - 60.0)/0.1) + 300
                     if k < len(rec_for_replay):
                         old = rec_for_replay[min(k, len(rec_for_replay)-1)]
-                        # Copy ONLY payload fields, exclude crypto credentials
                         replay_pkt = dict(
                             src=old["src"],
                             ts=old["ts"],
@@ -627,22 +768,16 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
             link[i] = [p for p in q if p["arr"] > t]
 
             for p in sorted(ready, key=lambda z: z["arr"]):
-                if cfg["gate"]:
-                    if (not p.get("cred", True)) or abs(t - p["ts"]) > 0.2 or (p["src"] in revoked):
-                        continue
-
                 if use_crypto:
-                    if not p.get("cred", True) or p.get("token") is None:
-                        zktat_pass_override = False
-                    else:
-                        zktat_pass_override = None
-
                     accepted, entry = _run_crypto_gate(
                         p, t, cfg, bloom, crypto_latency, last_seq,
-                        zktat_pass_override=zktat_pass_override,
+                        enrollment=enrollment,
                     )
                     crypto_log_live.append(entry)
-                    if not accepted:
+                    if (not accepted) or (p["src"] in revoked):
+                        continue
+                elif cfg["gate"]:
+                    if (not p.get("cred", True)) or abs(t - p["ts"]) > 0.2 or (p["src"] in revoked):
                         continue
 
                 lastp[i] = dict(p, rx=t)
@@ -686,14 +821,14 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
                             if lowt[i] == 0.0: lowt[i] = t
                             if t - lowt[i] >= 1.0 and p["src"] not in rev_pending:
                                 rev_pending[p["src"]] = t + 1.0
-                                if use_crypto and bloom is not None:
-                                    bloom.add(str(p["src"]))
                         else:
                             lowt[i] = 0.0
 
         for srcid, tt in list(rev_pending.items()):
             if t >= tt and srcid not in revoked:
                 revoked.add(srcid); rev_time = rev_time or t
+                if use_crypto and bloom is not None:
+                    bloom.add(str(srcid))
 
         # ── Sensing & control ─────────────────────────────────────────────────
         if step % 5 == 0:
@@ -741,6 +876,17 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag):
         for i in range(N):
             a_new = a[i] + DT*(u[i] - a[i])/TAU if i > 0 else u[i]
             a[i] = a_new; v[i] = max(0.0, v[i] + a[i]*DT); x[i] += v[i]*DT
+
+        # Task 9.2: Record safety metrics at each timestep (run_live)
+        if safety_collector is not None:
+            trust_scores = [w[i] for i in range(1, N)]
+            safety_collector.record_state(
+                t, 
+                np.array(x), 
+                np.array(v), 
+                np.array(a),
+                np.array(trust_scores) if trust_scores else None
+            )
 
         # ── Yield live state ──────────────────────────────────────────────────
         yield {

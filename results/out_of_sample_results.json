@@ -1,0 +1,682 @@
+{
+  "speed_sweep": {
+    "10.0": {
+      "L2_legit_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 0.5963455982829146,
+          "std_min_gap": 0.05739027554241484,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -6.8853620145478605,
+          "std_min_gap": 0.022218579779814087,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 1,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 0.1590934477545943,
+          "std_min_gap": 0.21371719453801125,
+          "min_w": 0.43822352130898795
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -8.271754188517793,
+          "std_min_gap": 0.0184690838134011,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -8.357832148111715,
+          "std_min_gap": 0.018641149492416367,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 7.524975466206746,
+          "std_min_gap": 0.031100204254979752,
+          "min_w": 0.08895408554275527
+        }
+      }
+    },
+    "14.0": {
+      "L2_legit_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.2739109817632142,
+          "std_min_gap": 0.05681011650129761,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -4.070369222392759,
+          "std_min_gap": 0.027716059010699852,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.231063952452041,
+          "std_min_gap": 0.0663568728829172,
+          "min_w": 0.9752095643367186
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -5.871778638985927,
+          "std_min_gap": 0.018470008384456178,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -5.970386789749068,
+          "std_min_gap": 0.01764949914293056,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.859950247652204,
+          "std_min_gap": 0.035695493402641665,
+          "min_w": 0.08895408554275286
+        }
+      }
+    },
+    "22.0": {
+      "L2_legit_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 8.431255753493781,
+          "std_min_gap": 0.0526820503031124,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 3.7307097862969614,
+          "std_min_gap": 0.04449874260819074,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 8.41449393666818,
+          "std_min_gap": 0.04995223424334745,
+          "min_w": 0.9752570203661932
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -1.0722824096165255,
+          "std_min_gap": 0.018491672504074907,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -1.1756330047579695,
+          "std_min_gap": 0.016402693382261822,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 14.525435283663104,
+          "std_min_gap": 0.05288006591003904,
+          "min_w": 0.08895408554276234
+        }
+      }
+    },
+    "28.0": {
+      "L2_legit_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 12.031255753496236,
+          "std_min_gap": 0.05268205030334289,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 8.927082233284375,
+          "std_min_gap": 0.05607145849670576,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 12.012975320624502,
+          "std_min_gap": 0.04894001897409146,
+          "min_w": 0.9752570203661939
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 2.5251820069751263,
+          "std_min_gap": 0.01861959015182886,
+          "min_w": 1.0
+        },
+        "D2b_binary_hfail": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 2.4394791868850234,
+          "std_min_gap": 0.01633635967743277,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 18.021606153608673,
+          "std_min_gap": 0.0704131670908565,
+          "min_w": 0.08895408554274911
+        }
+      }
+    }
+  },
+  "platoon_size_sweep": {
+    "5": {
+      "L2_legit_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.2061617723651636,
+          "std_min_gap": 0.09060514050277041,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.0765274536597418,
+          "std_min_gap": 0.2074641593210035,
+          "min_w": 0.9615074073065577
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -5.879206025718753,
+          "std_min_gap": 0.020339567766208624,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.895401435206361,
+          "std_min_gap": 0.08382654144347944,
+          "min_w": 0.08508984100777729
+        }
+      },
+      "A3_stealth_ramp": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 9.721744141326752,
+          "std_min_gap": 0.033282647729736124,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.102777067940115,
+          "std_min_gap": 0.04349338496893297,
+          "min_w": 0.0785164685679247
+        }
+      }
+    },
+    "8": {
+      "L2_legit_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.2739109817632142,
+          "std_min_gap": 0.05681011650129761,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.231063952452041,
+          "std_min_gap": 0.0663568728829172,
+          "min_w": 0.9752095643367186
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -5.871778638985927,
+          "std_min_gap": 0.018470008384456178,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.859950247652204,
+          "std_min_gap": 0.035695493402641665,
+          "min_w": 0.08895408554275286
+        }
+      },
+      "A3_stealth_ramp": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 9.719034316914474,
+          "std_min_gap": 0.024762261470255433,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.091771781491968,
+          "std_min_gap": 0.031973752825552926,
+          "min_w": 0.08011428837738346
+        }
+      }
+    },
+    "12": {
+      "L2_legit_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.2656161160802184,
+          "std_min_gap": 0.04816451842506177,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 1.1663935235118459,
+          "std_min_gap": 0.14568156156738382,
+          "min_w": 0.9524673298270925
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -5.870485039065443,
+          "std_min_gap": 0.01804219183687674,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.859493494459297,
+          "std_min_gap": 0.06169920055948405,
+          "min_w": 0.09543245652951073
+        }
+      },
+      "A3_stealth_ramp": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 9.74368887179478,
+          "std_min_gap": 0.02743844674327906,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.100526876623809,
+          "std_min_gap": 0.03913079487822536,
+          "min_w": 0.08501262421087426
+        }
+      }
+    }
+  },
+  "attacker_position_sweep": {
+    "0": {
+      "A1_false_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 8.426253614309093,
+          "std_min_gap": 0.05029510938342522,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.232943489510664,
+          "std_min_gap": 0.021780311985299117,
+          "min_w": 0.05
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -6.155726242330786,
+          "std_min_gap": 0.009792096014439533,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.784168458985528,
+          "std_min_gap": 0.04773629396833545,
+          "min_w": 0.07242154453226737
+        }
+      },
+      "A3_stealth_ramp": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 9.977627281102917,
+          "std_min_gap": 0.03243380916843744,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.23233571399032,
+          "std_min_gap": 0.022498538979563592,
+          "min_w": 0.08609378847426871
+        }
+      }
+    },
+    "1": {
+      "A1_false_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 8.30689092726431,
+          "std_min_gap": 0.05184928096200285,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.203814887102396,
+          "std_min_gap": 0.010255664465358713,
+          "min_w": 0.05
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -6.0190661517409865,
+          "std_min_gap": 0.017745769342935945,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.829513221615496,
+          "std_min_gap": 0.06539402557853258,
+          "min_w": 0.09203690870072881
+        }
+      },
+      "A3_stealth_ramp": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 9.852360721070744,
+          "std_min_gap": 0.024080434988811517,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.188004361843085,
+          "std_min_gap": 0.014919980031423169,
+          "min_w": 0.08398976446616965
+        }
+      }
+    },
+    "2": {
+      "A1_false_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 8.151402853818638,
+          "std_min_gap": 0.057029411288115776,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.118995454226933,
+          "std_min_gap": 0.01853038646677508,
+          "min_w": 0.05
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -5.871778638985927,
+          "std_min_gap": 0.018470008384456178,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.859950247652204,
+          "std_min_gap": 0.035695493402641665,
+          "min_w": 0.08895408554275286
+        }
+      },
+      "A3_stealth_ramp": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 9.719034316914474,
+          "std_min_gap": 0.024762261470255433,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 10.091771781491968,
+          "std_min_gap": 0.031973752825552926,
+          "min_w": 0.08011428837738346
+        }
+      }
+    },
+    "4": {
+      "A1_false_brake": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 7.994341148352865,
+          "std_min_gap": 0.0443663023858629,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.95413658637049,
+          "std_min_gap": 0.02591889362987908,
+          "min_w": 0.05
+        }
+      },
+      "A2_false_accel": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 10,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": -5.622306923096886,
+          "std_min_gap": 0.022225499066351073,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.943626894934255,
+          "std_min_gap": 0.07668696254470317,
+          "min_w": 0.08453551086674935
+        }
+      },
+      "A3_stealth_ramp": {
+        "D0_none": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_min_gap": 9.537807127645118,
+          "std_min_gap": 0.036122318827714564,
+          "min_w": 1.0
+        },
+        "CA_full": {
+          "n": 10,
+          "collisions": 0,
+          "detections": 10,
+          "revocations": 10,
+          "mean_min_gap": 9.913754560325648,
+          "std_min_gap": 0.037396933061989594,
+          "min_w": 0.09078798953187671
+        }
+      }
+    }
+  }
+}

@@ -1,60 +1,65 @@
-# CyberAdapt Final
+# CyberAdapt: Cross-Layer Trust Framework for Secure V2X Cooperative Platooning
 
-This is the consolidated, runnable CyberAdapt evaluation package. It combines the current seven-configuration simulator, the Ristretto255 Rust cryptographic prototype, regenerated results, the manuscript sources, and a local browser dashboard. The old v1 demonstration is deliberately not included.
+**Authors:** Srinath Manda, Shivaram More, Krishna Koushik  
+**Guide:** P. Vimala Manohara Ruth, Asst. Prof.  
+**Institution:** Chaitanya Bharathi Institute of Technology (A), Hyderabad  
 
-## Start the dashboard (Windows)
+---
 
-1. Install Python 3.10 or later.
-2. Double-click `START_DASHBOARD.bat`, or run:
+## Key Verified Results
+- **A2 (False-Acceleration Insider):** `0/20` collisions under `CA_full` (`9.86 m` min gap, `20/20` detected in `0.34 s` mean delay, `20/20` revoked) vs `20/20` collisions across baselines (`D0`, `D1`, `D2`, `D2b`, `CA_noconsist`). All `1,280` main runs and `400` $J_{\rm lim}$ sweep runs (`1,520` gated runs, **`10,594,776` live FFI beacons** in `results/sim_results.json`) now execute directly via `sim_integrated.py` → `cyberadapt_native.dll` (`100.0%` benign/insider pass rate; `A4` `0.9449` & `A5` `0.8956` per-beacon outsider blocking), replicated across **60 calibrated SUMO TraCI runs** (`sumo_results.json`: `3/3` baseline collisions vs `0/3` under `CA`, `9.35 m` gap).
+- **L2 (Severe Legitimate Braking):** `0/20` collisions and `0/20` false revocations under `CA_full` (`1.19 m` min gap) vs `20/20` collisions under binary switching (`D2`, `D2b`; `3/3` in SUMO TraCI). Adding the **Radar-CBF Safety Filter (Theorem 1)** also eliminates the `1/10` tight-margin braking collision at $V_0 = 10\,\text{m/s}$ (`0/10`, `0.85 m`) and a `10/10` undetectable stealth-bias crash (`0/10`, `2.85 m`).
+- **A4 / A5 (Replay / Forged Outsider):** 100% hard-rejected at the cryptographic gate (`0` supervisor intrusion).
+- **Cryptographic Cost (`results/native_results.json`, `results/advanced_closures.json`):** `72.99 µs` prove, `61.90 µs` ZK-TAT verify (`42.26 µs` RSU cert verify; `~104.4 µs` uncached verifier sum or `~62.1 µs` when RSU certs are cached per commitment — in the **same latency class as OpenSSL C ECDSA-P256 `106.98 µs`** while adding commitment blinding, and `~8.5×` faster than Java JDK 25 ECDSA-P256 `884.74 µs` on the exact same `i7-14650HX` CPU).
+- **Energy-EWMA + Bounded-CUSUM (`results/cusum_results.json`):** `10/10` detection across **all** `0.4–1.4 m/s²` constant, ramp, and zero-mean `0.1 Hz` sinusoidal biases (`120/120` runs) with `0/60` false detections/revocations across benign `L1–L3` driving.
+- **Additional Closures & ns-3.46 802.11p (`limitations_eval.json`, `advanced_closures.json`, `ns3_results.json`):** Theorem 2 common quadratic Lyapunov stability across switching headways ($\mu = 0.1266 > 0$; $N=12$ $\|e_{11}\|_{L_2}/\|e_1\|_{L_2} = 0.48$–$0.54$); **`0/5` collisions across 15 real discrete-event `ns-3.46` IEEE 802.11p simulations (`99.91% / 96.60% / 83.07%` PDR, up to `90` competing neighbors & Nakagami fading) plus `0/3` collisions in joint Eclipse SUMO TraCI + `ns-3.46` (`9.52 m` A2 gap vs `3/3` D0 crash)**; `0/10` collisions under Markov GE burst loss (`25.4%` drops, `19`-beacon bursts); `0/10` collisions under simultaneous multi-attacker collusion `{0, 2, 4}`; `0/10` crashes & `0/10` false revocations under radar velocity/range spoofing; and `0.965 s → 0.889 s` post-revocation time-gap recovery.
 
-   ```powershell
-   python dashboard\server.py
+---
+
+## Project Structure
+
+```
+CyberAdapt_Final/
+├── README.md                       # Entry point & layout overview
+├── QUICK_START.md                  # Step-by-step commands & API examples
+├── requirements.txt                # Python dependencies
+│
+├── native/                         # Rust Ristretto255 ZK-TAT, RSU Cert, Bloom, H-PO & C FFI DLL
+├── sim/                            # Coupled live-FFI runner (sim_integrated.py, runpart.py), parity/extension engine (sim.py + CBF/RadarGuard), 802.11p channel (v2x_channel.py), gen.py, report.py
+├── validation/                     # Sub-threshold runner, safety metrics, SUMO/ns-3/OOS/CUSUM/closure evaluations
+├── integration/                    # SimulatorAdapter, PythonSimAdapter, SUMOAdapter (TraCI), ns3_v2x_platoon.cc
+├── parameter_sweep/                # Parameter grid & multi-run sweep analyzer
+├── src/                            # Reusable result normalization & analysis library (analysis.py, metrics.py)
+├── scripts/                        # Analysis, figure/table generation, and verification CLI scripts
+├── dashboard/                      # Interactive web dashboard (http://127.0.0.1:8765)
+├── results/                        # Simulation JSONs (main, native, SUMO, ns-3, OOS, CUSUM, limitations_eval, advanced_closures)
+├── docs/                           # Complete technical reference, validation report, & Word/PDF project document
+├── paper/                          # Primary IEEE TVT LaTeX manuscript (paper.tex), macros, tables, figures
+├── SUBMISSION/                     # Self-contained submission package mirror
+└── tests/                          # Unit, FFI, fallback, adapter, dashboard, safety, and statistics tests
+```
+
+---
+
+## Quick Start
+
+1. **Launch Web Dashboard:**
+   ```bash
+   python dashboard/server.py
+   # Open http://127.0.0.1:8765
    ```
-
-3. Open `http://127.0.0.1:8765`.
-
-The dashboard is local-only and uses Python's standard library. You can explore the included results without installing dependencies. Running the simulator also uses only Python's standard library. Regenerating the manuscript plots/tables requires NumPy and Matplotlib; install `sim\requirements.txt` if the dashboard reports that the generator could not run. Native cryptographic benchmarks require Rust/Cargo and the pinned crate dependencies.
-
-## Dashboard functions
-
-- Inspect the 8 scenarios, 7 defense configurations, 20 seeds, and jerk-limit sensitivity results.
-- Compare minimum gaps, collisions, detection/revocation counts, speed, and time gaps.
-- Run selected scenarios, the complete simulation suite, or the native Rust cryptographic checks.
-- View job progress and logs, download the scenario report, and export a CSV summary.
-
-The complete 8-scenario suite plus four jerk sweeps is CPU-intensive and takes substantially longer than a single scenario. The page shows progress; it can remain open while the local process runs.
-
-## Reproduce from a terminal
-
-```powershell
-python sim\runpart.py L1_normal L2_legit_brake L3_moderate_brake A1_false_brake A2_false_accel A3_stealth_ramp A4_replay A5_forged J3.0 J6.0 J10.0 J15.0
-python sim\report.py
-python sim\gen.py
-```
-
-For the cryptographic prototype, run `cargo run --release` from `native\`. Its self-checks and benchmark are separate from the platoon simulation.
-
-Run the dashboard/data API regression checks with:
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-## What is implemented
-
-1. **SMBP fixed-base multiplication and Bloom revocation filter** in the native Rust prototype.
-2. **ZK telemetry token and roadside-issued pseudonym certificate** in the native Rust prototype.
-3. **Epoch-scoped policy tags** with SHA-256 and HMAC options in the native Rust prototype.
-4. **Trust score** with leaky-maximum anomaly fusion and shifted sigmoid weight in the simulator.
-5. **Cyber-physical checks and graded control**: radar corroboration, acceleration/speed consistency, radar-speed residual, actuator blending, jerk limiting, and trust-triggered revocation in the simulator.
-6. **Trust-dependent headway** and stale-packet fallback in the simulator.
-
-## Scope and limitations
-
-- The selected MA-ABSE-AR paper is the motivating base paper, not the implementation delivered here. CyberAdapt is a complementary authenticated telemetry and control prototype; it does **not** implement multi-authority attribute-based searchable encryption.
-- The Rust gate and the custom Python platoon simulator are tested separately. The simulator represents credential decisions with flags; it does not call the Rust gate.
-- The simulator is not SUMO/Veins and is not a real-vehicle deployment, formal verification, or a safety certification.
-- The default jerk-plausibility limit is 10 m/s³, the lowest tested sweep setting with no L2 false revocations or collisions across the 20 bundled seeds. A1, A2, and A3 detection is retained in those seeds. This calibration uses the scripted evaluation scenarios; independent, out-of-sample validation remains needed.
-- Do not interpret the A2 or L2 results as a general collision-prevention guarantee.
-
-See `results\scenario_results.md`, `paper\paper.tex`, and `REPO_REVIEW.md` for measured outcomes and prior-project limitations.
+2. **Verify Ablation & Data Integrity:**
+   ```bash
+   python scripts/verify_ablation.py
+   python scripts/verify_integrity.py
+   python scripts/generate_validation_report.py
+   ```
+3. **Run Rust & Python Tests:**
+   ```bash
+   python scripts/run_all.py
+   ```
+   *(Or individually: `cd native && cargo test --release`, `python -m pytest tests/`, `python tests/verify_fast.py`)*
+4. **Sync Paper, Tables & Submission Bundle:**
+   ```bash
+   python scripts/sync_submission.py
+   ```

@@ -1,0 +1,249 @@
+{
+  "ns3_version": "3.46-2",
+  "profiles": {
+    "clean_80211p": {
+      "network_stats": {
+        "n_seeds": 5,
+        "drop_rate_pct": 0.09,
+        "pdr_pct": 99.91,
+        "mean_delay_ms": 0.795,
+        "p95_delay_ms": 0.79,
+        "max_burst_drops": 1
+      },
+      "closed_loop": {
+        "A2_D0_baseline": {
+          "n": 5,
+          "collisions": 5,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_s": null,
+          "mean_min_gap": -5.875,
+          "std_min_gap": 0.035,
+          "mean_headway": 0.562,
+          "min_w": 1.0
+        },
+        "L2_legit_brake": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_s": null,
+          "mean_min_gap": 3.159,
+          "std_min_gap": 0.015,
+          "mean_headway": 0.85,
+          "min_w": 0.903
+        },
+        "A1_false_brake": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.01,
+          "mean_min_gap": 10.088,
+          "std_min_gap": 0.02,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        },
+        "A2_false_accel": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.05,
+          "mean_min_gap": 10.152,
+          "std_min_gap": 0.021,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        },
+        "A3_stealth_ramp": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.97,
+          "mean_min_gap": 10.198,
+          "std_min_gap": 0.016,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        }
+      }
+    },
+    "urban_40nb_80211p": {
+      "network_stats": {
+        "n_seeds": 5,
+        "drop_rate_pct": 3.4,
+        "pdr_pct": 96.6,
+        "mean_delay_ms": 0.911,
+        "p95_delay_ms": 1.536,
+        "max_burst_drops": 3
+      },
+      "closed_loop": {
+        "A2_D0_baseline": {
+          "n": 5,
+          "collisions": 5,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_s": null,
+          "mean_min_gap": -5.531,
+          "std_min_gap": 0.139,
+          "mean_headway": 0.566,
+          "min_w": 1.0
+        },
+        "L2_legit_brake": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_s": null,
+          "mean_min_gap": 3.159,
+          "std_min_gap": 0.015,
+          "mean_headway": 0.851,
+          "min_w": 0.903
+        },
+        "A1_false_brake": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.01,
+          "mean_min_gap": 10.096,
+          "std_min_gap": 0.02,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        },
+        "A2_false_accel": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.05,
+          "mean_min_gap": 10.157,
+          "std_min_gap": 0.019,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        },
+        "A3_stealth_ramp": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.97,
+          "mean_min_gap": 10.201,
+          "std_min_gap": 0.011,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        }
+      }
+    },
+    "dense_fade_90nb_80211p": {
+      "network_stats": {
+        "n_seeds": 5,
+        "drop_rate_pct": 16.93,
+        "pdr_pct": 83.07,
+        "mean_delay_ms": 0.957,
+        "p95_delay_ms": 1.605,
+        "max_burst_drops": 7
+      },
+      "closed_loop": {
+        "A2_D0_baseline": {
+          "n": 5,
+          "collisions": 5,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_s": null,
+          "mean_min_gap": -4.175,
+          "std_min_gap": 0.339,
+          "mean_headway": 0.587,
+          "min_w": 1.0
+        },
+        "L2_legit_brake": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 0,
+          "revocations": 0,
+          "mean_det_s": null,
+          "mean_min_gap": 3.14,
+          "std_min_gap": 0.053,
+          "mean_headway": 0.852,
+          "min_w": 0.905
+        },
+        "A1_false_brake": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.05,
+          "mean_min_gap": 10.1,
+          "std_min_gap": 0.014,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        },
+        "A2_false_accel": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 0.07,
+          "mean_min_gap": 10.161,
+          "std_min_gap": 0.012,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        },
+        "A3_stealth_ramp": {
+          "n": 5,
+          "collisions": 0,
+          "detections": 5,
+          "revocations": 5,
+          "mean_det_s": 1.11,
+          "mean_min_gap": 10.195,
+          "std_min_gap": 0.011,
+          "mean_headway": 0.98,
+          "min_w": 0.05
+        }
+      }
+    }
+  },
+  "joint_sumo_ns3": {
+    "L2_legit_brake": {
+      "D0_none": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_s": null,
+        "mean_min_gap": 0.802,
+        "std_min_gap": 0.187,
+        "mean_headway": 0.965
+      },
+      "CA_full": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_s": null,
+        "mean_min_gap": 0.673,
+        "std_min_gap": 0.382,
+        "mean_headway": 0.963
+      }
+    },
+    "A2_false_accel": {
+      "D0_none": {
+        "n": 3,
+        "collisions": 3,
+        "detections": 0,
+        "mean_det_s": null,
+        "mean_min_gap": -4.5,
+        "std_min_gap": 0.0,
+        "mean_headway": 0.638
+      },
+      "CA_full": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 3,
+        "mean_det_s": 0.067,
+        "mean_min_gap": 9.524,
+        "std_min_gap": 0.272,
+        "mean_headway": 0.883
+      }
+    }
+  },
+  "elapsed_s": 257.75
+}

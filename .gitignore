@@ -1,5 +1,13 @@
 native/target/
-run_logs/*.log
+run_logs/
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .kiro/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+results/parameter_sweep_test/

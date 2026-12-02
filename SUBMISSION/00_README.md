@@ -1,0 +1,52 @@
+# CyberAdapt Final Submission Package
+
+## Package Contents
+
+1. **00_README.md** - Package overview and reproduction commands
+2. **01_VALIDATION_REPORT.md** - Comprehensive validation report (synced with `docs/VALIDATION_REPORT.md`)
+3. **02_SIMULATION_RESULTS.json** - Canonical simulation data (64 scenario/defense groups x 20 seeds = 1,280 runs)
+4. **03_SCENARIO_RESULTS.md** - Scenario-by-scenario descriptive margin & collision analysis
+5. **04_CODE_SUMMARY.md** - Code statistics and structure
+6. **05_ARCHITECTURE.md** - System architecture documentation
+7. **06_IMPLEMENTATION.md** - Implementation phases summary
+8. **07_TEST_RESULTS.md** - Verified test commands and suites
+9. **08_RESEARCH_PAPER.tex / .pdf** - Final research paper (synchronized with `paper/paper.tex`)
+10. **09_PERFORMANCE.md** - Verified native Rust crypto, live-FFI, SUMO TraCI, ns-3.46, OOS & CUSUM benchmarks
+
+## Quick Start
+
+### Run Simulations & Verification
+```bash
+# Main 1,280-run kinematic benchmark & table/figure regeneration
+cd sim
+python runpart.py L1_normal L2_legit_brake L3_moderate_brake A1_false_brake A2_false_accel A3_stealth_ramp A4_replay A5_forged
+python report.py
+python gen.py
+cd ..
+
+# Verification & sync scripts
+python scripts/run_all.py
+python scripts/sync_submission.py
+python scripts/verify_ablation.py
+python scripts/verify_integrity.py
+```
+
+### Run Tests
+```bash
+# Native Rust Ristretto255 + constant-time Dudect tests
+cd native && cargo test --release && cd ..
+
+# Core Python tests
+python tests/test_sim.py
+python tests/test_dashboard.py
+python tests/test_ffi_integration.py
+python tests/test_simulator_adapters.py
+python tests/test_sim_integrated.py
+```
+
+## Key Verified Results
+
+- **A2 (False Acceleration)**: Collisions drop from 20/20 (`D0`, `D1`, `D2`, `D2b`, `CA-NC`) to `0/20` under `CA_full`, with `20/20` detection (mean delay `0.34 s`) and `9.86 m` mean minimum gap; all `1,280` main runs and `400` $J_{\rm lim}$ sweep runs (`1,520` gated runs, `10,594,776` live beacons in `sim_results.json`) run directly via live Python–Rust FFI (`sim_integrated.py`), replicated across **60 calibrated SUMO TraCI runs** (`3/3` baseline collisions vs `0/3` under `CA`, `9.35 m` gap).
+- **L2 (Severe Legitimate Braking)**: Binary switching (`D2`, `D2b`) collides in `20/20` custom (`3/3` SUMO) runs; `CA_full` achieves `0/20` (`0/3` SUMO) and `0/20` false revocations (`1.19 m` gap). **Radar-CBF (Theorem 1)** eliminates the `1/10` tight-margin crash at `10 m/s` (`0/10`, `0.85 m`) and a `10/10` undetectable-bias crash (`0/10`, `2.85 m`).
+- **Energy-EWMA CUSUM (`cusum_results.json`)**: `10/10` detection across all `0.4–1.4 m/s^2` constant, ramp, and zero-mean `0.1 Hz` sine biases (`120/120`) with `0/60` benign false alarms.
+- **Native Rust Gate, ns-3.46 & Same-CPU IEEE 1609.2 (`native_results.json`, `advanced_closures.json`, `ns3_results.json`)**: `72.99 us` prove, `61.90 us` ZK verify (`~104.4 us` uncached w/ `42.26 us` RSU cert check — same cost class as OpenSSL ECDSA-P256 `106.98 us` while adding commitment blinding, and `~8.5x` faster than JDK 25 `884.74 us` on `i7-14650HX`), `0.144 us` H-PO, `0.098 us` Bloom; plus **Theorem 2 CQLF $L_2$ stability** ($\mu = 0.1266 > 0$), **15 discrete-event `ns-3.46` IEEE 802.11p simulations (`0/5` collisions across `0/40/90` neighbors + `0/3` collisions in joint SUMO + `ns-3` Nakagami fading)**, **802.11p GE burst-drop resilience**, **multi-attacker `{0,2,4}`**, and **Radar Guard (`A8`)**.

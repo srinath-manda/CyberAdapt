@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-02T16:19:08.568114+05:30 by Eclipse SUMO netconvert 1.28.0
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="E:\final_proj_implementation\CyberAdapt_Final\integration\scenarios\platoon.nod.xml"/>
+        <edge-files value="E:\final_proj_implementation\CyberAdapt_Final\integration\scenarios\platoon.edg.xml"/>
+    </input>
+
+    <output>
+        <output-file value="E:\final_proj_implementation\CyberAdapt_Final\integration\scenarios\platoon.net.xml"/>
+    </output>
+
+    <report>
+        <no-warnings value="true"/>
+    </report>
+
+</netconvertConfiguration>
+-->
+
+<net version="1.20" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="0.00,0.00,10000.00,0.00" origBoundary="0.00,0.00,10000.00,0.00" projParameter="!"/>
+
+    <edge id="road" from="n0" to="n1" priority="-1">
+        <lane id="road_0" index="0" speed="29.00" length="10000.00" shape="0.00,-1.60 10000.00,-1.60"/>
+    </edge>
+
+    <junction id="n0" type="dead_end" x="0.00" y="0.00" incLanes="" intLanes="" shape="0.00,0.00 0.00,-3.20"/>
+    <junction id="n1" type="dead_end" x="10000.00" y="0.00" incLanes="road_0" intLanes="" shape="10000.00,-3.20 10000.00,0.00"/>
+
+</net>

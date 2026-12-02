@@ -8,6 +8,18 @@ The default jerk limit is 10 m/s^3, the lowest swept value with no L2 false revo
 
 A negative minimum gap denotes vehicle overlap in this model. Mean minimum gap is shown with sample standard deviation; collision counts are out of 20. Minimum speed and mean time gap are averages over seeds. Detection/revocation show event counts.
 
+## Descriptive Margin Comparison (D0 vs CyberAdapt)
+
+Because the 20 seeds vary V2X delay, packet loss, and zero-mean sensor noise around fixed deterministic trajectories, scenario separation is structural rather than driven by stochastic sampling variance; we therefore report collision counts, sample means, standard deviations, and gap deltas rather than formal hypothesis-test p-values.
+
+| Scenario | D0 Coll. | CA Coll. | D0 Min Gap (m) | CA Min Gap (m) | Δ Gap (m) | CA Det. / Rev. |
+|---|---:|---:|---:|---:|---:|---:|
+| A1_false_brake | 0/20 | 0/20 | 8.17 +/- 0.06 | 10.13 +/- 0.02 | +1.96 | 20/20 |
+| A2_false_accel | 20/20 | 0/20 | -5.87 +/- 0.02 | 9.86 +/- 0.04 | +15.73 | 20/20 |
+| A3_stealth_ramp | 0/20 | 0/20 | 9.73 +/- 0.03 | 10.09 +/- 0.03 | +0.37 | 20/20 |
+| A4_replay | 0/20 | 0/20 | 5.65 +/- 0.05 | 10.30 +/- 0.03 | +4.65 | 0/0 |
+| A5_forged | 0/20 | 0/20 | 8.27 +/- 0.05 | 10.21 +/- 0.03 | +1.94 | 0/0 |
+
 ## L1_normal
 
 Normal driving with the leader sinusoid.

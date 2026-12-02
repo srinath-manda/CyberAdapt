@@ -147,19 +147,17 @@ def summarize_rows(rows):
 
 
 def read_dashboard_data():
-    # Prefer sim_integrated_results.json when available
+    # Load main simulation results (sim_results.json schema: {"main": ..., "jsweep": ...})
+    result_path = RESULTS / "sim_results.json"
+    result_data = load_json(result_path, {"main": {}, "jsweep": {}})
+    if not isinstance(result_data, dict) or "main" not in result_data:
+        result_data = {"main": {}, "jsweep": {}}
+
     integrated_path = RESULTS / "sim_integrated_results.json"
     if integrated_path.exists():
-        try:
-            result_data = load_json(integrated_path, None)
-            if not result_data:
-                result_data = load_json(RESULTS / "sim_results.json", {"main": {}, "jsweep": {}})
-        except Exception:
-            result_data = load_json(RESULTS / "sim_results.json", {"main": {}, "jsweep": {}})
-    else:
-        result_data = load_json(RESULTS / "sim_results.json", {"main": {}, "jsweep": {}})
-
-    result_path = RESULTS / "sim_results.json"
+        integrated_data = load_json(integrated_path, None)
+        if isinstance(integrated_data, dict) and "main" in integrated_data:
+            result_data = integrated_data
 
     main = result_data.get("main", {})
     jsweep = result_data.get("jsweep", {})

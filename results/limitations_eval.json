@@ -1,0 +1,337 @@
+{
+  "radar_cbf": {
+    "L2_v10_no_cbf": {
+      "n": 10,
+      "collisions": 1,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": 0.1590934477545943,
+      "std_min_gap": 0.22527770329380417,
+      "mean_headway": 1.0707938685622316,
+      "min_w": 0.43822352130898795
+    },
+    "L2_v10_with_cbf": {
+      "n": 10,
+      "collisions": 0,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": 0.8501912106586588,
+      "std_min_gap": 0.01774065316537837,
+      "mean_headway": 1.0703105598085698,
+      "min_w": 0.43822352130898795
+    },
+    "L1_v14_with_cbf": {
+      "n": 20,
+      "collisions": 0,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": 10.206569033027586,
+      "std_min_gap": 0.02395890467782855,
+      "mean_headway": 0.7812703566440347,
+      "min_w": 0.9997279075561278
+    },
+    "L2_v14_with_cbf": {
+      "n": 20,
+      "collisions": 0,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": 3.1508784875671183,
+      "std_min_gap": 0.023249016011732185,
+      "mean_headway": 0.8513847170171825,
+      "min_w": 0.9685814503875563
+    },
+    "A2_v14_with_cbf": {
+      "n": 20,
+      "collisions": 0,
+      "detections": 20,
+      "revocations": 20,
+      "mean_det_s": 0.19550000000000037,
+      "mean_rev_s": 13.603,
+      "mean_min_gap": 9.86245507178026,
+      "std_min_gap": 0.03873300535285784,
+      "mean_headway": 0.9700413946271371,
+      "min_w": 0.08634325935260752
+    },
+    "Stealth_L2_no_cbf": {
+      "n": 10,
+      "collisions": 10,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": -1.987317558120958,
+      "std_min_gap": 0.10062961145883174,
+      "mean_headway": 0.7383710919629267,
+      "min_w": 0.8328474483750042
+    },
+    "Stealth_L2_with_cbf": {
+      "n": 10,
+      "collisions": 0,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": 2.8524123143185305,
+      "std_min_gap": 0.0374053846187968,
+      "mean_headway": 0.8428880918262573,
+      "min_w": 0.8103650848101234
+    }
+  },
+  "v2x_channel": {
+    "nominal": {
+      "L2_legit_brake": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": 3.151548069813424,
+        "std_min_gap": 0.013979871979274755,
+        "mean_headway": 0.8512612932733689,
+        "min_w": 0.957218387880879,
+        "drop_rate_pct": 3.4957142857142864,
+        "mean_delay_ms": 23.763212963691764,
+        "p95_delay_ms": 36.03482515673413,
+        "max_burst_drops": 6
+      },
+      "A2_false_accel": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 10,
+        "revocations": 10,
+        "mean_det_s": 0.2570000000000004,
+        "mean_rev_s": 13.262,
+        "mean_min_gap": 9.920142784999973,
+        "std_min_gap": 0.05898619722544996,
+        "mean_headway": 0.9703828877502323,
+        "min_w": 0.07863746759426647,
+        "drop_rate_pct": 3.5371794871794875,
+        "mean_delay_ms": 23.76202155297586,
+        "p95_delay_ms": 36.10625540348028,
+        "max_burst_drops": 4
+      }
+    },
+    "moderate_congestion": {
+      "L2_legit_brake": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": 3.1398019028943622,
+        "std_min_gap": 0.027210790527035702,
+        "mean_headway": 0.853320474106015,
+        "min_w": 0.874453835724591,
+        "drop_rate_pct": 12.192857142857143,
+        "mean_delay_ms": 43.59255857384408,
+        "p95_delay_ms": 87.81162225040846,
+        "max_burst_drops": 14
+      },
+      "A2_false_accel": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 10,
+        "revocations": 10,
+        "mean_det_s": 0.3240000000000002,
+        "mean_rev_s": 10.524000000000001,
+        "mean_min_gap": 9.988151121502455,
+        "std_min_gap": 0.07635175186508948,
+        "mean_headway": 0.9751500693901225,
+        "min_w": 0.08400156250202706,
+        "drop_rate_pct": 11.964102564102564,
+        "mean_delay_ms": 43.682272579803396,
+        "p95_delay_ms": 88.15924828745622,
+        "max_burst_drops": 14
+      }
+    },
+    "heavy_burst": {
+      "L2_legit_brake": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 1,
+        "revocations": 0,
+        "mean_det_s": 12.799999999999997,
+        "mean_rev_s": null,
+        "mean_min_gap": 3.124047731738199,
+        "std_min_gap": 0.05112087797673629,
+        "mean_headway": 0.8578101980118704,
+        "min_w": 0.780205489219768,
+        "drop_rate_pct": 24.964285714285715,
+        "mean_delay_ms": 79.88816644178107,
+        "p95_delay_ms": 192.3490359103456,
+        "max_burst_drops": 19
+      },
+      "A2_false_accel": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 10,
+        "revocations": 10,
+        "mean_det_s": 0.4070000000000011,
+        "mean_rev_s": 9.862000000000002,
+        "mean_min_gap": 10.035834871457126,
+        "std_min_gap": 0.07478975109887041,
+        "mean_headway": 0.97854374926441,
+        "min_w": 0.0855956413918886,
+        "drop_rate_pct": 25.44102564102564,
+        "mean_delay_ms": 79.67648041423223,
+        "p95_delay_ms": 191.87667968326437,
+        "max_burst_drops": 19
+      }
+    }
+  },
+  "multi_attacker": {
+    "A1_false_brake": {
+      "D0_none": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": 3.981243200993629,
+        "std_min_gap": 0.06332714066144514,
+        "mean_headway": 1.660932407106187,
+        "min_w": 1.0
+      },
+      "CA_full_cbf": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 10,
+        "revocations": 10,
+        "mean_det_s": 0.024000000000000198,
+        "mean_rev_s": 2.024,
+        "mean_min_gap": 8.724387121580133,
+        "std_min_gap": 0.022164321689789615,
+        "mean_headway": 1.184852349265909,
+        "min_w": 0.05
+      }
+    },
+    "A2_false_accel": {
+      "D0_none": {
+        "n": 10,
+        "collisions": 10,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": -7.804069788143471,
+        "std_min_gap": 0.03128238876189746,
+        "mean_headway": 0.3390028313115857,
+        "min_w": 1.0
+      },
+      "CA_full_cbf": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 10,
+        "revocations": 10,
+        "mean_det_s": 0.3650000000000002,
+        "mean_rev_s": 8.623999999999999,
+        "mean_min_gap": 9.208493600556153,
+        "std_min_gap": 0.2353611997553297,
+        "mean_headway": 1.1626427254895815,
+        "min_w": 0.08418349329891366
+      }
+    },
+    "A3_stealth_ramp": {
+      "D0_none": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": 7.640512548475397,
+        "std_min_gap": 0.03551380258141275,
+        "mean_headway": 1.2160090594807715,
+        "min_w": 1.0
+      },
+      "CA_full_cbf": {
+        "n": 10,
+        "collisions": 0,
+        "detections": 10,
+        "revocations": 10,
+        "mean_det_s": 2.264,
+        "mean_rev_s": 9.346,
+        "mean_min_gap": 8.528111117476636,
+        "std_min_gap": 0.041450915902801325,
+        "mean_headway": 1.1859736710248636,
+        "min_w": 0.09248104371916964
+      }
+    }
+  },
+  "post_revocation_recovery": {
+    "CA_default_1.6s": {
+      "n": 20,
+      "collisions": 0,
+      "detections": 20,
+      "revocations": 20,
+      "mean_det_s": 0.34050000000000047,
+      "mean_rev_s": 15.663000000000002,
+      "mean_min_gap": 9.856040667185104,
+      "std_min_gap": 0.038440989248644745,
+      "mean_headway": 0.9650626439011913,
+      "min_w": 0.08675926443559273
+    },
+    "CA_recovered_1.1s": {
+      "n": 20,
+      "collisions": 0,
+      "detections": 20,
+      "revocations": 20,
+      "mean_det_s": 0.19550000000000037,
+      "mean_rev_s": 13.603,
+      "mean_min_gap": 9.891564503464469,
+      "std_min_gap": 0.06096845753029801,
+      "mean_headway": 0.8885333019092763,
+      "min_w": 0.08634325935260752
+    }
+  },
+  "coupled_ffi_20seeds": {
+    "A2_false_accel": {
+      "n": 20,
+      "collisions": 0,
+      "detections": 20,
+      "revocations": 20,
+      "mean_det_s": 0.34050000000000047,
+      "mean_rev_s": 15.663000000000002,
+      "mean_min_gap": 9.856040667185104,
+      "std_min_gap": 0.038440989248644745,
+      "mean_headway": 0.9650626439011913,
+      "min_w": 0.08675926443559273,
+      "mean_prove_us": 107.25635696190707,
+      "mean_verify_us": 99.49747060104455,
+      "mean_hpo_us": 4.147289049490373,
+      "mean_bloom_us": 9.627869297418782,
+      "zktat_pass_rate": 1.0,
+      "total_packets_per_run": 6860
+    },
+    "L2_legit_brake": {
+      "n": 20,
+      "collisions": 0,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": 1.1932959456841445,
+      "std_min_gap": 0.11093130538329601,
+      "mean_headway": 0.8490395081858748,
+      "min_w": 0.9729420931914525,
+      "mean_prove_us": 107.18649820085895,
+      "mean_verify_us": 99.20948139110642,
+      "mean_hpo_us": 4.069592238665913,
+      "mean_bloom_us": 9.494023370832304,
+      "zktat_pass_rate": 1.0,
+      "total_packets_per_run": 6854
+    }
+  },
+  "elapsed_s": 147.43
+}

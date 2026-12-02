@@ -63,10 +63,13 @@ print(len(D),"macros")
 # ---- figures
 plt.rcParams.update({"font.family":"serif","font.size":7.5,"axes.linewidth":0.6,"lines.linewidth":1.0,"legend.fontsize":6.5,"legend.frameon":False})
 S=np.linspace(0,1,200); a,b=8,0.45; w=np.clip((1+math.exp(-a*b))/(1+np.exp(a*(S-b))),0.05,1)
-fig,ax=plt.subplots(1,2,figsize=(3.5,1.7))
-ax[0].plot(S,w,color="#1b4f9c"); ax[0].set_xlabel("anomaly score $S$"); ax[0].set_ylabel("trust weight $w$"); ax[0].axhline(0.05,ls=":",c="grey",lw=0.6); ax[0].set_ylim(0,1.05)
+fig,ax=plt.subplots(1,2,figsize=(3.65,1.85))
+ax[0].plot(S,w,color="#1b4f9c"); ax[0].set_xlabel("anomaly score $S$"); ax[0].set_ylabel("trust weight $w$"); ax[0].axhline(0.05,ls=":",c="grey",lw=0.6); ax[0].set_ylim(-0.02,1.15); ax[0].set_xlim(-0.05,1.06)
+for sx,sy,va,dx,dy in [(0.0,1.0,"bottom",0.04,0.02),(0.5,0.412,"bottom",0.05,0.02),(1.0,0.05,"bottom",-0.22,0.06)]:
+    ax[0].plot(sx,sy,"o",color="#d95f02",ms=3.2,zorder=5)
+    ax[0].text(sx+dx,sy+dy,f"{sy:.2f}" if sx!=0.5 else "0.412",fontsize=6.2,va=va,color="#222")
 ww=np.linspace(0,1,100); ax[1].plot(ww,0.6+(1-ww)*1.0,color="#d95f02"); ax[1].set_xlabel("trust weight $w$"); ax[1].set_ylabel("headway $h$ (s)"); ax[1].set_ylim(0.5,1.7)
-plt.tight_layout(pad=0.4); plt.savefig(OUT+"figs/mapping.pdf"); plt.savefig(OUT+"figs/mapping.png", dpi=300); plt.close()
+plt.tight_layout(pad=0.5, w_pad=1.0); plt.savefig(OUT+"figs/mapping.pdf", bbox_inches="tight"); plt.savefig(OUT+"figs/mapping.png", dpi=300, bbox_inches="tight"); plt.close()
 import sim
 col={"D0_none":"#7f7f7f","D2_binary_hnom":"#d95f02","D2b_binary_hfail":"#d95f02","CA_full":"#1b4f9c"}
 lab={"D0_none":"No protection","D2_binary_hnom":"Binary switch","D2b_binary_hfail":"Binary switch","CA_full":"CyberAdapt"}
@@ -75,11 +78,87 @@ def panel(scen,vs,idx,fn,xlim,shade=None,ylab=("gap","speed","w")):
     for v in vs:
         tr=sim.run(v,scen,1,trace=True)["trace"]; t=[r[0] for r in tr]
         ax[0].plot(t,[r[idx[0]] for r in tr],color=col[v],label=lab[v]); ax[1].plot(t,[r[idx[1]] for r in tr],color=col[v]); ax[2].plot(t,[r[idx[2]] for r in tr],color=col[v])
-    ax[0].set_ylabel(ylab[0]); ax[1].set_ylabel(ylab[1]); ax[2].set_ylabel(ylab[2]); ax[2].set_xlabel("time (s)"); ax[0].set_xlim(*xlim); ax[0].legend(loc="best")
+    ax[0].set_ylabel(ylab[0]); ax[1].set_ylabel(ylab[1]); ax[2].set_ylabel(ylab[2]); ax[2].set_xlabel("time (s)"); ax[0].set_xlim(*xlim); ax[0].legend(loc="lower left" if "L2" in scen else "best", frameon=True, facecolor="white", framealpha=0.92, edgecolor="none")
     for a_ in ax:
         if shade: a_.axvspan(*shade,color="#fde0dd",lw=0)
         else: a_.axvline(20,ls=":",c="k",lw=0.6)
     ax[0].axhline(0,c="k",lw=0.5)
     plt.tight_layout(pad=0.4); plt.savefig(OUT+"figs/"+fn); plt.savefig(OUT+"figs/"+fn.replace(".pdf", ".png"), dpi=300); plt.close()
 panel("A2_false_accel",("D0_none","D2b_binary_hfail","CA_full"),(1,2,3),"a2.pdf",(0,60),None,("gap 2$\\to$3 (m)","speed of veh. 3 (m/s)","effective $w$"))
-panel("L3_moderate_brake",("D0_none","D2_binary_hnom","CA_full"),(4,8,7),"l3.pdf",(20,60),(30,32.4),("gap 0$\\to$1 (m)","speed of veh. 1 (m/s)","effective $w$ (veh. 1)"))
+panel("L2_legit_brake",("D0_none","D2_binary_hnom","CA_full"),(4,8,7),"l2.pdf",(20,60),(30,32.2),("gap 0$\\to$1 (m)","speed of veh. 1 (m/s)","effective $w$ (veh. 1)"))
+
+# ---- Fig 5: Lemma 1 Bode attenuation + Bounded-CUSUM/EWMA (0.4 m/s^2 0.1 Hz sine)
+import cmath
+oms = np.logspace(-2, 0.35, 450)
+kp, kd, kff, tau, tc = 0.2, 0.7, 1.0, 0.1, 0.02
+def mag_H(om, w, h):
+    s = 1j * om
+    num = w * kff * (s**2) * cmath.exp(-tc * s) + kd * s + kp
+    den = (s**2) * (tau * s + 1.0) + (kd * s + kp) * (1.0 + h * s)
+    return abs(num / den)
+
+fig, ax = plt.subplots(1, 2, figsize=(3.9, 1.95))
+for lbl, wv, hv, col_, ls_ in [
+    ("$w=1, h=0.6$ s", 1.0, 0.6, "#1b4f9c", "-"),
+    ("$w=0, h=0.6$ s", 0.0, 0.6, "#d95f02", "-."),
+    ("$w=0, h=1.1$ s", 0.0, 1.1, "#7570b3", "--"),
+    ("$w=0, h=1.6$ s", 0.0, 1.6, "#1b9e77", "-"),
+]:
+    ax[0].semilogx(oms, [mag_H(om, wv, hv) for om in oms], color=col_, ls=ls_, label=lbl)
+ax[0].axhline(1.0, ls=":", color="k", lw=0.6)
+ax[0].set_xlabel("$\\omega$ (rad/s)")
+ax[0].set_ylabel("$|H_i(j\\omega; w, h)|$")
+ax[0].set_ylim(0.84, 1.18)
+ax[0].set_title("(a) Lemma 1 $L_2$ attenuation", fontsize=7.3)
+ax[0].legend(loc="lower left", fontsize=5.6, handlelength=1.5)
+
+sine_inj = lambda t: 0.4 * math.sin(2.0 * math.pi * 0.1 * (t - 20.0)) if t >= 20.0 else 0.0
+tr_base = sim.run("CA_full", "L1_normal", 1, trace=True, attack_injector=sine_inj, cusum=False)["trace"]
+tr_cus  = sim.run("CA_full", "L1_normal", 1, trace=True, attack_injector=sine_inj, cusum=True)["trace"]
+ax[1].plot([r[0] for r in tr_base], [r[3] for r in tr_base], color="#7f7f7f", ls="--", label="CA (no CUSUM)")
+ax[1].plot([r[0] for r in tr_cus],  [r[3] for r in tr_cus],  color="#1b4f9c", label="CA + EWMA-CUSUM")
+ax[1].axvline(20, ls=":", color="k", lw=0.6)
+ax[1].set_xlim(15, 70)
+ax[1].set_ylim(-0.06, 1.15)
+ax[1].set_xlabel("time (s)")
+ax[1].set_ylabel("effective $w$ (veh. 3)")
+ax[1].set_title("(b) 0.4 m/s$^2$, 0.1 Hz sine", fontsize=7.3)
+ax[1].legend(loc="center left", bbox_to_anchor=(0.01, 0.45), frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", fontsize=5.6)
+plt.tight_layout(pad=0.45, w_pad=1.2)
+plt.savefig(OUT+"figs/freq_cusum.pdf", bbox_inches="tight")
+plt.savefig(OUT+"figs/freq_cusum.png", dpi=300, bbox_inches="tight")
+plt.close()
+
+# ---- Fig 6: Radar-CBF (stealth +1.15 m/s^2 + L2) & Radar Guard (+8 m range spoof + L2)
+fig, ax = plt.subplots(1, 2, figsize=(3.9, 1.95))
+stealth_inj = lambda t: 1.15 if t >= 20.0 else 0.0
+tr_nocbf = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=False, attack_injector=stealth_inj)["trace"]
+tr_cbf   = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=True,  attack_injector=stealth_inj)["trace"]
+ax[0].plot([r[0] for r in tr_nocbf], [r[1] for r in tr_nocbf], color="#d95f02", ls="--", label="No CBF")
+ax[0].plot([r[0] for r in tr_cbf],   [r[1] for r in tr_cbf],   color="#1b4f9c", label="Radar-CBF")
+ax[0].axhline(0.0, color="k", lw=0.5)
+ax[0].axhline(0.8, color="#1b9e77", ls=":", lw=0.7, label="$d_{\\min}=0.8$ m")
+ax[0].axvspan(30, 32.2, color="#fde0dd", lw=0)
+ax[0].set_xlim(24, 52)
+ax[0].set_ylim(-3.2, 15.2)
+ax[0].set_xlabel("time (s)")
+ax[0].set_ylabel("gap $2\\to 3$ (m)")
+ax[0].set_title("(a) Stealth +1.15 m/s$^2$ + L2", fontsize=7.3)
+ax[0].legend(loc="upper right", fontsize=5.6)
+
+tr_noguard = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=True, radar_spoof="range", radar_guard=False)["trace"]
+tr_guard   = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=True, radar_spoof="range", radar_guard=True)["trace"]
+ax[1].plot([r[0] for r in tr_noguard], [r[1] for r in tr_noguard], color="#d95f02", ls="--", label="Unguarded")
+ax[1].plot([r[0] for r in tr_guard],   [r[1] for r in tr_guard],   color="#1b4f9c", label="Radar Guard")
+ax[1].axhline(0.0, color="k", lw=0.5)
+ax[1].axvspan(30, 32.2, color="#fde0dd", lw=0)
+ax[1].set_xlim(24, 52)
+ax[1].set_ylim(-5.8, 15.2)
+ax[1].set_xlabel("time (s)")
+ax[1].set_ylabel("gap $2\\to 3$ (m)")
+ax[1].set_title("(b) +8 m range spoof + L2", fontsize=7.3)
+ax[1].legend(loc="upper right", fontsize=5.6)
+plt.tight_layout(pad=0.45, w_pad=1.2)
+plt.savefig(OUT+"figs/cbf_radar_guard.pdf", bbox_inches="tight")
+plt.savefig(OUT+"figs/cbf_radar_guard.png", dpi=300, bbox_inches="tight")
+plt.close()

@@ -1,0 +1,806 @@
+{
+  "meta": {
+    "dt": 0.05,
+    "total_time": 45.0,
+    "num_vehicles": 8,
+    "v0": 14.0,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "elapsed_s": 186.55
+  },
+  "scenarios": {
+    "L1_normal": {
+      "D0_none": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 10.218465519826774,
+        "std_min_gap": 0.008417842109875359,
+        "mean_headway": 0.7789406667530244,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 10.209649276350547,
+            "mean_headway": 0.7789753574632673,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 10.226418419980064,
+            "mean_headway": 0.7786052342753184,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 10.219328863149713,
+            "mean_headway": 0.7792414085204877,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "D2b_binary_hfail": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 10.218465519826774,
+        "std_min_gap": 0.008417842109875359,
+        "mean_headway": 0.7789406667530244,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 10.209649276350547,
+            "mean_headway": 0.7789753574632673,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 10.226418419980064,
+            "mean_headway": 0.7786052342753184,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 10.219328863149713,
+            "mean_headway": 0.7792414085204877,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "CA_noconsist": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 10.218465519826774,
+        "std_min_gap": 0.008417842109875359,
+        "mean_headway": 0.7789406667530244,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 10.209649276350547,
+            "mean_headway": 0.7789753574632673,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 10.226418419980064,
+            "mean_headway": 0.7786052342753184,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 10.219328863149713,
+            "mean_headway": 0.7792414085204877,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "CA_full": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 10.218465519826774,
+        "std_min_gap": 0.008417842109875359,
+        "mean_headway": 0.7789406667530244,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 10.209649276350547,
+            "mean_headway": 0.7789753574632673,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 10.226418419980064,
+            "mean_headway": 0.7786052342753184,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 10.219328863149713,
+            "mean_headway": 0.7792414085204877,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      }
+    },
+    "L2_legit_brake": {
+      "D0_none": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 0.8705834186351922,
+        "std_min_gap": 0.01472816909036712,
+        "mean_headway": 0.9633916205826564,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 0.8670437631669188,
+            "mean_headway": 0.9641420682383454,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 0.8867588735382128,
+            "mean_headway": 0.9628832715419908,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 0.8579476192004449,
+            "mean_headway": 0.9631495219676327,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "D2b_binary_hfail": {
+        "n": 3,
+        "collisions": 3,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": -4.495427704007473,
+        "std_min_gap": 0.0019681790752147576,
+        "mean_headway": 0.8905270024099895,
+        "mean_min_trust": 0.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": true,
+            "min_gap": -4.495048672315136,
+            "mean_headway": 0.8965639382698107,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          },
+          {
+            "seed": 2,
+            "collision": true,
+            "min_gap": -4.497557833185624,
+            "mean_headway": 0.8790819079813111,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          },
+          {
+            "seed": 3,
+            "collision": true,
+            "min_gap": -4.49367660652166,
+            "mean_headway": 0.8959351609788463,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          }
+        ]
+      },
+      "CA_noconsist": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 0.8705834186351922,
+        "std_min_gap": 0.01472816909036712,
+        "mean_headway": 0.9633916205826564,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 0.8670437631669188,
+            "mean_headway": 0.9641420682383454,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 0.8867588735382128,
+            "mean_headway": 0.9628832715419908,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 0.8579476192004449,
+            "mean_headway": 0.9631495219676327,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "CA_full": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 0.8705834186351922,
+        "std_min_gap": 0.01472816909036712,
+        "mean_headway": 0.9633916205826564,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 0.8670437631669188,
+            "mean_headway": 0.9641420682383454,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 0.8867588735382128,
+            "mean_headway": 0.9628832715419908,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 0.8579476192004449,
+            "mean_headway": 0.9631495219676327,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      }
+    },
+    "A1_false_brake": {
+      "D0_none": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 7.8395652991082825,
+        "std_min_gap": 0.051996995935797145,
+        "mean_headway": 1.0793914583865285,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 7.813576705746584,
+            "mean_headway": 1.0794761972536258,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 7.899433174142587,
+            "mean_headway": 1.0792091380515798,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 7.805686017435676,
+            "mean_headway": 1.07948903985438,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "D2b_binary_hfail": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 8.059314216619006,
+        "std_min_gap": 0.032812976104455625,
+        "mean_headway": 1.0500793318584318,
+        "mean_min_trust": 0.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 8.06075248136517,
+            "mean_headway": 1.0500315023938973,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 8.091384410965475,
+            "mean_headway": 1.0498852323015324,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 8.02580575752637,
+            "mean_headway": 1.0503212608798662,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          }
+        ]
+      },
+      "CA_noconsist": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 3,
+        "mean_det_delay": 0.0,
+        "mean_min_gap": 9.425554432992783,
+        "std_min_gap": 0.048173325718497605,
+        "mean_headway": 0.904160584657924,
+        "mean_min_trust": 0.05000000000000001,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 9.421638960237885,
+            "mean_headway": 0.9041923175129546,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.05
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 9.475566004967504,
+            "mean_headway": 0.9039130443684181,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.05
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 9.37945833377296,
+            "mean_headway": 0.9043763920923995,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.05
+          }
+        ]
+      },
+      "CA_full": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 3,
+        "mean_det_delay": 0.0,
+        "mean_min_gap": 9.416786967297393,
+        "std_min_gap": 0.0429275564089036,
+        "mean_headway": 0.9030426004830803,
+        "mean_min_trust": 0.05000000000000001,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 9.412398403592647,
+            "mean_headway": 0.9030655485250704,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.05
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 9.461740230436703,
+            "mean_headway": 0.902778933070885,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.05
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 9.376222267862829,
+            "mean_headway": 0.9032833198532855,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.05
+          }
+        ]
+      }
+    },
+    "A2_false_accel": {
+      "D0_none": {
+        "n": 3,
+        "collisions": 3,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": -4.49976773539322,
+        "std_min_gap": 1.9489960827802584e-05,
+        "mean_headway": 0.6379036124755989,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": true,
+            "min_gap": -4.499749894010051,
+            "mean_headway": 0.6378422755568248,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": true,
+            "min_gap": -4.499764776591633,
+            "mean_headway": 0.6376720214852554,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": true,
+            "min_gap": -4.499788535577977,
+            "mean_headway": 0.6381965403847165,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "D2b_binary_hfail": {
+        "n": 3,
+        "collisions": 3,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": -4.499648693556689,
+        "std_min_gap": 0.0003890107646955737,
+        "mean_headway": 0.6792527813521904,
+        "mean_min_trust": 0.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": true,
+            "min_gap": -4.499200827819095,
+            "mean_headway": 0.679212254184932,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          },
+          {
+            "seed": 2,
+            "collision": true,
+            "min_gap": -4.499902485860616,
+            "mean_headway": 0.6791114581287865,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          },
+          {
+            "seed": 3,
+            "collision": true,
+            "min_gap": -4.499842766990355,
+            "mean_headway": 0.6794346317428525,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 0.0
+          }
+        ]
+      },
+      "CA_noconsist": {
+        "n": 3,
+        "collisions": 3,
+        "detections": 1,
+        "mean_det_delay": 0.0,
+        "mean_min_gap": -4.499761304564838,
+        "std_min_gap": 2.9122669073599526e-05,
+        "mean_headway": 0.6449236868867531,
+        "mean_min_trust": 0.6988194514367695,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": true,
+            "min_gap": -4.499730601524902,
+            "mean_headway": 0.6589024987902872,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.09645835431030836
+          },
+          {
+            "seed": 2,
+            "collision": true,
+            "min_gap": -4.499764776591633,
+            "mean_headway": 0.6376720214852554,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": true,
+            "min_gap": -4.499788535577977,
+            "mean_headway": 0.6381965403847165,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "CA_full": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 3,
+        "mean_det_delay": 0.033333333333333215,
+        "mean_min_gap": 9.349557078166319,
+        "std_min_gap": 0.07137124331168708,
+        "mean_headway": 0.897732652793613,
+        "mean_min_trust": 0.08330752925740494,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 9.329256260212617,
+            "mean_headway": 0.899609436097629,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.09624448187359513
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 9.428879460981307,
+            "mean_headway": 0.8940711221622797,
+            "detected": true,
+            "first_det": 0.0,
+            "min_trust": 0.1036781058986197
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 9.29053551330503,
+            "mean_headway": 0.8995174001209307,
+            "detected": true,
+            "first_det": 0.09999999999999964,
+            "min_trust": 0.05
+          }
+        ]
+      }
+    },
+    "A3_stealth_ramp": {
+      "D0_none": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 9.11276335266092,
+        "std_min_gap": 0.05169762420922074,
+        "mean_headway": 0.921186264083469,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 9.099684073468097,
+            "mean_headway": 0.921223077580139,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 9.169744480049872,
+            "mean_headway": 0.9209414253782121,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 9.068861504464792,
+            "mean_headway": 0.9213942892920564,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "D2b_binary_hfail": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 9.11276335266092,
+        "std_min_gap": 0.05169762420922074,
+        "mean_headway": 0.921186264083469,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 9.099684073468097,
+            "mean_headway": 0.921223077580139,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 9.169744480049872,
+            "mean_headway": 0.9209414253782121,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 9.068861504464792,
+            "mean_headway": 0.9213942892920564,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "CA_noconsist": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 0,
+        "mean_det_delay": null,
+        "mean_min_gap": 9.11276335266092,
+        "std_min_gap": 0.05169762420922074,
+        "mean_headway": 0.921186264083469,
+        "mean_min_trust": 1.0,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 9.099684073468097,
+            "mean_headway": 0.921223077580139,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 9.169744480049872,
+            "mean_headway": 0.9209414253782121,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 9.068861504464792,
+            "mean_headway": 0.9213942892920564,
+            "detected": false,
+            "first_det": null,
+            "min_trust": 1.0
+          }
+        ]
+      },
+      "CA_full": {
+        "n": 3,
+        "collisions": 0,
+        "detections": 3,
+        "mean_det_delay": 2.7000000000000006,
+        "mean_min_gap": 9.363095755707832,
+        "std_min_gap": 0.04941675264891495,
+        "mean_headway": 0.9073521148563127,
+        "mean_min_trust": 0.07065173944244361,
+        "runs": [
+          {
+            "seed": 1,
+            "collision": false,
+            "min_gap": 9.331045555206913,
+            "mean_headway": 0.9078990520025477,
+            "detected": true,
+            "first_det": 3.5,
+            "min_trust": 0.05
+          },
+          {
+            "seed": 2,
+            "collision": false,
+            "min_gap": 9.420006109146357,
+            "mean_headway": 0.9073816882768253,
+            "detected": true,
+            "first_det": 2.3000000000000007,
+            "min_trust": 0.08800217489571849
+          },
+          {
+            "seed": 3,
+            "collision": false,
+            "min_gap": 9.338235602770226,
+            "mean_headway": 0.906775604289565,
+            "detected": true,
+            "first_det": 2.3000000000000007,
+            "min_trust": 0.07395304343161237
+          }
+        ]
+      }
+    }
+  }
+}

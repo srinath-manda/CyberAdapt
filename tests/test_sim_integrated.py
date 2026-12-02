@@ -125,11 +125,11 @@ class TestSimIntegrated(unittest.TestCase):
         self.assertTrue(cfg.get("crypto"))
 
     def test_all_cfg_keys_present(self):
-        """All 8 config keys present"""
+        """All 9 config keys present (including CA_noconsist ablation)"""
         expected = {
             "D0_none", "D1_crypto", "D1_ma_abse_ar",
             "D2_binary_hnom", "D2b_binary_hfail",
-            "CA_full", "CA_norevoke", "CA_fixedh",
+            "CA_full", "CA_norevoke", "CA_fixedh", "CA_noconsist",
         }
         self.assertEqual(set(CFG.keys()), expected)
 

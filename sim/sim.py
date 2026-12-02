@@ -39,57 +39,91 @@ def leader_profile(t, scen):
         if tt < 17.4375: return 1.0
         return a_base
     return a_base
-def run(cfgname, scen, seed, trace=False):
+def run(cfgname, scen, seed, trace=False, attack_injector=None,
+        v0=None, num_vehicles=None, attacker_idx=None, cusum=False,
+        cbf=False, channel=None, post_rev_headway=None, extra_attackers=None,
+        radar_guard=False, radar_spoof=None):
     cfg = CFG[cfgname]; rnd = random.Random(seed)
+    _V0 = V0 if v0 is None else float(v0)
+    _N = N if num_vehicles is None else int(num_vehicles)
+    _ATK_I = 2 if attacker_idx is None else int(attacker_idx)
+    _RX_I = _ATK_I + 1
+    atk_set = {_ATK_I}
+    if extra_attackers:
+        atk_set.update(int(idx) for idx in extra_attackers)
     n = int(T/DT)
-    x = [0.0]*N; v = [V0]*N; a = [0.0]*N; u = [0.0]*N
-    d_init = D0 + H_NOM*V0 + 0.0
-    for i in range(N): x[i] = -i*(d_init + 4.5)             # vehicle length 4.5 m
+    x = [0.0]*_N; v = [_V0]*_N; a = [0.0]*_N; u = [0.0]*_N
+    d_init = D0 + H_NOM*_V0 + 0.0
+    for i in range(_N): x[i] = -i*(d_init + 4.5)             # vehicle length 4.5 m
     VL = 4.5
-    link = [[] for _ in range(N)]; lastp = [None]*N          # accepted packets per receiver
-    prevp = [None]*N; S = [0.0]*N; w = [1.0]*N; lowt = [0.0]*N
-    radar = [(0.0, V0)]*N; vrad_hist = [[] for _ in range(N)]; arep = [[] for _ in range(N)]
-    revoked = set(); rev_pending = {}; rev_time = None; first_det = None
-    seqn = [0]*N; atk_log = []; rec_for_replay = []
-    minw = 1.0; w_hist_clean = []; sw_until = [0.0]*N; viol_time = [-9.0]*N
+    link = [[] for _ in range(_N)]; lastp = [None]*_N          # accepted packets per receiver
+    prevp = [None]*_N; S = [0.0]*_N; w = [1.0]*_N; lowt = [0.0]*_N
+    c_pos = [0.0]*_N; c_neg = [0.0]*_N; cv_pos = [0.0]*_N; cv_neg = [0.0]*_N; e_ewma = [0.0]*_N
+    radar = [(0.0, _V0)]*_N; radar_gap_prev = [None]*_N; rad_gap_hist = [[] for _ in range(_N)]; rad_fault = [False]*_N
+    vrad_hist = [[] for _ in range(_N)]; arep = [[] for _ in range(_N)]
+    revoked = set(); rev_pending = {}; rev_at = {}; rev_time = None; first_det = None
+    seqn = [0]*_N; atk_log = []; rec_for_replay = []
+    minw = 1.0; w_hist_clean = []; sw_until = [0.0]*_N; viol_time = [-9.0]*_N
     res = dict(min_gap=1e9, collision=False, vmin=1e9, peak_decel=0.0, peak_jerk=0.0, headway=[], first_det=None, rev=None, minw=1.0, ever_w_lt_half=False)
-    u_prev = [0.0]*N; a_prev_true = [0.0]*N; t_atk_end = T
+    u_prev = [0.0]*_N; a_prev_true = [0.0]*_N; t_atk_end = T
     next_beacon = 0.0; sh = 0.0
-    hstate = [H_NOM]*N
-    weff = [1.0]*N; tr = []
+    hstate = [H_NOM]*_N
+    weff = [1.0]*_N; tr = []
     tm = 55.0 if scen == "A4_replay" else 5.0
-    for i in range(1, N):
-        wp = dict(ts=-0.1, v=V0, a=0.0, seq=0, cred=True, src=i-1, rx=0.0); lastp[i] = wp; prevp[i] = wp
-        radar[i] = (d_init, V0)
+    for i in range(1, _N):
+        wp = dict(ts=-0.1, v=_V0, a=0.0, seq=0, cred=True, src=i-1, rx=0.0); lastp[i] = wp; prevp[i] = wp
+        radar[i] = (d_init, _V0)
     for step in range(n):
         t = step*DT
         # ---------------- V2X beacons ----------------
         if t >= next_beacon - 1e-9:
             next_beacon += 0.1
-            for i in range(N-1):                                  # sender i -> receiver i+1
+            for i in range(_N-1):                                  # sender i -> receiver i+1
                 av = a[i] + rnd.gauss(0, 0.05); vv = v[i] + rnd.gauss(0, 0.02)
                 seqn[i] += 1
                 pk = dict(ts=t, v=vv, a=av, seq=seqn[i], cred=True, src=i)
-                if i == 2: rec_for_replay.append(pk)
-                if rnd.random() > 0.02:
+                if i == _ATK_I: rec_for_replay.append(pk)
+                if channel is not None:
+                    delivered, ch_delay = channel.sample_tx(i + 1)
+                    if delivered:
+                        link[i+1].append(dict(pk, arr=t + ch_delay))
+                elif rnd.random() > 0.02:
                     link[i+1].append(dict(pk, arr=t + rnd.uniform(0.010, 0.030)))
-                if i == 2 and t >= T_ATK and scen in ("A1_false_brake", "A2_false_accel", "A3_stealth_ramp", "A5_forged"):
+                if i in atk_set and attack_injector is not None:
+                    bias = float(attack_injector(t))
+                    if bias != 0.0:
+                        f = dict(pk)
+                        f["a"] = pk["a"] + bias
+                        rx_t = i + 1
+                        if channel is not None:
+                            ok_a, d_a = channel.sample_tx(rx_t)
+                            if ok_a:
+                                link[rx_t] = [p for p in link[rx_t] if not (p["ts"] == pk["ts"])] + [dict(f, arr=t + d_a)]
+                        else:
+                            link[rx_t] = [p for p in link[rx_t] if not (p["ts"] == pk["ts"])] + ([dict(f, arr=t + rnd.uniform(0.010, 0.030))] if rnd.random() > 0.02 else [])
+                if i in atk_set and t >= T_ATK and scen in ("A1_false_brake", "A2_false_accel", "A3_stealth_ramp", "A5_forged"):
                     f = dict(pk); tt = t - T_ATK
                     if scen == "A1_false_brake": f["a"] = -6.0
                     elif scen == "A2_false_accel": f["a"] = 3.0
                     elif scen == "A3_stealth_ramp": f["a"] = -min(3.0, 1.5*tt)
                     elif scen == "A5_forged": f["a"] = -6.0; f["cred"] = False
+                    rx_t = i + 1
                     if scen == "A5_forged":      # outsider packet arrives in addition to the legitimate one
-                        link[3].append(dict(f, arr=t + 0.035))
+                        link[rx_t].append(dict(f, arr=t + 0.035))
                     else:                        # insider replaces its own beacon content (valid credential)
-                        link[3] = [p for p in link[3] if not (p["ts"] == pk["ts"])] + ([dict(f, arr=t + rnd.uniform(0.010, 0.030))] if rnd.random() > 0.02 else [])
-                if i == 2 and scen == "A4_replay" and t >= 60.0:
-                    k = int((t - 60.0)/0.1) + 300 + 0           # recorded packets from vehicle 2 around the t=30 braking event
+                        if channel is not None:
+                            ok_a, d_a = channel.sample_tx(rx_t)
+                            if ok_a:
+                                link[rx_t] = [p for p in link[rx_t] if not (p["ts"] == pk["ts"])] + [dict(f, arr=t + d_a)]
+                        else:
+                            link[rx_t] = [p for p in link[rx_t] if not (p["ts"] == pk["ts"])] + ([dict(f, arr=t + rnd.uniform(0.010, 0.030))] if rnd.random() > 0.02 else [])
+                if i == _ATK_I and scen == "A4_replay" and t >= 60.0:
+                    k = int((t - 60.0)/0.1) + 300 + 0           # recorded packets from attacker around the t=30 braking event
                     if k < len(rec_for_replay):
                         old = rec_for_replay[min(k, len(rec_for_replay)-1)]
-                        link[3].append(dict(old, arr=t + 0.035, cred=False, replay=True))
+                        link[_RX_I].append(dict(old, arr=t + 0.035, cred=False, replay=True))
         # ---------------- receive & trust ----------------
-        for i in range(1, N):
+        for i in range(1, _N):
             q = link[i]; ready = [p for p in q if p["arr"] <= t]
             if not ready: continue
             link[i] = [p for p in q if p["arr"] > t]
@@ -99,9 +133,9 @@ def run(cfgname, scen, seed, trace=False):
                 lastp[i] = dict(p, rx=t)
                 if cfg["trust"] is None: continue
                 vr = radar[i][1]
-                vrep = p["v"] + p["a"]*(t - p["ts"]); dv = abs(vrep - vr)
+                vrep = p["v"] + p["a"]*(t - p["ts"]); dv = 0.0 if rad_fault[i] else abs(vrep - vr)
                 z = 0.0; pp = prevp[i]
-                zJ = zc = 0.0
+                zJ = zc = zc_acc = 0.0
                 if pp is not None and 0.05 < p["ts"] - pp["ts"] < 0.35:
                     dts = p["ts"] - pp["ts"]
                     J = abs(p["a"] - pp["a"]) / dts
@@ -116,29 +150,64 @@ def run(cfgname, scen, seed, trace=False):
                                 if abs(am - a_rad) < 0.7: zJ = 0.0
                         a_from_v = (p["v"] - pp["v"]) / dts; inc = abs(p["a"] - a_from_v)
                         zc = min(1.0, max(0.0, (inc/1.2 - 1)/(KAPPA - 1)))
+                        if cusum and cfg.get("consistency", True):
+                            rc = (p["a"] - a_from_v) / 1.2
+                            rv = (vrep - vr) / DV_LIM
+                            k_ref, h_cusum = 0.25, 4.0
+                            c_pos[i] = min(2.5*h_cusum, max(0.0, c_pos[i] + rc - k_ref))
+                            c_neg[i] = min(2.5*h_cusum, max(0.0, c_neg[i] - rc - k_ref))
+                            cv_pos[i] = min(2.5*h_cusum, max(0.0, cv_pos[i] + rv - k_ref))
+                            cv_neg[i] = min(2.5*h_cusum, max(0.0, cv_neg[i] - rv - k_ref))
+                            e_ewma[i] = 0.99 * e_ewma[i] + 0.01 * min(4.0, rc*rc)
+                            cstat = max(c_pos[i], c_neg[i], cv_pos[i], cv_neg[i])
+                            zc_acc = max(
+                                min(1.0, max(0.0, (cstat - h_cusum) / h_cusum)),
+                                min(1.0, max(0.0, (e_ewma[i] - 0.090) / 0.04)),
+                            )
                 zV = min(1.0, max(0.0, (dv/DV_LIM - 1)/(KAPPA - 1)))
-                z = max(zJ, zV, zc if cfg.get("consistency", True) else 0.0)
+                z = max(zJ, zV, zc if cfg.get("consistency", True) else 0.0, zc_acc)
                 prevp[i] = p
                 S[i] = max(z, RHO*S[i]) if cfg["trust"] == "graded" else S[i]
                 if cfg["trust"] == "binary" and (z >= 0.1): viol_time[i] = t
                 if cfg["trust"] == "graded":
                     w[i] = w_of_S(S[i]); 
-                    if i == 3 or scen.startswith("L"): minw = min(minw, w[i])
-                    if i == 3 and t >= T_ATK and first_det is None and S[i] > 0.5: first_det = t
+                    if i == _RX_I or scen.startswith("L"): minw = min(minw, w[i])
+                    if i == _RX_I and t >= T_ATK and first_det is None and S[i] > 0.5: first_det = t
                     if cfg.get("revoke"):
                         if w[i] <= 0.2:
                             if lowt[i] == 0.0: lowt[i] = t
                             if t - lowt[i] >= 1.0 and p["src"] not in rev_pending: rev_pending[p["src"]] = t + 1.0
                         else: lowt[i] = 0.0
         for srcid, tt in list(rev_pending.items()):
-            if t >= tt and srcid not in revoked: revoked.add(srcid); rev_time = rev_time or t
+            if t >= tt and srcid not in revoked: revoked.add(srcid); rev_at[srcid] = t; rev_time = rev_time or t
         # ---------------- sensing & control ----------------
         if step % 5 == 0:
-            for i in range(1, N):
+            for i in range(1, _N):
                 gap = x[i-1] - x[i] - VL + rnd.gauss(0, 0.05); vrr = v[i-1] + rnd.gauss(0, 0.05)
+                if radar_spoof == "vel" and i == _RX_I and t >= T_ATK:
+                    vrr += 5.0
+                elif radar_spoof == "range" and i == _RX_I and t >= T_ATK:
+                    gap += 8.0
+                if radar_guard:
+                    g_prev = radar_gap_prev[i]
+                    if g_prev is not None and abs(gap - g_prev) > 2.5:
+                        gap = g_prev + (vrr - v[i]) * 0.05
+                        rad_fault[i] = True
+                    radar_gap_prev[i] = gap
+                    rad_gap_hist[i].append((t, gap, v[i]))
+                    rad_gap_hist[i] = [z_ for z_ in rad_gap_hist[i] if z_[0] > t - 0.6]
+                    if len(rad_gap_hist[i]) >= 6:
+                        t0g, g0g, v0g = rad_gap_hist[i][0]
+                        dtg = t - t0g
+                        if dtg >= 0.25:
+                            v_rel_from_gap = (gap - g0g) / dtg
+                            v_rel_rad = vrr - 0.5*(v[i] + v0g)
+                            if abs(v_rel_from_gap - v_rel_rad) > 1.2:
+                                rad_fault[i] = True
+                                vrr = v_rel_from_gap + v[i]
                 radar[i] = (gap, vrr); vrad_hist[i].append((t, vrr)); vrad_hist[i] = [z_ for z_ in vrad_hist[i] if z_[0] > t - 1.0]
         a_leader = leader_profile(t, scen); u[0] = a_leader
-        for i in range(1, N):
+        for i in range(1, _N):
             gap, vrr = radar[i]
             lp = lastp[i]; stale = (lp is None) or (t - lp["rx"] > T_STALE)
             mode = cfg["trust"]
@@ -152,6 +221,9 @@ def run(cfgname, scen, seed, trace=False):
                 wi = 0.0 if stale else w[i]
                 h_t = (H_NOM + (1 - wi)*(H_FAIL - H_NOM)) if cfg["dynh"] else H_NOM
                 if stale: h_t = H_FAIL if cfg["dynh"] else H_NOM
+                if post_rev_headway is not None and (i - 1) in revoked and t >= rev_at[i - 1] + 5.0:
+                    wi = 0.0
+                    h_t = float(post_rev_headway)
                 hs_ = hstate[i]; step_ = SLEW*DT
                 hstate[i] = hs_ + max(-step_, min(step_, h_t - hs_)); h = hstate[i]
             if mode is None and lp is None: wi = 0.0
@@ -164,25 +236,36 @@ def run(cfgname, scen, seed, trace=False):
             cmd = a_acc + wi*a_ff; weff[i] = wi
             ttc = gap/max(1e-3, v[i]-vrr) if v[i] > vrr else 1e9
             emergency = (ttc < 2.0) or (gap < 4.0)
+            if cbf:
+                # Radar Control Barrier Function (CBF) safety filter: d_min=0.8 m, t_r=0.30 s, b_max=7.0 m/s^2, gamma=2.5
+                hb = gap - 0.8 - 0.30*v[i] - max(0.0, v[i]*v[i] - max(0.0, vrr)*max(0.0, vrr)) / (2.0 * 7.0)
+                u_cbf = (-v[i] + 2.5 * hb) / max(0.05, 0.30 + v[i] / 7.0)
+                if u_cbf < cmd:
+                    cmd = u_cbf
+                    emergency = True
             if not emergency:
                 cmd = max(u_prev[i] - JERK_LIM*DT, min(u_prev[i] + JERK_LIM*DT, cmd))
             cmd = max(A_MIN, min(A_MAX, cmd)); u_prev[i] = cmd; u[i] = cmd
         # ---------------- dynamics ----------------
-        for i in range(N):
+        for i in range(_N):
             a_new = a[i] + DT*(u[i] - a[i])/TAU if i > 0 else u[i]
             jerk = abs(a_new - a[i])/DT
             a[i] = a_new; v[i] = max(0.0, v[i] + a[i]*DT); x[i] += v[i]*DT
             if i > 0 and t >= tm:
                 res["peak_jerk"] = max(res["peak_jerk"], jerk)
                 res["peak_decel"] = max(res["peak_decel"], -a[i])
-        if trace and step % 10 == 0: tr.append((t, x[2]-x[3]-VL, v[3], weff[3], x[0]-x[1]-VL, v[0], hstate[3], weff[1], v[1]))
+        if trace and step % 10 == 0:
+            ri = min(_RX_I, _N - 1)
+            tr.append((t, x[ri-1]-x[ri]-VL, v[ri], weff[ri], x[0]-x[1]-VL, v[0], hstate[ri], weff[1], v[1]))
         if t >= tm:
-            for i in range(1, N):
+            for i in range(1, _N):
                 g = x[i-1] - x[i] - VL
                 res["min_gap"] = min(res["min_gap"], g)
                 if g <= 0: res["collision"] = True
                 res["vmin"] = min(res["vmin"], v[i])
-            if step % 10 == 0 and t >= max(30.0, tm): res["headway"].append(sum((x[i-1]-x[i]-VL)/max(v[i], 1.0) for i in range(3, 8))/5)
+            if step % 10 == 0 and t >= max(30.0, tm):
+                hw_start = 3 if _N >= 8 else 1
+                res["headway"].append(sum((x[i-1]-x[i]-VL)/max(v[i], 1.0) for i in range(hw_start, _N))/max(1, _N - hw_start))
     hw = res.pop("headway"); res["mean_headway"] = sum(hw)/len(hw) if hw else 0.0
     res["first_det"] = (first_det - T_ATK) if first_det else None
     res["rev"] = (rev_time - T_ATK) if rev_time else None
