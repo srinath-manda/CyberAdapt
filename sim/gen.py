@@ -7,7 +7,17 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 R=json.load(open(os.path.join(BASE_DIR, "..", "results", "sim_results.json")))
 N=json.load(open(os.path.join(BASE_DIR, "..", "results", "native_results.json")))
-OUT=os.path.join(BASE_DIR, "..", "paper") + os.sep
+OUT = os.path.abspath(os.path.join(BASE_DIR, "..", "paper")) + os.sep
+
+def _save_fig(stem, tight=False):
+    kw = {"bbox_inches": "tight"} if tight else {}
+    figs_dir = os.path.join(OUT, "figs")
+    os.makedirs(figs_dir, exist_ok=True)
+    for ext, extra in [(".pdf", {}), (".png", {"dpi": 300})]:
+        dst = os.path.join(figs_dir, stem + ext)
+        tmp = os.path.join(figs_dir, f"._tmp_{stem}{ext}")
+        plt.savefig(tmp, **{**kw, **extra})
+        os.replace(tmp, dst)
 SC=["L1_normal","L2_legit_brake","L3_moderate_brake","A1_false_brake","A2_false_accel","A3_stealth_ramp","A4_replay","A5_forged"]
 SH=["L1","L2","L3","A1","A2","A3","A4","A5"]
 VAR=[("D0_none","No protection"),("D1_crypto","Crypto gate only"),("D2_binary_hnom","Binary, $h_{\\rm nom}$"),("D2b_binary_hfail","Binary, $h_{\\rm fail}$"),("CA_full","CyberAdapt"),("CA_norevoke","\\quad w/o revocation"),("CA_fixedh","\\quad w/o dyn.\\ headway")]
@@ -69,7 +79,7 @@ for sx,sy,va,dx,dy in [(0.0,1.0,"bottom",0.04,0.02),(0.5,0.412,"bottom",0.05,0.0
     ax[0].plot(sx,sy,"o",color="#d95f02",ms=3.2,zorder=5)
     ax[0].text(sx+dx,sy+dy,f"{sy:.2f}" if sx!=0.5 else "0.412",fontsize=6.2,va=va,color="#222")
 ww=np.linspace(0,1,100); ax[1].plot(ww,0.6+(1-ww)*1.0,color="#d95f02"); ax[1].set_xlabel("trust weight $w$"); ax[1].set_ylabel("headway $h$ (s)"); ax[1].set_ylim(0.5,1.7)
-plt.tight_layout(pad=0.5, w_pad=1.0); plt.savefig(OUT+"figs/mapping.pdf", bbox_inches="tight"); plt.savefig(OUT+"figs/mapping.png", dpi=300, bbox_inches="tight"); plt.close()
+plt.tight_layout(pad=0.5, w_pad=1.0); _save_fig("mapping", tight=True); plt.close()
 import sim
 col={"D0_none":"#7f7f7f","D2_binary_hnom":"#d95f02","D2b_binary_hfail":"#d95f02","CA_full":"#1b4f9c"}
 lab={"D0_none":"No protection","D2_binary_hnom":"Binary switch","D2b_binary_hfail":"Binary switch","CA_full":"CyberAdapt"}
@@ -78,12 +88,12 @@ def panel(scen,vs,idx,fn,xlim,shade=None,ylab=("gap","speed","w")):
     for v in vs:
         tr=sim.run(v,scen,1,trace=True)["trace"]; t=[r[0] for r in tr]
         ax[0].plot(t,[r[idx[0]] for r in tr],color=col[v],label=lab[v]); ax[1].plot(t,[r[idx[1]] for r in tr],color=col[v]); ax[2].plot(t,[r[idx[2]] for r in tr],color=col[v])
-    ax[0].set_ylabel(ylab[0]); ax[1].set_ylabel(ylab[1]); ax[2].set_ylabel(ylab[2]); ax[2].set_xlabel("time (s)"); ax[0].set_xlim(*xlim); ax[0].legend(loc="lower left" if "L2" in scen else "best", frameon=True, facecolor="white", framealpha=0.92, edgecolor="none")
+    ax[0].set_ylabel(ylab[0]); ax[1].set_ylabel(ylab[1]); ax[2].set_ylabel(ylab[2]); ax[2].set_xlabel("time (s)"); ax[0].set_xlim(*xlim); ax[0].legend(loc="lower right" if "L2" in scen else "best", frameon=True, facecolor="white", framealpha=0.92, edgecolor="none")
     for a_ in ax:
         if shade: a_.axvspan(*shade,color="#fde0dd",lw=0)
         else: a_.axvline(20,ls=":",c="k",lw=0.6)
     ax[0].axhline(0,c="k",lw=0.5)
-    plt.tight_layout(pad=0.4); plt.savefig(OUT+"figs/"+fn); plt.savefig(OUT+"figs/"+fn.replace(".pdf", ".png"), dpi=300); plt.close()
+    plt.tight_layout(pad=0.4); _save_fig(fn[:-4], tight=False); plt.close()
 panel("A2_false_accel",("D0_none","D2b_binary_hfail","CA_full"),(1,2,3),"a2.pdf",(0,60),None,("gap 2$\\to$3 (m)","speed of veh. 3 (m/s)","effective $w$"))
 panel("L2_legit_brake",("D0_none","D2_binary_hnom","CA_full"),(4,8,7),"l2.pdf",(20,60),(30,32.2),("gap 0$\\to$1 (m)","speed of veh. 1 (m/s)","effective $w$ (veh. 1)"))
 
@@ -97,7 +107,7 @@ def mag_H(om, w, h):
     den = (s**2) * (tau * s + 1.0) + (kd * s + kp) * (1.0 + h * s)
     return abs(num / den)
 
-fig, ax = plt.subplots(1, 2, figsize=(3.9, 1.95))
+fig, ax = plt.subplots(1, 2, figsize=(4.35, 2.05))
 for lbl, wv, hv, col_, ls_ in [
     ("$w=1, h=0.6$ s", 1.0, 0.6, "#1b4f9c", "-"),
     ("$w=0, h=0.6$ s", 0.0, 0.6, "#d95f02", "-."),
@@ -110,7 +120,7 @@ ax[0].set_xlabel("$\\omega$ (rad/s)")
 ax[0].set_ylabel("$|H_i(j\\omega; w, h)|$")
 ax[0].set_ylim(0.84, 1.18)
 ax[0].set_title("(a) Lemma 1 $L_2$ attenuation", fontsize=7.3)
-ax[0].legend(loc="lower left", fontsize=5.6, handlelength=1.5)
+ax[0].legend(loc="lower left", frameon=False, fontsize=5.0, handlelength=1.1, handletextpad=0.4, borderpad=0.25)
 
 sine_inj = lambda t: 0.4 * math.sin(2.0 * math.pi * 0.1 * (t - 20.0)) if t >= 20.0 else 0.0
 tr_base = sim.run("CA_full", "L1_normal", 1, trace=True, attack_injector=sine_inj, cusum=False)["trace"]
@@ -119,14 +129,14 @@ ax[1].plot([r[0] for r in tr_base], [r[3] for r in tr_base], color="#7f7f7f", ls
 ax[1].plot([r[0] for r in tr_cus],  [r[3] for r in tr_cus],  color="#1b4f9c", label="CA + EWMA-CUSUM")
 ax[1].axvline(20, ls=":", color="k", lw=0.6)
 ax[1].set_xlim(15, 70)
-ax[1].set_ylim(-0.06, 1.15)
+ax[1].set_ylim(-0.06, 1.32)
+ax[1].set_yticks([0.0, 0.25, 0.50, 0.75, 1.00])
 ax[1].set_xlabel("time (s)")
 ax[1].set_ylabel("effective $w$ (veh. 3)")
 ax[1].set_title("(b) 0.4 m/s$^2$, 0.1 Hz sine", fontsize=7.3)
-ax[1].legend(loc="center left", bbox_to_anchor=(0.01, 0.45), frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", fontsize=5.6)
+ax[1].legend(loc="upper right", frameon=False, fontsize=5.1, handlelength=1.2, handletextpad=0.4, borderpad=0.2)
 plt.tight_layout(pad=0.45, w_pad=1.2)
-plt.savefig(OUT+"figs/freq_cusum.pdf", bbox_inches="tight")
-plt.savefig(OUT+"figs/freq_cusum.png", dpi=300, bbox_inches="tight")
+_save_fig("freq_cusum", tight=True)
 plt.close()
 
 # ---- Fig 6: Radar-CBF (stealth +1.15 m/s^2 + L2) & Radar Guard (+8 m range spoof + L2)
@@ -159,6 +169,5 @@ ax[1].set_ylabel("gap $2\\to 3$ (m)")
 ax[1].set_title("(b) +8 m range spoof + L2", fontsize=7.3)
 ax[1].legend(loc="upper right", fontsize=5.6)
 plt.tight_layout(pad=0.45, w_pad=1.2)
-plt.savefig(OUT+"figs/cbf_radar_guard.pdf", bbox_inches="tight")
-plt.savefig(OUT+"figs/cbf_radar_guard.png", dpi=300, bbox_inches="tight")
+_save_fig("cbf_radar_guard", tight=True)
 plt.close()

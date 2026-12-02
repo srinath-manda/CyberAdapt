@@ -1,5 +1,5 @@
 # CyberAdapt: Complete Project Documentation
-## Cross-Layer Trust Framework for Secure V2X Cooperative Platooning
+## Cross-Layer Trust Framework Against Authenticated Insider Attacks in V2X Platooning
 
 **Authors:** Srinath Manda, Shivaram More, Krishna Koushik  
 **Guide:** P. Vimala Manohara Ruth, Asst. Prof.  

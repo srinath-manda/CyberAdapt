@@ -1,4 +1,6 @@
-# CyberAdapt Final Submission Package
+# CyberAdapt: Cross-Layer Trust Framework Against Authenticated Insider Attacks in V2X Platooning
+
+**Research Paper Title:** *CyberAdapt: Cross-Layer Trust Framework Against Authenticated Insider Attacks in V2X Platooning*
 
 ## Package Contents
 
