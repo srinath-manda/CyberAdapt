@@ -43,7 +43,8 @@ pub use crypto::{
 use std::slice;
 use std::sync::OnceLock;
 use std::time::Instant;
-use curve25519_dalek::scalar::Scalar;
+use curve25519_dalek::{ristretto::CompressedRistretto, scalar::Scalar, traits::IsIdentity};
+use sha2::{Digest, Sha256};
 
 static CACHED_CTX: OnceLock<Context> = OnceLock::new();
 
@@ -431,6 +432,63 @@ pub unsafe extern "C" fn rsu_cert_verify_ffi(
     FFI_SUCCESS
 }
 
+/// Generate a Ristretto255 ECDH/DH keypair `(sk: [u8; 32], pk: [u8; 32])` for V2V/RSU key agreement.
+#[no_mangle]
+pub unsafe extern "C" fn r255_dh_keygen_ffi(
+    sk_out: *mut u8,
+    pk_out: *mut u8,
+) -> i32 {
+    if sk_out.is_null() || pk_out.is_null() {
+        return FFI_ERROR_INVALID_INPUT;
+    }
+    let sk = Scalar::random(&mut rand::rngs::OsRng);
+    let pk = (&sk * shared_ctx().tg).compress().to_bytes();
+    slice::from_raw_parts_mut(sk_out, 32).copy_from_slice(&sk.to_bytes());
+    slice::from_raw_parts_mut(pk_out, 32).copy_from_slice(&pk);
+    FFI_SUCCESS
+}
+
+/// Derive a 32-byte domain-separated Ristretto255 ECDH shared session key for `epoch_ctx`.
+#[no_mangle]
+pub unsafe extern "C" fn r255_dh_agree_ffi(
+    my_sk_ptr: *const u8,
+    peer_pk_ptr: *const u8,
+    epoch_ctx_ptr: *const u8,
+    epoch_ctx_len: usize,
+    shared_key_out: *mut u8,
+) -> i32 {
+    if my_sk_ptr.is_null() || peer_pk_ptr.is_null() || shared_key_out.is_null() {
+        return FFI_ERROR_INVALID_INPUT;
+    }
+    if epoch_ctx_len > 0 && epoch_ctx_ptr.is_null() {
+        return FFI_ERROR_INVALID_INPUT;
+    }
+    let mut sk_arr = [0u8; 32];
+    sk_arr.copy_from_slice(slice::from_raw_parts(my_sk_ptr, 32));
+    let mut pk_arr = [0u8; 32];
+    pk_arr.copy_from_slice(slice::from_raw_parts(peer_pk_ptr, 32));
+
+    let sk = Scalar::from_bytes_mod_order(sk_arr);
+    let peer_pk = match CompressedRistretto(pk_arr).decompress() {
+        Some(p) if !p.is_identity() => p,
+        _ => return FFI_ERROR_SERIALIZATION,
+    };
+    let shared_pt = (sk * peer_pk).compress();
+    let epoch_ctx = if epoch_ctx_len > 0 {
+        slice::from_raw_parts(epoch_ctx_ptr, epoch_ctx_len)
+    } else {
+        b""
+    };
+    let mut h = Sha256::new();
+    h.update(b"CyberAdapt/R255-ECDH/v1");
+    h.update(&(epoch_ctx.len() as u32).to_be_bytes());
+    h.update(epoch_ctx);
+    h.update(shared_pt.as_bytes());
+    let key: [u8; 32] = h.finalize().into();
+    slice::from_raw_parts_mut(shared_key_out, 32).copy_from_slice(&key);
+    FFI_SUCCESS
+}
+
 #[cfg(test)]
 mod ffi_tests {
     use super::*;
@@ -588,5 +646,26 @@ mod ffi_tests {
         };
         assert_eq!(rc_tok, FFI_SUCCESS);
         assert_eq!(tok_ok, 1);
+    }
+
+    #[test]
+    fn test_ffi_ecdh_key_exchange() {
+        let mut sk_a = [0u8; 32];
+        let mut pk_a = [0u8; 32];
+        let mut sk_b = [0u8; 32];
+        let mut pk_b = [0u8; 32];
+        assert_eq!(unsafe { r255_dh_keygen_ffi(sk_a.as_mut_ptr(), pk_a.as_mut_ptr()) }, FFI_SUCCESS);
+        assert_eq!(unsafe { r255_dh_keygen_ffi(sk_b.as_mut_ptr(), pk_b.as_mut_ptr()) }, FFI_SUCCESS);
+
+        let ep1 = b"epoch-1";
+        let ep2 = b"epoch-2";
+        let mut k_ab = [0u8; 32];
+        let mut k_ba = [0u8; 32];
+        let mut k_ab2 = [0u8; 32];
+        assert_eq!(unsafe { r255_dh_agree_ffi(sk_a.as_ptr(), pk_b.as_ptr(), ep1.as_ptr(), ep1.len(), k_ab.as_mut_ptr()) }, FFI_SUCCESS);
+        assert_eq!(unsafe { r255_dh_agree_ffi(sk_b.as_ptr(), pk_a.as_ptr(), ep1.as_ptr(), ep1.len(), k_ba.as_mut_ptr()) }, FFI_SUCCESS);
+        assert_eq!(k_ab, k_ba);
+        assert_eq!(unsafe { r255_dh_agree_ffi(sk_a.as_ptr(), pk_b.as_ptr(), ep2.as_ptr(), ep2.len(), k_ab2.as_mut_ptr()) }, FFI_SUCCESS);
+        assert_ne!(k_ab, k_ab2);
     }
 }

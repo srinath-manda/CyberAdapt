@@ -23,6 +23,8 @@ try:
     from crypto_native_bridge import (
         zktat_prove_native,
         zktat_verify_native,
+        r255_dh_keygen_native,
+        r255_dh_agree_native,
         is_native_available,
         benchmark_native,
     )
@@ -285,6 +287,17 @@ class TestFFIIntegration(unittest.TestCase):
         print(f"\n  Benchmark results (n=50):")
         print(f"    Prove: {stats['prove_mean_us']:.2f} ± {stats['prove_std_us']:.2f} µs")
         print(f"    Verify: {stats['verify_mean_us']:.2f} ± {stats['verify_std_us']:.2f} µs")
+
+    def test_ecdh_v2v_key_agreement(self):
+        """Test Ristretto255 V2V/RSU ECDH key agreement and epoch separation."""
+        sk_a, pk_a = r255_dh_keygen_native()
+        sk_b, pk_b = r255_dh_keygen_native()
+        k_ab = r255_dh_agree_native(sk_a, pk_b, "epoch-1|V2V_MAC")
+        k_ba = r255_dh_agree_native(sk_b, pk_a, "epoch-1|V2V_MAC")
+        k_other = r255_dh_agree_native(sk_a, pk_b, "epoch-2|V2V_MAC")
+        self.assertEqual(len(k_ab), 32)
+        self.assertEqual(k_ab, k_ba)
+        self.assertNotEqual(k_ab, k_other)
 
 
 @unittest.skipIf(NATIVE_AVAILABLE, "Testing fallback when native unavailable")

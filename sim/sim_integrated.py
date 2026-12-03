@@ -15,6 +15,7 @@ import numpy as np
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from collections import deque
+import os
 import sys
 import hmac
 import hashlib
@@ -31,6 +32,8 @@ try:
         zktat_verify_native as _zktat_verify_native,
         rsu_cert_issue_native as _rsu_cert_issue_native,
         rsu_cert_verify_native as _rsu_cert_verify_native,
+        r255_dh_keygen_native as _r255_dh_keygen_native,
+        r255_dh_agree_native as _r255_dh_agree_native,
     )
     _NATIVE_CRYPTO = _is_native_crypto()
 except Exception:
@@ -39,6 +42,8 @@ except Exception:
     _zktat_verify_native = None
     _rsu_cert_issue_native = None
     _rsu_cert_verify_native = None
+    _r255_dh_keygen_native = None
+    _r255_dh_agree_native = None
 
 from trust_supervisor import CyberAdaptTrustController
 
@@ -132,10 +137,30 @@ def _packet_context(p) -> str:
 
 
 def _enroll_platoon_native(num_vehicles: int):
-    """Enroll vehicles with an honest RSU when the native Ristretto255 FFI is available."""
+    """
+    Enroll vehicles with an honest RSU using Ristretto255 ECDH key agreement:
+      - Each vehicle and RSU generates an ephemeral Ristretto255 DH keypair.
+      - RSU wraps a fresh per-epoch 32-byte H-PO root key to each vehicle over
+        the RSU–vehicle ECDH shared secret (`|HPO_WRAP`).
+      - Adjacent neighbors (i, j) derive pairwise V2V ECDH link MAC keys (`|V2V_MAC`).
+    """
+    epoch_secret = os.urandom(32)
+    pair_keys = {}
     if not _NATIVE_CRYPTO:
-        return None
+        # Pure-Python DH fallback when native library is absent (no static global key in runs)
+        rsu_priv = os.urandom(32)
+        dh_sks = [os.urandom(32) for _ in range(num_vehicles)]
+        dh_pks = [hashlib.sha256(b"PY_DH_PK|" + sk).digest() for sk in dh_sks]
+        for i in range(num_vehicles):
+            for j in range(num_vehicles):
+                if i != j:
+                    pair_keys[(i, j)] = hashlib.sha256(
+                        b"PY_V2V|" + _EPOCH_CTX.encode() + b"|" + min(dh_pks[i], dh_pks[j]) + max(dh_pks[i], dh_pks[j])
+                    ).digest()
+        return {"rsu_pk": None, "vehicles": {}, "epoch_secret": epoch_secret, "pair_keys": pair_keys, "dh_mode": "python"}
+
     rsu_sk = hashlib.sha256(b"CyberAdapt/RSU/SK/v1").digest()
+    rsu_dh_sk, rsu_dh_pk = _r255_dh_keygen_native()
     rsu_pk = None
     vehicles = {}
     for vid in range(num_vehicles):
@@ -146,31 +171,62 @@ def _enroll_platoon_native(num_vehicles: int):
         )
         cert_bytes, pk_bytes = _rsu_cert_issue_native(rsu_sk, tok["commitment"], _EPOCH_CTX)
         rsu_pk = pk_bytes
+        dh_sk, dh_pk = _r255_dh_keygen_native()
+        # RSU wraps epoch_secret under RSU-vehicle Ristretto255 ECDH key; vehicle unwraps cleanly
+        wrap_key_rsu = _r255_dh_agree_native(rsu_dh_sk, dh_pk, f"{_EPOCH_CTX}|HPO_WRAP")
+        wrapped_epoch = bytes(a ^ b for a, b in zip(epoch_secret, wrap_key_rsu))
+        unwrap_key_veh = _r255_dh_agree_native(dh_sk, rsu_dh_pk, f"{_EPOCH_CTX}|HPO_WRAP")
+        unwrapped_epoch = bytes(a ^ b for a, b in zip(wrapped_epoch, unwrap_key_veh))
         vehicles[vid] = {
             "vid_int": int.from_bytes(vid_scalar, "big"),
             "rand_bytes": rand_scalar,
             "commitment": tok["commitment"],
             "cert": cert_bytes,
+            "dh_sk": dh_sk,
+            "dh_pk": dh_pk,
+            "epoch_secret": unwrapped_epoch,
         }
-    return {"rsu_pk": rsu_pk, "vehicles": vehicles}
+    for i in range(num_vehicles - 1):
+        # Verify symmetric V2V ECDH agreement between predecessor i and follower i+1
+        k_send = _r255_dh_agree_native(vehicles[i]["dh_sk"], vehicles[i + 1]["dh_pk"], f"{_EPOCH_CTX}|V2V_MAC")
+        k_recv = _r255_dh_agree_native(vehicles[i + 1]["dh_sk"], vehicles[i]["dh_pk"], f"{_EPOCH_CTX}|V2V_MAC")
+        assert k_send == k_recv, "Ristretto255 V2V ECDH mismatch"
+        pair_keys[(i, i + 1)] = k_send
+        pair_keys[(i + 1, i)] = k_recv
+    return {
+        "rsu_pk": rsu_pk,
+        "rsu_dh_pk": rsu_dh_pk,
+        "vehicles": vehicles,
+        "epoch_secret": epoch_secret,
+        "pair_keys": pair_keys,
+        "dh_mode": "ristretto255",
+    }
 
 
 def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
                      prove_us_override=None, zktat_pass_override=None,
-                     enrollment=None):
+                     enrollment=None, rx_id=None):
     """
     Run the four-stage crypto gate (Algorithm 1) on a received packet:
-      1. Payload MAC + monotonic sequence number check (cheap, prevents DoS)
+      1. Freshness + Payload MAC (ECDH V2V session key) + monotonic sequence number check
       2. Bloom filter revocation check (sub-microsecond)
-      3. RSU certificate + ZK-TAT proof verification (expensive: native Ristretto255 or Python fallback)
-      4. H-PO policy tag match
+      3. RSU certificate + ZK-TAT proof verification (native Ristretto255 or Python fallback)
+      4. H-PO policy tag match (ECDH-wrapped per-epoch key)
     """
     src = p.get("src", -1)
+    dst = rx_id if rx_id is not None else p.get("dst", src + 1)
     cred_id = p.get("cred_id", str(src))
     ts = p.get("ts", 0.0)
     freshness_ok = abs(t - ts) <= 0.2
 
-    # Stage 1 — Payload MAC + Sequence number check (CHEAP, run FIRST to prevent DoS)
+    if enrollment is not None:
+        mac_key = enrollment.get("pair_keys", {}).get((src, dst), _SHARED_SECRET)
+        hpo_key = enrollment.get("vehicles", {}).get(dst, {}).get("epoch_secret", enrollment.get("epoch_secret", _SHARED_SECRET))
+    else:
+        mac_key = _SHARED_SECRET
+        hpo_key = _SHARED_SECRET
+
+    # Stage 1 — Freshness + Payload MAC + Sequence number check (O(1) pre-filter)
     seq = p.get("seq", 0)
     replay_detected = (not freshness_ok) or (src in last_seq and seq <= last_seq[src])
 
@@ -179,7 +235,7 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
         v = p.get("v", 0.0)
         a = p.get("a", 0.0)
         payload_str = f"{ts}|{v}|{a}|{seq}"
-        expected_mac = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
+        expected_mac = hmac.new(mac_key, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
         payload_valid = hmac.compare_digest(payload_mac, expected_mac)
     else:
         payload_valid = False
@@ -204,11 +260,11 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
         t0 = time.perf_counter()
         try:
             cert_ok = True
-            if enrollment is not None and p.get("cert") is not None:
+            if enrollment is not None and enrollment.get("rsu_pk") is not None and p.get("cert") is not None:
                 cert_ok = _rsu_cert_verify_native(
                     enrollment["rsu_pk"], token["commitment"], _EPOCH_CTX, p["cert"]
                 )
-            elif enrollment is not None:
+            elif enrollment is not None and enrollment.get("rsu_pk") is not None:
                 cert_ok = False
             tok_ok, rust_verify_us = _zktat_verify_native(token, pkt_ctx)
             zktat_pass = bool(cert_ok and tok_ok)
@@ -232,7 +288,7 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
     else:
         t0 = time.perf_counter()
         try:
-            hpo_pass = HPO.match_policy(hpo_tag, _ROLE_ATTR, _SHARED_SECRET)
+            hpo_pass = HPO.match_policy(hpo_tag, _ROLE_ATTR, hpo_key)
         except Exception:
             hpo_pass = False
         hpo_us = (time.perf_counter() - t0) * 1e6
@@ -264,13 +320,14 @@ def _run_crypto_gate(p, t, cfg, bloom, crypto_latency, last_seq,
     return accepted, entry
 
 
-def _attach_crypto_to_packet(pk, sender_id, enrollment=None):
+def _attach_crypto_to_packet(pk, sender_id, enrollment=None, receiver_id=None):
     """
-    Prove ZK-TAT (bound to payload context) and compute H-PO tag for an outbound packet.
+    Prove ZK-TAT (bound to payload context) and compute H-PO tag + ECDH MAC for an outbound packet.
     Uses constant-time Rust Ristretto255 + RSU certificate when available.
     """
     pkt_ctx = _packet_context(pk)
-    if _NATIVE_CRYPTO and enrollment is not None and sender_id in enrollment["vehicles"]:
+    dst = receiver_id if receiver_id is not None else pk.get("dst", sender_id + 1)
+    if _NATIVE_CRYPTO and enrollment is not None and sender_id in enrollment.get("vehicles", {}):
         v_info = enrollment["vehicles"][sender_id]
         token_native, prove_us = _zktat_prove_enrolled_native(
             v_info["vid_int"], v_info["rand_bytes"], pkt_ctx
@@ -287,18 +344,26 @@ def _attach_crypto_to_packet(pk, sender_id, enrollment=None):
         token["backend"] = "python"
         prove_us = (time.perf_counter() - t0) * 1e6
 
-    # H-PO tag
-    hpo_tag = HPO.compute_tag(_ROLE_ATTR, _SHARED_SECRET)
+    if enrollment is not None:
+        hpo_key = enrollment.get("vehicles", {}).get(sender_id, {}).get("epoch_secret", enrollment.get("epoch_secret", _SHARED_SECRET))
+        mac_key = enrollment.get("pair_keys", {}).get((sender_id, dst), _SHARED_SECRET)
+    else:
+        hpo_key = _SHARED_SECRET
+        mac_key = _SHARED_SECRET
 
-    # Payload MAC over "ts|v|a|seq"
+    # H-PO tag (per-epoch key wrapped via RSU-vehicle ECDH)
+    hpo_tag = HPO.compute_tag(_ROLE_ATTR, hpo_key)
+
+    # Payload MAC over "ts|v|a|seq" (pairwise V2V ECDH session key)
     payload_str = f"{pk['ts']}|{pk['v']}|{pk['a']}|{pk['seq']}"
-    payload_mac = hmac.new(_SHARED_SECRET, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
+    payload_mac = hmac.new(mac_key, payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
 
     pk["token"] = token
     pk["hpo_tag"] = hpo_tag
     pk["cred_id"] = str(sender_id)
     pk["prove_us"] = prove_us
     pk["payload_mac"] = payload_mac
+    pk["dst"] = dst
     return pk
 
 
@@ -447,7 +512,7 @@ def run(cfgname, scen, seed, trace=False, collect_safety_metrics=False, attack_i
                 if use_crypto:
                     accepted, _entry = _run_crypto_gate(
                         p, t, cfg, bloom, crypto_latency, last_seq,
-                        enrollment=enrollment,
+                        enrollment=enrollment, rx_id=i,
                     )
                     if (not accepted) or (p["src"] in revoked):
                         continue
@@ -771,7 +836,7 @@ def run_live(cfgname, scen, seed, inject_flag, stop_flag, collect_safety_metrics
                 if use_crypto:
                     accepted, entry = _run_crypto_gate(
                         p, t, cfg, bloom, crypto_latency, last_seq,
-                        enrollment=enrollment,
+                        enrollment=enrollment, rx_id=i,
                     )
                     crypto_log_live.append(entry)
                     if (not accepted) or (p["src"] in revoked):

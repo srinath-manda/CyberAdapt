@@ -171,6 +171,23 @@ if _NATIVE_AVAILABLE and _NATIVE_LIB is not None:
     ]
     _rsu_cert_verify.restype = ctypes.c_int32
 
+    _r255_dh_keygen = _NATIVE_LIB.r255_dh_keygen_ffi
+    _r255_dh_keygen.argtypes = [
+        ctypes.POINTER(ctypes.c_uint8),  # sk_out (32)
+        ctypes.POINTER(ctypes.c_uint8),  # pk_out (32)
+    ]
+    _r255_dh_keygen.restype = ctypes.c_int32
+
+    _r255_dh_agree = _NATIVE_LIB.r255_dh_agree_ffi
+    _r255_dh_agree.argtypes = [
+        ctypes.POINTER(ctypes.c_uint8),  # my_sk (32)
+        ctypes.POINTER(ctypes.c_uint8),  # peer_pk (32)
+        ctypes.POINTER(ctypes.c_uint8),  # epoch_ctx
+        ctypes.c_size_t,                  # epoch_len
+        ctypes.POINTER(ctypes.c_uint8),  # shared_key_out (32)
+    ]
+    _r255_dh_agree.restype = ctypes.c_int32
+
 # ============================================================================
 # High-Level Python API
 # ============================================================================
@@ -366,6 +383,39 @@ def rsu_cert_verify_native(
         ctypes.byref(valid_out),
     )
     return result == 0 and bool(valid_out.value)
+
+
+def r255_dh_keygen_native() -> Tuple[bytes, bytes]:
+    """Generate a Ristretto255 ECDH keypair `(sk_bytes, pk_bytes)` via native Rust FFI."""
+    if not _NATIVE_AVAILABLE or _NATIVE_LIB is None:
+        raise RuntimeError("Native library not available.")
+    sk_buf = (ctypes.c_uint8 * 32)()
+    pk_buf = (ctypes.c_uint8 * 32)()
+    result = _r255_dh_keygen(sk_buf, pk_buf)
+    if result != 0:
+        raise RuntimeError(f"r255_dh_keygen_ffi failed with code {result}")
+    return bytes(sk_buf), bytes(pk_buf)
+
+
+def r255_dh_agree_native(my_sk_bytes: bytes, peer_pk_bytes: bytes, epoch_ctx: str) -> bytes:
+    """Derive a 32-byte domain-separated Ristretto255 ECDH shared secret for `epoch_ctx`."""
+    if not _NATIVE_AVAILABLE or _NATIVE_LIB is None:
+        raise RuntimeError("Native library not available.")
+    if len(my_sk_bytes) != 32 or len(peer_pk_bytes) != 32:
+        raise ValueError("my_sk_bytes and peer_pk_bytes must be 32 bytes")
+    ctx_bytes = epoch_ctx.encode("utf-8")
+    out_buf = (ctypes.c_uint8 * 32)()
+    ctx_ptr = (ctypes.c_uint8 * len(ctx_bytes)).from_buffer_copy(ctx_bytes) if ctx_bytes else ctypes.cast(0, ctypes.POINTER(ctypes.c_uint8))
+    result = _r255_dh_agree(
+        (ctypes.c_uint8 * 32).from_buffer_copy(my_sk_bytes),
+        (ctypes.c_uint8 * 32).from_buffer_copy(peer_pk_bytes),
+        ctx_ptr,
+        len(ctx_bytes),
+        out_buf,
+    )
+    if result != 0:
+        raise RuntimeError(f"r255_dh_agree_ffi failed with code {result}")
+    return bytes(out_buf)
 
 
 # ============================================================================

@@ -13,9 +13,7 @@ try:
 except ImportError:
     __all__ = []
 
-# Additional modules available but may need integration work
-# from .subthreshold_generator import SubthresholdGenerator
-# from .subthreshold_runner import SubthresholdRunner  
+# Additional analytical modules
 # from .statistical_analysis import StatisticalAnalysis
 
 __version__ = '1.0.0'

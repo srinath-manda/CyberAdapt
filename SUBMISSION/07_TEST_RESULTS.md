@@ -25,11 +25,12 @@ python validation/out_of_sample_eval.py
 python validation/cusum_eval.py
 python validation/limitations_eval.py
 python validation/advanced_closures_eval.py
+python validation/fair_baselines_eval.py
 ```
 
 `python scripts/run_all.py` executes:
-1. `cd native && cargo test --release` (13 passed, 2 ignored)
-2. `python -m pytest tests/ -v` (59 passed, 4 skipped, 18 subtests passed)
+1. `cd native && cargo test --release` (14 passed, 2 ignored)
+2. `python -m pytest tests/ -v` (60 passed, 4 skipped, 18 subtests passed)
 3. `python tests/verify_fast.py` (25/25 passed)
 4. `python scripts/verify_ablation.py`
 5. `python scripts/verify_integrity.py`

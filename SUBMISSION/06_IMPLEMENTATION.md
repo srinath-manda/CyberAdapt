@@ -8,17 +8,14 @@
 - Automatic Python-Rust FFI bridge with pure-Python secp256k1 fallback (`sim/crypto_native_bridge.py`).
 
 ### Phase 2: Sub-Threshold, Out-of-Sample & Formal Closure Suites (`validation/`)
-- Implemented configurable sub-threshold generators (`constant`, `ramp`, `sine`, `step`, `sawtooth`), runner (`subthreshold_runner.py` coupled to `sim_integrated.run`), `safety_metrics.py`, descriptive statistical utilities (`statistical_analysis.py`), `out_of_sample_eval.py`, `cusum_eval.py` (with Energy-EWMA catching `0.4-1.4 m/s^2` across all shapes), `sumo_eval.py`, `limitations_eval.py` (Radar-CBF Theorem 1, `v2x_channel.py` 802.11p CSMA/GE, multi-attacker `{0,2,4}`, 20-seed FFI), and `advanced_closures_eval.py` (Theorem 2 CQLF $L_2$ stability, Radar Guard A8, same-CPU ECDSA-P256).
+- Implemented `safety_metrics.py`, statistical utilities (`statistical_analysis.py`), `out_of_sample_eval.py`, `cusum_eval.py` (with Energy-EWMA catching `0.4-1.4 m/s^2` across constant/ramp/sine shapes), `sumo_eval.py`, `limitations_eval.py` (Radar-CBF Theorem 1, `v2x_channel.py` 802.11p CSMA/GE, multi-attacker `{0,2,4}`, 20-seed FFI), `advanced_closures_eval.py` (Theorem 2 CQLF $L_2 / L_\infty$ ISS stability, Radar Guard A8, same-CPU ECDSA-P256), and `fair_baselines_eval.py`.
 
 ### Phase 3: Simulator Adapters & SUMO TraCI Integration (`integration/`)
 - Unified `SimulatorAdapter` / `SimulatorFactory` interface (`simulator_adapter.py`).
 - `PythonSimAdapter` (`python_sim_adapter.py`) wrapping `sim.py` / `sim_integrated.py`.
 - `SUMOAdapter` (`sumo_adapter.py`) generating valid SUMO networks with `netconvert` and executing calibrated closed-loop TraCI platoon simulations (`results/sumo_results.json`), plus `ns3_v2x_platoon.cc` / `ns3_eval.py` executing discrete-event `ns-3.46` IEEE 802.11p Nakagami fading campaigns both standalone and jointly coupled with SUMO TraCI (`results/ns3_results.json`).
 
-### Phase 4: Parameter Sweep Framework (`parameter_sweep/`)
-- Parameter grid and sweep execution framework (`parameter_grid.py`, `sweep_runner.py`) with checkpointing and summary analysis.
-
-### Phase 5: Automated Results & Dashboard (`sim/gen.py`, `sim/report.py`, `dashboard/`, `scripts/`)
+### Phase 4: Automated Results & Dashboard (`sim/gen.py`, `sim/report.py`, `dashboard/`, `scripts/`)
 - Generates canonical LaTeX tables (`paper/tab_*.tex`, `paper/nums.tex`), publication figures (`paper/figs/*.pdf`), descriptive scenario report (`results/scenario_results.md`), and live HTTP/SSE dashboard (`dashboard/server.py`).
 
 ### Phase 6: Synchronized Research Manuscript (`paper/paper.tex`, `SUBMISSION/08_RESEARCH_PAPER.tex / .pdf`)
