@@ -87,12 +87,25 @@ def panel(scen,vs,idx,fn,xlim,shade=None,ylab=("gap","speed","w")):
     fig,ax=plt.subplots(3,1,figsize=(3.5,3.6),sharex=True)
     for v in vs:
         tr=sim.run(v,scen,1,trace=True)["trace"]; t=[r[0] for r in tr]
-        ax[0].plot(t,[r[idx[0]] for r in tr],color=col[v],label=lab[v]); ax[1].plot(t,[r[idx[1]] for r in tr],color=col[v]); ax[2].plot(t,[r[idx[2]] for r in tr],color=col[v])
-    ax[0].set_ylabel(ylab[0]); ax[1].set_ylabel(ylab[1]); ax[2].set_ylabel(ylab[2]); ax[2].set_xlabel("time (s)"); ax[0].set_xlim(*xlim); ax[0].legend(loc="lower right" if "L2" in scen else "best", frameon=True, facecolor="white", framealpha=0.92, edgecolor="none")
+        g_raw=[r[idx[0]] for r in tr]
+        g_clip=[max(0.0, g) for g in g_raw]
+        lw=2.0 if (v=="D0_none" and "L2" in scen) else 1.0
+        alpha=0.55 if (v=="D0_none" and "L2" in scen) else 1.0
+        ax[0].plot(t,g_clip,color=col[v],lw=lw,alpha=alpha,label=lab[v])
+        hit=next((k for k,g in enumerate(g_raw) if g<=0.0), None)
+        if hit is not None:
+            ax[0].plot(t[hit],0.0,marker="x",color=col[v],ms=5.5,mew=1.4,zorder=6)
+        ax[1].plot(t,[r[idx[1]] for r in tr],color=col[v],lw=lw,alpha=alpha)
+        ax[2].plot(t,[r[idx[2]] for r in tr],color=col[v],lw=lw,alpha=alpha)
+    ax[0].set_ylabel(ylab[0]); ax[1].set_ylabel(ylab[1]); ax[2].set_ylabel(ylab[2]); ax[2].set_xlabel("time (s)"); ax[0].set_xlim(*xlim)
+    leg_loc=(0.55, 0.07) if "L2" in scen else "best"
+    ax[0].legend(loc=leg_loc, frameon=True, facecolor="white", framealpha=0.92, edgecolor="none")
     for a_ in ax:
         if shade: a_.axvspan(*shade,color="#fde0dd",lw=0)
         else: a_.axvline(20,ls=":",c="k",lw=0.6)
     ax[0].axhline(0,c="k",lw=0.5)
+    top0=ax[0].get_ylim()[1]
+    ax[0].set_ylim(-0.6, top0)
     plt.tight_layout(pad=0.4); _save_fig(fn[:-4], tight=False); plt.close()
 panel("A2_false_accel",("D0_none","D2b_binary_hfail","CA_full"),(1,2,3),"a2.pdf",(0,60),None,("gap 2$\\to$3 (m)","speed of veh. 3 (m/s)","effective $w$"))
 panel("L2_legit_brake",("D0_none","D2_binary_hnom","CA_full"),(4,8,7),"l2.pdf",(20,60),(30,32.2),("gap 0$\\to$1 (m)","speed of veh. 1 (m/s)","effective $w$ (veh. 1)"))
@@ -120,21 +133,21 @@ ax[0].set_xlabel("$\\omega$ (rad/s)")
 ax[0].set_ylabel("$|H_i(j\\omega; w, h)|$")
 ax[0].set_ylim(0.84, 1.18)
 ax[0].set_title("(a) Lemma 1 $L_2$ attenuation", fontsize=7.3)
-ax[0].legend(loc="lower left", frameon=False, fontsize=5.0, handlelength=1.1, handletextpad=0.4, borderpad=0.25)
+ax[0].legend(loc="lower left", frameon=False, fontsize=6.2, handlelength=1.2, handletextpad=0.4, borderpad=0.25)
 
 sine_inj = lambda t: 0.4 * math.sin(2.0 * math.pi * 0.1 * (t - 20.0)) if t >= 20.0 else 0.0
 tr_base = sim.run("CA_full", "L1_normal", 1, trace=True, attack_injector=sine_inj, cusum=False)["trace"]
 tr_cus  = sim.run("CA_full", "L1_normal", 1, trace=True, attack_injector=sine_inj, cusum=True)["trace"]
 ax[1].plot([r[0] for r in tr_base], [r[3] for r in tr_base], color="#7f7f7f", ls="--", label="CA (no CUSUM)")
-ax[1].plot([r[0] for r in tr_cus],  [r[3] for r in tr_cus],  color="#1b4f9c", label="CA + EWMA-CUSUM")
+ax[1].plot([r[0] for r in tr_cus],  [r[3] for r in tr_cus],  color="#1b4f9c", label="CA + Bounded-CUSUM + E")
 ax[1].axvline(20, ls=":", color="k", lw=0.6)
 ax[1].set_xlim(15, 70)
-ax[1].set_ylim(-0.06, 1.32)
+ax[1].set_ylim(-0.06, 1.38)
 ax[1].set_yticks([0.0, 0.25, 0.50, 0.75, 1.00])
 ax[1].set_xlabel("time (s)")
 ax[1].set_ylabel("effective $w$ (veh. 3)")
 ax[1].set_title("(b) 0.4 m/s$^2$, 0.1 Hz sine", fontsize=7.3)
-ax[1].legend(loc="upper right", frameon=False, fontsize=5.1, handlelength=1.2, handletextpad=0.4, borderpad=0.2)
+ax[1].legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.9, edgecolor="none", fontsize=6.1, handlelength=1.1, handletextpad=0.35, borderpad=0.2)
 plt.tight_layout(pad=0.45, w_pad=1.2)
 _save_fig("freq_cusum", tight=True)
 plt.close()
@@ -144,30 +157,38 @@ fig, ax = plt.subplots(1, 2, figsize=(3.9, 1.95))
 stealth_inj = lambda t: 1.15 if t >= 20.0 else 0.0
 tr_nocbf = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=False, attack_injector=stealth_inj)["trace"]
 tr_cbf   = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=True,  attack_injector=stealth_inj)["trace"]
-ax[0].plot([r[0] for r in tr_nocbf], [r[1] for r in tr_nocbf], color="#d95f02", ls="--", label="No CBF")
-ax[0].plot([r[0] for r in tr_cbf],   [r[1] for r in tr_cbf],   color="#1b4f9c", label="Radar-CBF")
+t_a0 = [r[0] for r in tr_nocbf]; g_a0 = [r[1] for r in tr_nocbf]
+ax[0].plot(t_a0, [max(0.0, g) for g in g_a0], color="#d95f02", ls="--", label="No CBF")
+hit_a0 = next((k for k, g in enumerate(g_a0) if g <= 0.0), None)
+if hit_a0 is not None:
+    ax[0].plot(t_a0[hit_a0], 0.0, marker="x", color="#d95f02", ms=5.5, mew=1.4, zorder=6)
+ax[0].plot([r[0] for r in tr_cbf],   [max(0.0, r[1]) for r in tr_cbf],   color="#1b4f9c", label="Radar-CBF")
 ax[0].axhline(0.0, color="k", lw=0.5)
 ax[0].axhline(0.8, color="#1b9e77", ls=":", lw=0.7, label="$d_{\\min}=0.8$ m")
 ax[0].axvspan(30, 32.2, color="#fde0dd", lw=0)
 ax[0].set_xlim(24, 52)
-ax[0].set_ylim(-3.2, 15.2)
+ax[0].set_ylim(-0.7, 15.2)
 ax[0].set_xlabel("time (s)")
 ax[0].set_ylabel("gap $2\\to 3$ (m)")
 ax[0].set_title("(a) Stealth +1.15 m/s$^2$ + L2", fontsize=7.3)
-ax[0].legend(loc="upper right", fontsize=5.6)
+ax[0].legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", fontsize=6.4)
 
 tr_noguard = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=True, radar_spoof="range", radar_guard=False)["trace"]
 tr_guard   = sim.run("CA_full", "L2_legit_brake", 1, trace=True, cbf=True, radar_spoof="range", radar_guard=True)["trace"]
-ax[1].plot([r[0] for r in tr_noguard], [r[1] for r in tr_noguard], color="#d95f02", ls="--", label="Unguarded")
-ax[1].plot([r[0] for r in tr_guard],   [r[1] for r in tr_guard],   color="#1b4f9c", label="Radar Guard")
+t_b0 = [r[0] for r in tr_noguard]; g_b0 = [r[1] for r in tr_noguard]
+ax[1].plot(t_b0, [max(0.0, g) for g in g_b0], color="#d95f02", ls="--", label="Unguarded")
+hit_b0 = next((k for k, g in enumerate(g_b0) if g <= 0.0), None)
+if hit_b0 is not None:
+    ax[1].plot(t_b0[hit_b0], 0.0, marker="x", color="#d95f02", ms=5.5, mew=1.4, zorder=6)
+ax[1].plot([r[0] for r in tr_guard],   [max(0.0, r[1]) for r in tr_guard],   color="#1b4f9c", label="Radar Guard")
 ax[1].axhline(0.0, color="k", lw=0.5)
 ax[1].axvspan(30, 32.2, color="#fde0dd", lw=0)
 ax[1].set_xlim(24, 52)
-ax[1].set_ylim(-5.8, 15.2)
+ax[1].set_ylim(-0.7, 15.2)
 ax[1].set_xlabel("time (s)")
 ax[1].set_ylabel("gap $2\\to 3$ (m)")
 ax[1].set_title("(b) +8 m range spoof + L2", fontsize=7.3)
-ax[1].legend(loc="upper right", fontsize=5.6)
+ax[1].legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", fontsize=6.4)
 plt.tight_layout(pad=0.45, w_pad=1.2)
 _save_fig("cbf_radar_guard", tight=True)
 plt.close()

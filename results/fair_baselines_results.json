@@ -821,30 +821,45 @@
       "mean_vmin": 12.668
     }
   },
-  "sumo_first_contact": {
-    "L2_D2b_binary_hfail": {
-      "contact_t_s": 17.67,
-      "impact_dv_ms": 4.64,
-      "n": 3
-    },
-    "A2_D0_none": {
-      "contact_t_s": 15.25,
-      "impact_dv_ms": 2.15,
-      "n": 3
-    },
-    "A2_D2b_binary_hfail": {
-      "contact_t_s": 22.72,
-      "impact_dv_ms": 1.38,
-      "n": 3
-    },
-    "A2_CA_noconsist": {
-      "contact_t_s": 17.03,
-      "impact_dv_ms": 1.72,
-      "n": 3
-    }
-  },
-  "elapsed_s": 1031.71,
   "beyond_envelope_cbf": {
+    "D0_noCBF": {
+      "n": 20,
+      "collisions": 20,
+      "detections": 0,
+      "revocations": 0,
+      "mean_det_s": null,
+      "mean_rev_s": null,
+      "mean_min_gap": -24.449,
+      "std_min_gap": 0.017,
+      "mean_headway": -0.486,
+      "mean_peak_jerk": 24.542,
+      "mean_peak_decel": 7.991,
+      "mean_vmin": 0.0,
+      "pair_2_3_collisions": 20,
+      "pair_2_3_min_gap": -24.449,
+      "pair_0_1_collisions": 16,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 0.505
+    },
+    "CA_noCBF": {
+      "n": 20,
+      "collisions": 20,
+      "detections": 20,
+      "revocations": 20,
+      "mean_det_s": 0.296,
+      "mean_rev_s": 11.835,
+      "mean_min_gap": -7.816,
+      "std_min_gap": 0.471,
+      "mean_headway": 2.074,
+      "mean_peak_jerk": 13.961,
+      "mean_peak_decel": 6.679,
+      "mean_vmin": 0.0,
+      "pair_2_3_collisions": 20,
+      "pair_2_3_min_gap": -6.32,
+      "pair_0_1_collisions": 20,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 0.843
+    },
     "D0_CBF": {
       "n": 20,
       "collisions": 16,
@@ -860,7 +875,9 @@
       "mean_vmin": 0.0,
       "pair_2_3_collisions": 0,
       "pair_2_3_min_gap": 0.781,
-      "pair_0_1_collisions": 16
+      "pair_0_1_collisions": 16,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 0.776
     },
     "D1_CBF": {
       "n": 20,
@@ -877,7 +894,9 @@
       "mean_vmin": 0.0,
       "pair_2_3_collisions": 0,
       "pair_2_3_min_gap": 0.781,
-      "pair_0_1_collisions": 16
+      "pair_0_1_collisions": 16,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 0.776
     },
     "D2b_CBF": {
       "n": 20,
@@ -894,7 +913,9 @@
       "mean_vmin": 0.0,
       "pair_2_3_collisions": 0,
       "pair_2_3_min_gap": 0.786,
-      "pair_0_1_collisions": 0
+      "pair_0_1_collisions": 0,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 0.962
     },
     "D2c_CBF": {
       "n": 20,
@@ -911,7 +932,9 @@
       "mean_vmin": 0.0,
       "pair_2_3_collisions": 0,
       "pair_2_3_min_gap": 0.89,
-      "pair_0_1_collisions": 0
+      "pair_0_1_collisions": 0,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 1.095
     },
     "CA_CBF": {
       "n": 20,
@@ -928,7 +951,9 @@
       "mean_vmin": 0.0,
       "pair_2_3_collisions": 0,
       "pair_2_3_min_gap": 0.875,
-      "pair_0_1_collisions": 1
+      "pair_0_1_collisions": 1,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 0.851
     },
     "Bounded_CBF": {
       "n": 20,
@@ -956,7 +981,9 @@
       "mean_headway": 2.838,
       "mean_peak_jerk": 13.488,
       "mean_peak_decel": 7.259,
-      "mean_vmin": 0.0
+      "mean_vmin": 0.0,
+      "cruise_tg_nom_s": 1.786,
+      "cruise_tg_pre_brake_s": 1.493
     },
     "D0_CBF_bmax9": {
       "n": 20,
@@ -970,7 +997,9 @@
       "mean_headway": 0.144,
       "mean_peak_jerk": 15.536,
       "mean_peak_decel": 6.379,
-      "mean_vmin": 0.0
+      "mean_vmin": 0.0,
+      "cruise_tg_nom_s": 0.784,
+      "cruise_tg_pre_brake_s": 0.776
     }
   },
   "true_adaptive_consistent_va": {
@@ -1117,6 +1146,78 @@
         "mean_peak_decel": 0.441,
         "mean_vmin": 12.802
       }
+    },
+    "osc_prop7_corner": {
+      "D0_none": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": 9.757,
+        "std_min_gap": 0.083,
+        "mean_headway": 0.6,
+        "mean_peak_jerk": 3.8,
+        "mean_peak_decel": 2.403,
+        "mean_vmin": 12.315
+      },
+      "D0_none_CBF": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": 10.205,
+        "std_min_gap": 0.022,
+        "mean_headway": 0.649,
+        "mean_peak_jerk": 31.368,
+        "mean_peak_decel": 2.511,
+        "mean_vmin": 12.258
+      },
+      "CA_no_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 0,
+        "revocations": 0,
+        "mean_det_s": null,
+        "mean_rev_s": null,
+        "mean_min_gap": 9.757,
+        "std_min_gap": 0.083,
+        "mean_headway": 0.6,
+        "mean_peak_jerk": 3.8,
+        "mean_peak_decel": 2.403,
+        "mean_vmin": 12.315
+      },
+      "CA_cusum": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_s": 4.085,
+        "mean_rev_s": 6.201,
+        "mean_min_gap": 10.164,
+        "std_min_gap": 0.021,
+        "mean_headway": 0.797,
+        "mean_peak_jerk": 3.8,
+        "mean_peak_decel": 1.834,
+        "mean_vmin": 12.846
+      },
+      "CA_cusum_CBF": {
+        "n": 20,
+        "collisions": 0,
+        "detections": 20,
+        "revocations": 20,
+        "mean_det_s": 4.085,
+        "mean_rev_s": 6.201,
+        "mean_min_gap": 10.202,
+        "std_min_gap": 0.021,
+        "mean_headway": 0.799,
+        "mean_peak_jerk": 9.686,
+        "mean_peak_decel": 1.531,
+        "mean_vmin": 13.003
+      }
     }
   },
   "randomized_phase_a1": {
@@ -1124,6 +1225,36 @@
     "detections": 20,
     "mean_det_s": 0.067,
     "min_det_s": 0.022,
-    "max_det_s": 0.117
-  }
+    "max_det_s": 0.117,
+    "sumo_a2": {
+      "n": 10,
+      "detections": 10,
+      "mean_det_s": 0.052,
+      "min_det_s": 0.002,
+      "max_det_s": 0.187
+    }
+  },
+  "sumo_first_contact": {
+    "L2_D2b_binary_hfail": {
+      "contact_t_s": 17.67,
+      "impact_dv_ms": 4.64,
+      "n": 3
+    },
+    "A2_D0_none": {
+      "contact_t_s": 15.25,
+      "impact_dv_ms": 2.15,
+      "n": 3
+    },
+    "A2_D2b_binary_hfail": {
+      "contact_t_s": 22.72,
+      "impact_dv_ms": 1.38,
+      "n": 3
+    },
+    "A2_CA_noconsist": {
+      "contact_t_s": 17.03,
+      "impact_dv_ms": 1.72,
+      "n": 3
+    }
+  },
+  "elapsed_s": 93.57
 }

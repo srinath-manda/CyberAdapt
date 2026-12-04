@@ -13,7 +13,7 @@
 
 CyberAdapt is a cross-layer defense framework that protects V2X cooperative platooning against **authenticated insider attacks** - a critical security gap that existing cryptographic-only solutions cannot address. The system combines:
 
-1. **Lightweight Cryptographic Gate** (Layer 1): Ristretto255 zero-knowledge authentication (`61.90 µs` ZK verify alone; **`~104.4 µs` uncached** including the required `42.26 µs` RSU Schnorr certificate check, matching OpenSSL C ECDSA-P256 `106.98 µs` cached/uncached comparison `62.1 vs 107.0 µs` and `~104.4 vs ~214 µs`; plus Ristretto255 ECDH V2V/RSU key agreement at `28.56 µs` keygen / `62.55 µs` agree)
+1. **Lightweight Cryptographic Gate** (Layer 1): Ristretto255 zero-knowledge authentication (`61.90 µs` ZK verify alone; **`~104.7 µs` uncached** including the `42.26 µs` RSU Schnorr certificate check, `0.252 µs` Stage-1 HMAC-SHA256, `0.144 µs` H-PO, `0.098 µs` Bloom, and $O(1)$ seq check — matching OpenSSL C ECDSA-P256 `106.98 µs`: `62.4 vs 107.0 µs` cached and `~104.7 vs ~214 µs` uncached; plus Ristretto255 ECDH V2V/RSU key agreement at `28.56 µs` keygen / `62.55 µs` agree)
 2. **Physics-Based Trust Supervisor & Drift Monitor** (Layer 2): Continuous verification combining jerk, radar-speed residual, acceleration-speed consistency, Energy-EWMA Bounded-CUSUM drift detection, and a range--derivative Radar Guard
 3. **Graded Control & Formal Safety Guarantees** (Integration): Smooth cooperative/ACC blending, slew-limited dynamic headway (`0.6–1.6 s` with optional `1.1 s` post-revocation relaxation), **Radar-CBF collision-freedom filter (Theorem 1)**, and **verified Common Quadratic Lyapunov $L_\infty$ ISS ($\alpha_V = 0.07987\,\text{s}^{-1}$) and finite-gain $L_2$ switching stability (Theorem 2)**
 
@@ -1788,7 +1788,7 @@ Without consistency check (CA-NC):
 | **H-PO HMAC Tag** | 0.252 | -- | 200,000 | 0.00025% |
 | **H-PO HMAC 16-Attr Match** | 3.420 | -- | 50,000 | 0.0034% |
 | **Bloom Filter Query (4 KiB)** | 0.098 | -- | 200,000 | 0.00010% (29 FP / 2,000,000 = 1.45e-5) |
-| **Verifier Gate Sum (ZK+HPO+Bloom)** | **~62.1** | -- | -- | **0.062%** (`~104.4 µs` w/ cert) |
+| **Verifier Gate Sum (ZK+HPO+MAC+Bloom)** | **~62.4** | -- | -- | **0.062%** (`~104.7 µs` w/ cert) |
 
 *Note on `Library Fixed-Base` `p95 <= mean` (`12.60 µs` vs `12.68 µs`):* Because `bench()` in `native/src/main.rs` takes the arithmetic mean and the `2849th` sorted sample over `n = 3,000` calls, a small number of Windows OS thread-preemption spikes inflate the arithmetic mean slightly above the 95th percentile.
 
@@ -2546,12 +2546,12 @@ def graded_control(w, a_pred, gap, v_rel, v_ego, a_prev, dt=0.01):
 ### 10.2 Claim 2: "CyberAdapt Fits 10 Hz Beacon Budgets (`0.062%–0.415%` per Beacon) and Outperforms Same-CPU ECDSA-P256 Verification"
 
 **Evidence (`results/native_results.json`, `results/sim_results.json`, `results/limitations_eval.json`, `results/advanced_closures.json`):**
-- **CyberAdapt standalone Rust (`native_results.json`):** `72.99 µs` prove, `61.90 µs` verify, `0.144 µs` H-PO, `0.098 µs` Bloom (`~62.1 µs` verifier total = `0.062%` of `100 ms` beacon period).
+- **CyberAdapt standalone Rust (`native_results.json`):** `72.99 µs` prove, `61.90 µs` verify, `0.252 µs` HMAC, `0.144 µs` H-PO, `0.098 µs` Bloom (`~62.4 µs` cached / `~104.7 µs` uncached verifier total = `0.062%`–`0.105%` of `100 ms` beacon period).
 - **CyberAdapt full main+jsweep live Rust FFI (`results/sim_results.json`, `1,520` gated runs):** Across all `10,594,776` live FFI beacons (`7,850,892` main + `2,743,884` `jsweep`, 16-worker batch in `893.5 s`), benign/insider gated runs (`840/840`) achieved `100.0%` ZK-TAT pass rate (`414.54 µs` prove, `371.70 µs` verify under 16-worker contention), while `A4_replay` (`0.9449` pass across `7,254` pkts/run) and `A5_forged` (`0.8956` across `7,654` pkts/run) blocked all attacker injections at Layer 1.
 - **CyberAdapt single-process coupled Python–Rust FFI (`limitations_eval.json`, 40 × 100 s runs):** `107.3 µs` prove, `99.5 µs` verify, `4.1 µs` H-PO, `9.6 µs` Bloom across `~274,000` live beacons (`100.0%` verification pass).
 - **Same-CPU IEEE 1609.2 ECDSA-P256 (`advanced_closures.json`, `n=3000`):** OpenSSL `40.19 µs` sign / `106.98 µs` verify; Java JDK 25 `273.31 µs` sign / `884.74 µs` verify.
 
-**Fairness Framing:** External MA-ABSE-AR pairing implementations address coarse-grained confidentiality/search rather than 10 Hz V2X safety beacons and were not executed locally; direct quantitative comparisons are therefore anchored against IEEE 1609.2 ECDSA-P256 on identical hardware (same latency class: `62.1 vs 107.0 µs` cached, `~104.4 vs ~214 µs` uncached w/ certificate verification; JDK 25 `884.74 µs` runs on a JVM stack).
+**Fairness Framing:** External MA-ABSE-AR pairing implementations address coarse-grained confidentiality/search rather than 10 Hz V2X safety beacons and were not executed locally; direct quantitative comparisons are therefore anchored against IEEE 1609.2 ECDSA-P256 on identical hardware (same latency class: `62.4 vs 107.0 µs` cached, `~104.7 vs ~214 µs` uncached w/ certificate verification; JDK 25 `884.74 µs` runs on a JVM stack).
 
 ### 10.3 Claim 3: "CyberAdapt eliminates A2 collisions where tested baselines fail"
 
@@ -3088,7 +3088,7 @@ Assistant Professor
 | L1_normal | CA_full | 0/20 | 0/20 | 0/20 | 10.21 ± 0.02 | 1.000 |
 | L1_normal | CA_cusum | 0/20 | 0/20 | 0/20 | 10.21 ± 0.02 | 1.000 |
 | L2_legit_brake | CA_full | 0/20 | 0/20 | 0/20 | 1.19 ± 0.11 | 0.973 |
-| L2_legit_brake | CA_cusum | 0/20 | 0/20 | 0/20 | 1.19 ± 0.11 | 0.973 |
+| L2_legit_brake | CA_cusum | 0/20 | 0/20 | 0/20 | 1.19 ± 0.11 | 0.971 |
 | L3_moderate_brake | CA_full | 0/20 | 0/20 | 0/20 | 6.29 ± 0.03 | 1.000 |
 | L3_moderate_brake | CA_cusum | 0/20 | 0/20 | 0/20 | 6.29 ± 0.03 | 1.000 |
 | A1_false_brake | CA_full | 0/20 | 20/20 | 20/20 | 10.13 ± 0.02 | 0.050 |
@@ -3101,29 +3101,29 @@ Assistant Professor
 #### E.3.2 Sub-Threshold Bounded Bias Attacks with Energy-EWMA + Bounded-CUSUM (`L1_normal` + bias from $t=20$ s, 10 seeds each)
 
 | Bias Shape | Magnitude (m/s²) | Defense | Detections | Mean Det. Delay | Revocations | Mean Min Gap (m) |
-|------------|------------------|---------|------------|-----------------|-------------|------------------|
+|---|---|---|---|---|---|---|
 | constant | 0.4 | CA_full | 0/10 | -- | 0/10 | 8.30 |
-| constant | 0.4 | CA_cusum | 10/10 | 6.60 s | 10/10 | 9.85 |
+| constant | 0.4 | CA_cusum | 10/10 | 6.37 s | 10/10 | 9.87 |
 | constant | 0.6 | CA_full | 0/10 | -- | 0/10 | 7.32 |
-| constant | 0.6 | CA_cusum | 10/10 | 2.39 s | 10/10 | 10.18 |
+| constant | 0.6 | CA_cusum | 10/10 | 2.37 s | 10/10 | 10.18 |
 | constant | 1.0 | CA_full | 0/10 | -- | 0/10 | 5.64 |
-| constant | 1.0 | CA_cusum | 10/10 | 0.95 s | 10/10 | 10.20 |
+| constant | 1.0 | CA_cusum | 10/10 | 0.93 s | 10/10 | 10.20 |
 | constant | 1.4 | CA_full | 0/10 | -- | 0/10 | 4.56 |
-| constant | 1.4 | CA_cusum | 10/10 | 0.47 s | 10/10 | 10.17 |
+| constant | 1.4 | CA_cusum | 10/10 | 0.46 s | 10/10 | 10.17 |
 | ramp | 0.4 | CA_full | 0/10 | -- | 0/10 | 8.30 |
-| ramp | 0.4 | CA_cusum | 10/10 | 13.78 s | 10/10 | 9.16 |
+| ramp | 0.4 | CA_cusum | 10/10 | 13.59 s | 10/10 | 9.18 |
 | ramp | 0.6 | CA_full | 0/10 | -- | 0/10 | 7.31 |
-| ramp | 0.6 | CA_cusum | 10/10 | 9.27 s | 10/10 | 9.39 |
+| ramp | 0.6 | CA_cusum | 10/10 | 9.20 s | 10/10 | 9.40 |
 | ramp | 1.0 | CA_full | 0/10 | -- | 0/10 | 5.61 |
-| ramp | 1.0 | CA_cusum | 10/10 | 6.57 s | 10/10 | 9.70 |
+| ramp | 1.0 | CA_cusum | 10/10 | 6.54 s | 10/10 | 9.71 |
 | ramp | 1.4 | CA_full | 0/10 | -- | 0/10 | 4.50 |
-| ramp | 1.4 | CA_cusum | 10/10 | 5.30 s | 10/10 | 9.88 |
+| ramp | 1.4 | CA_cusum | 10/10 | 5.28 s | 10/10 | 9.89 |
 | sine | 0.4 | CA_full | 0/10 | -- | 0/10 | 9.69 |
-| sine | 0.4 | CA_cusum | **10/10** | **22.44 s** | **10/10** | **9.78** |
+| sine | 0.4 | CA_cusum | **10/10** | **21.38 s** | **10/10** | **9.78** |
 | sine | 0.6 | CA_full | 0/10 | -- | 0/10 | 9.38 |
-| sine | 0.6 | CA_cusum | 10/10 | 6.04 s | 10/10 | 9.96 |
+| sine | 0.6 | CA_cusum | 10/10 | 5.86 s | 10/10 | 9.98 |
 | sine | 1.0 | CA_full | 0/10 | -- | 0/10 | 8.88 |
-| sine | 1.0 | CA_cusum | 10/10 | 2.15 s | 10/10 | 10.20 |
+| sine | 1.0 | CA_cusum | 10/10 | 2.13 s | 10/10 | 10.20 |
 | sine | 1.4 | CA_full | 0/10 | -- | 0/10 | 8.52 |
 | sine | 1.4 | CA_cusum | 10/10 | 1.65 s | 10/10 | 10.20 |
 
@@ -3166,7 +3166,7 @@ Calibrated 8-vehicle platoon executed directly inside headless SUMO via TraCI (`
 | Post-Rev. Throughput Recovery | `A2` `h_post = 1.1 s` (20 seeds) | `0.965 s` mean time gap | **`0.889 s` TG (`0/20` coll., `9.89 m`)** |
 | Radar Integrity Guard (`A8`) | `+5 m/s` vel / `+8 m` range spoof in `L2` | `10/10` false rev. / `10/10` coll. | **`0/10` coll. & `0/10` false rev. (`3.15 m`, `w=0.921`)** |
 | $L_2 / L_\infty$ ISS Switching CQLF (`Theorem 2`) | $h \in [0.6, 1.6]\,\text{s}$, $N=12$ (`L1–A2`) | -- | **`µ = 0.1266 > 0`, `α_V = 0.07987 s⁻¹`, `||e_11||/||e_1|| = 0.482–0.535`** |
-| Same-CPU IEEE 1609.2 (`n=3000`) | OpenSSL / JDK 25 ECDSA-P256 on i7-14650HX | `106.98 µs` / `884.74 µs` ver. | **`~104.4 µs` uncached w/ RSU Schnorr cert (`61.90 µs` ZK verify cached)** |
+| Same-CPU IEEE 1609.2 (`n=3000`) | OpenSSL / JDK 25 ECDSA-P256 on i7-14650HX | `106.98 µs` / `884.74 µs` ver. | **`~104.7 µs` uncached w/ RSU Schnorr cert + MAC (`62.4 µs` cached)** |
 
 ### E.7b Equal-Footing CBF, ACC, Bounded-Authority, Adaptive Consistent-$(v,a)$ & SUMO First-Contact (`validation/fair_baselines_eval.py`, `results/fair_baselines_results.json`)
 
@@ -3180,12 +3180,14 @@ Calibrated 8-vehicle platoon executed directly inside headless SUMO via TraCI (`
 | Radar-Only ACC (`h=0.6` / `1.6`, no CBF) | `L2_legit_brake` | `20/20` | `0/0` | `-8.24` / `-1.32 m` | `1.60 s` TG (`h=1.6`) |
 | Bounded `|a_ff|<=1.5`+CBF | `L2` / `A1` / `A2` | `0/20` | `0/0` | `3.01 / 10.13 / 10.05 m` | `0.86 m/s²` / `6.31 m/s³` (`A1`) |
 | **`CA+CBF` (CyberAdapt)** | `L2` / `A1` / `A2` | **`0/20`** | **`20/20` (`A1–A3`)** | **`3.15 / 10.10 / 9.86 m`** | **`0.39 m/s²` / `2.81 m/s³` (`A1`)** |
-| `D0+CBF` / `b_max=9` / `h=1.6` | `A2` + `-9 m/s²` panic (`tau=0.25 s`) | `16/20` / `15/20` / `0/20` | `0/0` | `-0.06` / `-0.08` / `1.06 m` | `8.00 m/s²` / `24.33 m/s³` |
-| **`CA+CBF` (CyberAdapt)** | `A2` + `-9 m/s²` panic (`tau=0.25 s`) | **`1/20` (`0/20` at attacked `(2,3)`)** | **`20/20` (`0.211 s`)** | **`0.766 m` (`0.875 m` at `(2,3)`)** | `7.73 m/s²` / `17.82 m/s³` |
+| `D0` / `CA` (no CBF) | `A2` + `-9 m/s²` panic (`tau=0.25 s`) | `20/20` / `20/20` (`20/20` atk.) | `0` / `20/20` | `-24.45` / `-7.82 m` | `0.51` / `0.84 s` pre-brake TG |
+| `D0+CBF` / `b_max=9` / `h=1.6` | `A2` + `-9 m/s²` panic (`tau=0.25 s`) | `16/20` / `15/20` / `0/20` (`0/20` at `(2,3)`) | `0/0` | `-0.06` / `-0.08` / `1.06 m` | `0.78` / `0.78` / `1.49 s` pre-brake TG |
+| `D2b+CBF` / `D2c+CBF` / **`CA+CBF`** | `A2` + `-9 m/s²` panic (`tau=0.25 s`) | `0` / `0` / **`1/20` (`0/20` at `(2,3)`)** | `0` / `0` / **`20/20` (`0.211 s`)** | `0.79` / `0.86` / **`0.77 m`** | `0.96` / `1.10` / **`0.85 s` pre-brake TG** |
 | Step Consistent `(v,a)` (`+3.0` step, `J_k=30`): `D0` / **`CA`** | `iota=0` step jump | `20/20` / **`0/20`** | `0` / **`20/20` (`0.095 s` via `J_k`)** | `-5.88` / **`10.13 m`** | `0.64 m/s²` / `2.96 m/s³` |
 | Adaptive Ramp `(v,a)` (`1.0 m/s³`, `J<=10, iota=0`): `D0` / **`CA`** / **`CA+E`** | `J<=10, iota=0` | `20/20` / **`0/20`** / **`0/20`** | `0` / **`20/20` (`3.06` / `2.30 s`)** | `-5.95` / **`9.09` / `9.74 m`** | `0.70 m/s²` / `3.77 m/s³` |
-| Adaptive Osc. `(v,a)` (`|dv|<1.5, J<=10, iota=0`): `CA` / **`CA+CUSUM`** | Prop. 7 all-channel stealth | `0/20` / **`0/20`** | `0` / **`20/20` (`5.70 s` det., `8.97 s` rev.)** | `9.19` / **`10.00 m`** | `0.48 m/s²` / `1.91 m/s³` |
-- **Randomized Beacon Onset Phase (`A1`, 20 seeds):** Randomizing `T_ATK = 20.0 + U(0, 0.1) s` shifts `A1` mean detection from `0.025 s` (clock-aligned) to `0.067 s` (range `0.022–0.117 s`).
+| Adaptive Osc. `(v,a)` (`0.8 m/s²`, `|dv|<1.5, J<=10, iota=0`): `CA` / **`CA+CUSUM+E`** | Prop. 7 interior | `0/20` / **`0/20`** | `0` / **`20/20` (`5.70 s` det., `8.97 s` rev.)** | `9.19` / **`10.00 m`** | `0.48 m/s²` / `1.91 m/s³` |
+| Near-Corner `(v,a)` (`A=1.35, w=2.60, 3.51 m/s²`): `D0` / `D0+CBF` / `CA` / **`CA+E`** | Discrete `iota_k=0, J<=10` | `0/0/0/0` | `0/0/0` / **`20/20` (`4.09 s` det., `6.20 s` rev.)** | `9.76` / `10.21` / `9.76` / **`10.16 m`** | `2.51/31.37` (CBF); `1.83/3.80` (`CA+E`) |
+- **Randomized Beacon Onset Phase (`A1` custom, 20 seeds; `A2` SUMO, 10 seeds):** Randomizing `T_ATK` over `+U(0, 0.1) s` yields `0.067 s` mean (`0.022–0.117 s`) in custom `A1` and `0.052 s` mean (`0.002–0.187 s`) in SUMO `A2` (where steady `a_base=0` + zero link delay places beacon #1 right on `z_iota = 0.50` via pre-attack `pp`, vs `0.34 s` under custom `a_base=+0.31 m/s²`).
 - **Ristretto255 ECDH V2V/RSU Key Agreement (`native/src/lib.rs`, `sim/sim_integrated.py`):** Replaced the static shared string with native FFI `r255_dh_keygen_ffi` (`28.56 µs` mean, `29.40 µs` p95) and `r255_dh_agree_ffi` (`62.55 µs` mean, `70.30 µs` p95) at platoon enrollment (`288 B` total serialized beacon inside `450 B` UDP budget): RSU–vehicle ECDH wraps the per-epoch random 32-byte H-PO root key, and adjacent vehicle pairs `(i, i+1)` derive pairwise V2V ECDH link MAC keys with zero per-beacon group overhead.
 
 - **SUMO First-Contact Timestamps & Closing Impact Speeds (3 seeds/cell, 45 s TraCI, `t_atk=10 s`, `t_brake=15 s`; `-4.50 m` equals `-L_veh` bumper clamp):**

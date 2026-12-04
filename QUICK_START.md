@@ -31,6 +31,7 @@ python validation/out_of_sample_eval.py     # Saves results/out_of_sample_result
 python validation/cusum_eval.py             # Saves results/cusum_results.json
 python validation/limitations_eval.py       # Saves results/limitations_eval.json
 python validation/advanced_closures_eval.py # Saves results/advanced_closures.json
+python validation/fair_baselines_eval.py    # Saves results/fair_baselines_results.json (24-core parallel)
 ```
 
 ### 4. Programmatic Usage (`src/analysis.py` & `src/metrics.py`)

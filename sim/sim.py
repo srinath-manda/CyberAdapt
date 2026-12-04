@@ -158,7 +158,7 @@ def run(cfgname, scen, seed, trace=False, attack_injector=None,
                             c_neg[i] = min(2.5*h_cusum, max(0.0, c_neg[i] - rc - k_ref))
                             cv_pos[i] = min(2.5*h_cusum, max(0.0, cv_pos[i] + rv - k_ref))
                             cv_neg[i] = min(2.5*h_cusum, max(0.0, cv_neg[i] - rv - k_ref))
-                            e_ewma[i] = 0.99 * e_ewma[i] + 0.01 * min(4.0, rc*rc)
+                            e_ewma[i] = 0.99 * e_ewma[i] + 0.01 * min(4.0, rc*rc + rv*rv)
                             cstat = max(c_pos[i], c_neg[i], cv_pos[i], cv_neg[i])
                             zc_acc = max(
                                 min(1.0, max(0.0, (cstat - h_cusum) / h_cusum)),

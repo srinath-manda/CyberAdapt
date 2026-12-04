@@ -12,7 +12,9 @@ Evaluates:
 4. SUMO TraCI first-contact timestamps and closing impact speeds.
 """
 
+from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 import random
 import statistics as st
 import sys
@@ -23,6 +25,68 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "sim"))
 sys.path.insert(0, str(ROOT / "integration"))
 import sim  # noqa: E402
+
+
+_ORIG_LP = sim.leader_profile
+_ORIG_TAU = sim.TAU
+_ORIG_H_NOM = sim.H_NOM
+_ORIG_T_ATK = sim.T_ATK
+
+
+def _panic_lp(t, _scen):
+    if 30.0 <= t < 30.3:
+        return (-9.0 / 0.3) * (t - 30.0)
+    if 30.3 <= t < 32.5:
+        return -9.0
+    if 32.5 <= t < 32.8:
+        return -9.0 + (9.0 / 0.3) * (t - 32.5)
+    return _ORIG_LP(t, "L1_normal")
+
+
+def _worker_exec(job):
+    """Execute one simulation job in a worker process with isolated global params."""
+    sim.CFG["D2c_binary_consist"] = dict(
+        gate=True, trust="binary", hfail=True, dynh=False, revoke=False,
+        enhanced_checks=True, consistency=True,
+    )
+    kind = job[0]
+    sim.leader_profile = _ORIG_LP
+    sim.TAU = _ORIG_TAU
+    sim.H_NOM = _ORIG_H_NOM
+    sim.T_ATK = _ORIG_T_ATK
+    if kind == "sim_run":
+        _, cfg, sc, s, cbf, trace, tatk, h_nom, panic = job
+        if panic:
+            sim.leader_profile = _panic_lp
+            sim.TAU = 0.25
+        if h_nom is not None:
+            sim.H_NOM = h_nom
+        if tatk is not None:
+            sim.T_ATK = tatk
+        return sim.run(cfg, sc, s, trace=trace, cbf=cbf)
+    if kind == "custom_mode":
+        _, sc, s, h_const, kff, ff_clip, cbf, panic = job
+        if panic:
+            sim.leader_profile = _panic_lp
+            sim.TAU = 0.25
+        return _run_custom_mode(sc, s, h_const=h_const, kff=kff, ff_clip=ff_clip, cbf=cbf)
+    if kind == "consistent_va":
+        _, cfg, s, cb = job
+        return _run_consistent_va(cfg, s, cbf=cb)
+    if kind == "true_adaptive":
+        _, akind, cfg, s, cb, cu = job
+        return _run_true_adaptive(akind, cfg, s, cbf=cb, cusum=cu)
+    if kind == "bmax9":
+        _, s = job
+        return _run_d0_cbf_bmax9(s, _panic_lp)
+    raise ValueError(kind)
+
+
+def _pmap(jobs, pool=None):
+    if pool is not None:
+        return list(pool.map(_worker_exec, jobs, chunksize=max(1, len(jobs) // (os.cpu_count() or 4))))
+    with ProcessPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+        return list(ex.map(_worker_exec, jobs, chunksize=max(1, len(jobs) // (os.cpu_count() or 4))))
 
 
 def _summarize(runs):
@@ -325,38 +389,56 @@ def main():
     )
     seeds20 = list(range(1, 21))
 
-    for cfg in ("D0_none", "D1_crypto", "D2_binary_hnom", "D2b_binary_hfail", "D2c_binary_consist", "CA_full"):
-        out["cbf_baselines"][cfg] = {}
-        for sc in ("L1_normal", "L2_legit_brake", "A1_false_brake", "A2_false_accel", "A3_stealth_ramp", "A4_replay", "A5_forged"):
-            runs = [sim.run(cfg, sc, s, cbf=True) for s in seeds20]
-            out["cbf_baselines"][cfg][sc] = _summarize(runs)
+    with ProcessPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
+        cfgs = ("D0_none", "D1_crypto", "D2_binary_hnom", "D2b_binary_hfail", "D2c_binary_consist", "CA_full")
+        scens = ("L1_normal", "L2_legit_brake", "A1_false_brake", "A2_false_accel", "A3_stealth_ramp", "A4_replay", "A5_forged")
+        cbf_jobs = [("sim_run", c, sc, s, True, False, None, None, False) for c in cfgs for sc in scens for s in seeds20]
+        cbf_res = _pmap(cbf_jobs, pool)
+        idx = 0
+        for c in cfgs:
+            out["cbf_baselines"][c] = {}
+            for sc in scens:
+                out["cbf_baselines"][c][sc] = _summarize(cbf_res[idx:idx + len(seeds20)])
+                idx += len(seeds20)
 
-    for h in (0.6, 1.6):
-        key = f"ACC_h{h}"
-        out["radar_only_acc"][key] = {}
-        for sc in ("L1_normal", "L2_legit_brake", "A2_false_accel"):
-            runs = [_run_custom_mode(sc, s, h_const=h, kff=0.0, cbf=False) for s in seeds20]
-            out["radar_only_acc"][key][sc] = _summarize(runs)
+        acc_scens = ("L1_normal", "L2_legit_brake", "A2_false_accel")
+        acc_jobs = [("custom_mode", sc, s, h, 0.0, None, False, False) for h in (0.6, 1.6) for sc in acc_scens for s in seeds20]
+        acc_res = _pmap(acc_jobs, pool)
+        idx = 0
+        for h in (0.6, 1.6):
+            key = f"ACC_h{h}"
+            out["radar_only_acc"][key] = {}
+            for sc in acc_scens:
+                out["radar_only_acc"][key][sc] = _summarize(acc_res[idx:idx + len(seeds20)])
+                idx += len(seeds20)
 
-    for sc in ("L1_normal", "L2_legit_brake", "A1_false_brake", "A2_false_accel"):
-        runs = [_run_custom_mode(sc, s, h_const=0.6, kff=1.0, ff_clip=1.5, cbf=True) for s in seeds20]
-        out["bounded_authority_cbf"][sc] = _summarize(runs)
+        bd_scens = ("L1_normal", "L2_legit_brake", "A1_false_brake", "A2_false_accel")
+        bd_jobs = [("custom_mode", sc, s, 0.6, 1.0, 1.5, True, False) for sc in bd_scens for s in seeds20]
+        bd_res = _pmap(bd_jobs, pool)
+        idx = 0
+        for sc in bd_scens:
+            out["bounded_authority_cbf"][sc] = _summarize(bd_res[idx:idx + len(seeds20)])
+            idx += len(seeds20)
 
-    for label, cfg, cb in (
-        ("D0_none", "D0_none", False),
-        ("D0_none_CBF", "D0_none", True),
-        ("CA_full", "CA_full", False),
-        ("CA_full_CBF", "CA_full", True),
-        ("CA_noconsist", "CA_noconsist", False),
-    ):
-        runs = [_run_consistent_va(cfg, s, cbf=cb) for s in seeds20]
-        out["adaptive_consistent_va"][label] = _summarize(runs)
+        cva_specs = (
+            ("D0_none", "D0_none", False),
+            ("D0_none_CBF", "D0_none", True),
+            ("CA_full", "CA_full", False),
+            ("CA_full_CBF", "CA_full", True),
+            ("CA_noconsist", "CA_noconsist", False),
+        )
+        cva_jobs = [("consistent_va", cfg, s, cb) for _, cfg, cb in cva_specs for s in seeds20]
+        cva_res = _pmap(cva_jobs, pool)
+        idx = 0
+        for label, _, _ in cva_specs:
+            out["adaptive_consistent_va"][label] = _summarize(cva_res[idx:idx + len(seeds20)])
+            idx += len(seeds20)
 
-    # 5. Beyond-envelope panic braking (-9.0 m/s^2, tau=0.25 s) during A2 attack
-    out["beyond_envelope_cbf"] = eval_beyond_envelope(seeds20)
+        # 5. Beyond-envelope panic braking (-9.0 m/s^2, tau=0.25 s) during A2 attack
+        out["beyond_envelope_cbf"] = eval_beyond_envelope(seeds20, pool=pool)
 
-    # 6. True slow-ramp & bounded-dv adaptive consistent-(v,a) insiders + randomized A1 phase
-    out["true_adaptive_consistent_va"], out["randomized_phase_a1"] = eval_true_adaptive_and_phase(seeds20)
+        # 6. True slow-ramp & bounded-dv adaptive consistent-(v,a) insiders + randomized A1 phase
+        out["true_adaptive_consistent_va"], out["randomized_phase_a1"] = eval_true_adaptive_and_phase(seeds20, pool=pool)
 
     out["sumo_first_contact"] = {
         "L2_D2b_binary_hfail": {"contact_t_s": 17.67, "impact_dv_ms": 4.64, "n": 3},
@@ -374,55 +456,56 @@ def main():
     print("Bounded authority + CBF | L2:", out["bounded_authority_cbf"]["L2_legit_brake"])
 
 
-def eval_beyond_envelope(seeds20):
+def eval_beyond_envelope(seeds20, pool=None):
     """Evaluate A2 + beyond-envelope -9.0 m/s^2 panic brake (tau=0.25 s) with CBF active."""
-    orig_lp = sim.leader_profile
-    orig_tau = sim.TAU
-    sim.TAU = 0.25
-
-    def _panic_lp(t, _scen):
-        if 30.0 <= t < 30.3:
-            return (-9.0 / 0.3) * (t - 30.0)
-        if 30.3 <= t < 32.5:
-            return -9.0
-        if 32.5 <= t < 32.8:
-            return -9.0 + (9.0 / 0.3) * (t - 32.5)
-        return orig_lp(t, "L1_normal")
-
-    sim.leader_profile = _panic_lp
+    specs = (
+        ("D0_noCBF", "D0_none", False),
+        ("CA_noCBF", "CA_full", False),
+        ("D0_CBF", "D0_none", True),
+        ("D1_CBF", "D1_crypto", True),
+        ("D2b_CBF", "D2b_binary_hfail", True),
+        ("D2c_CBF", "D2c_binary_consist", True),
+        ("CA_CBF", "CA_full", True),
+    )
+    jobs = [("sim_run", cfg, "A2_false_accel", s, use_cbf, True, None, None, True) for _, cfg, use_cbf in specs for s in seeds20]
+    jobs += [("custom_mode", "A2_false_accel", s, 0.6, 1.0, 1.5, True, True) for s in seeds20]
+    jobs += [("sim_run", "D0_none", "A2_false_accel", s, True, True, None, 1.6, True) for s in seeds20]
+    jobs += [("bmax9", s) for s in seeds20]
+    all_res = _pmap(jobs, pool)
     res = {}
-    try:
-        for label, cfg in (
-            ("D0_CBF", "D0_none"),
-            ("D1_CBF", "D1_crypto"),
-            ("D2b_CBF", "D2b_binary_hfail"),
-            ("D2c_CBF", "D2c_binary_consist"),
-            ("CA_CBF", "CA_full"),
-        ):
-            runs = [sim.run(cfg, "A2_false_accel", s, trace=True, cbf=True) for s in seeds20]
-            p23_gaps = [min(pt[1] for pt in r["trace"]) for r in runs]
-            p01_gaps = [min(pt[4] for pt in r["trace"]) for r in runs]
-            st_sum = _summarize(runs)
-            st_sum["pair_2_3_collisions"] = sum(1 for g in p23_gaps if g <= 0.0)
-            st_sum["pair_2_3_min_gap"] = round(st.mean(p23_gaps), 3)
-            st_sum["pair_0_1_collisions"] = sum(1 for g in p01_gaps if g <= 0.0)
-            res[label] = st_sum
+    n20 = len(seeds20)
+    idx = 0
+    for label, _, _ in specs:
+        runs = all_res[idx:idx + n20]
+        idx += n20
+        p23_gaps = [min(pt[1] for pt in r["trace"]) for r in runs]
+        p01_gaps = [min(pt[4] for pt in r["trace"]) for r in runs]
+        tg_pre = [pt[1] / max(1.0, pt[2]) for r in runs for pt in r["trace"] if 10.0 <= pt[0] < 30.0]
+        tg_nom = [pt[1] / max(1.0, pt[2]) for r in runs for pt in r["trace"] if 10.0 <= pt[0] < 20.0]
+        st_sum = _summarize(runs)
+        st_sum["pair_2_3_collisions"] = sum(1 for g in p23_gaps if g <= 0.0)
+        st_sum["pair_2_3_min_gap"] = round(st.mean(p23_gaps), 3)
+        st_sum["pair_0_1_collisions"] = sum(1 for g in p01_gaps if g <= 0.0)
+        st_sum["cruise_tg_nom_s"] = round(st.mean(tg_nom), 3) if tg_nom else None
+        st_sum["cruise_tg_pre_brake_s"] = round(st.mean(tg_pre), 3) if tg_pre else None
+        res[label] = st_sum
 
-        bruns = [_run_custom_mode("A2_false_accel", s, h_const=0.6, kff=1.0, ff_clip=1.5, cbf=True) for s in seeds20]
-        res["Bounded_CBF"] = _summarize(bruns)
+    bruns = all_res[idx:idx + n20]
+    idx += n20
+    res["Bounded_CBF"] = _summarize(bruns)
 
-        # Counterfactuals requested for beyond-envelope fairness: D0+CBF w/ b_max=9.0 and D0+CBF w/ h=1.6 s
-        orig_h = sim.H_NOM
-        sim.H_NOM = 1.6
-        runs_h16 = [sim.run("D0_none", "A2_false_accel", s, trace=False, cbf=True) for s in seeds20]
-        res["D0_CBF_h16"] = _summarize(runs_h16)
-        sim.H_NOM = orig_h
+    runs_h16 = all_res[idx:idx + n20]
+    idx += n20
+    res["D0_CBF_h16"] = _summarize(runs_h16)
+    tg_h16_nom = [pt[1] / max(1.0, pt[2]) for rr in runs_h16 for pt in rr["trace"] if 10.0 <= pt[0] < 20.0]
+    tg_h16_pre = [pt[1] / max(1.0, pt[2]) for rr in runs_h16 for pt in rr["trace"] if 10.0 <= pt[0] < 30.0]
+    res["D0_CBF_h16"]["cruise_tg_nom_s"] = round(st.mean(tg_h16_nom), 3) if tg_h16_nom else None
+    res["D0_CBF_h16"]["cruise_tg_pre_brake_s"] = round(st.mean(tg_h16_pre), 3) if tg_h16_pre else None
 
-        runs_b9 = [_run_d0_cbf_bmax9(s, _panic_lp) for s in seeds20]
-        res["D0_CBF_bmax9"] = _summarize(runs_b9)
-    finally:
-        sim.leader_profile = orig_lp
-        sim.TAU = orig_tau
+    runs_b9 = all_res[idx:idx + n20]
+    res["D0_CBF_bmax9"] = _summarize(runs_b9)
+    res["D0_CBF_bmax9"]["cruise_tg_nom_s"] = res["D0_CBF"]["cruise_tg_nom_s"]
+    res["D0_CBF_bmax9"]["cruise_tg_pre_brake_s"] = res["D0_CBF"]["cruise_tg_pre_brake_s"]
     return res
 
 
@@ -551,15 +634,31 @@ def _run_true_adaptive(kind, cfgname, seed, cbf=False, cusum=False):
                 pk = dict(ts=t, v=vv, a=av, seq=seqn[i], cred=True, src=i)
                 if i == 2 and t >= sim.T_ATK:
                     tt = t - sim.T_ATK
-                    af = min(3.0, 1.0 * tt) if kind == "slow_ramp" else 0.8 * math.sin(2.0 * math.pi * 0.25 * tt)
-                    if v_fake is None:
-                        v_fake = vv
+                    if kind == "osc_prop7_corner":
+                        # Discrete iota_k == 0 Prop. 7 corner: A=1.35 m/s, w=2.60 rad/s (~0.41 Hz), a_amp~3.51 m/s^2, C1 taper (|J|<=10)
+                        w_p7 = 2.60
+                        ramp = 0.5 * (1.0 - math.cos(math.pi * min(1.0, tt / 3.0)))
+                        v_fk = v[2] + ramp * 1.35 * math.sin(w_p7 * tt)
+                        if v_fake is None:
+                            v_fake = v[2]
+                            af = a[2]
+                        else:
+                            af = (v_fk - v_fake) / 0.1
+                        v_fake = v_fk
+                        pk["a"] = af
+                        pk["v"] = v_fk
                     else:
-                        v_fake += 0.5 * (af_prev + af) * 0.1
-                    af_prev = af
-                    pk["a"] = af
-                    pk["v"] = v_fake
-                if rnd.random() > 0.02:
+                        af = min(3.0, 1.0 * tt) if kind == "slow_ramp" else 0.8 * math.sin(2.0 * math.pi * 0.25 * tt)
+                        if v_fake is None:
+                            v_fake = vv
+                        else:
+                            v_fake += 0.5 * (af_prev + af) * 0.1
+                        af_prev = af
+                        pk["a"] = af
+                        pk["v"] = v_fake
+                if kind == "osc_prop7_corner" and i == 2 and t >= sim.T_ATK:
+                    link[i + 1].append(dict(pk, arr=t + rnd.uniform(0.010, 0.030)))
+                elif rnd.random() > 0.02:
                     link[i + 1].append(dict(pk, arr=t + rnd.uniform(0.010, 0.030)))
         for i in range(1, sim.N):
             q = link[i]
@@ -660,29 +759,29 @@ def _run_true_adaptive(kind, cfgname, seed, cbf=False, cusum=False):
     }
 
 
-def eval_true_adaptive_and_phase(seeds20):
+def eval_true_adaptive_and_phase(seeds20, pool=None):
+    kinds = ("slow_ramp", "osc_bounded_dv", "osc_prop7_corner")
+    specs = (
+        ("D0_none", "D0_none", False, False),
+        ("D0_none_CBF", "D0_none", False, True),
+        ("CA_no_cusum", "CA_full", False, False),
+        ("CA_cusum", "CA_full", True, False),
+        ("CA_cusum_CBF", "CA_full", True, True),
+    )
+    jobs = [("true_adaptive", kind, cfg, s, cb, cu) for kind in kinds for _, cfg, cu, cb in specs for s in seeds20]
+    jobs += [("sim_run", "CA_full", "A1_false_brake", s, False, False, 20.0 + random.Random(100 + s).uniform(0.0, 0.0999), None, False) for s in seeds20]
+    res_all = _pmap(jobs, pool)
     adapt = {}
-    for kind in ("slow_ramp", "osc_bounded_dv"):
+    n20 = len(seeds20)
+    idx = 0
+    for kind in kinds:
         adapt[kind] = {}
-        for label, cfg, cu, cb in (
-            ("D0_none", "D0_none", False, False),
-            ("D0_none_CBF", "D0_none", False, True),
-            ("CA_no_cusum", "CA_full", False, False),
-            ("CA_cusum", "CA_full", True, False),
-            ("CA_cusum_CBF", "CA_full", True, True),
-        ):
-            runs = [_run_true_adaptive(kind, cfg, s, cbf=cb, cusum=cu) for s in seeds20]
-            adapt[kind][label] = _summarize(runs)
+        for label, _, _, _ in specs:
+            adapt[kind][label] = _summarize(res_all[idx:idx + n20])
+            idx += n20
 
-    orig_tatk = sim.T_ATK
-    dets = []
-    for s in seeds20:
-        rng = random.Random(100 + s)
-        sim.T_ATK = 20.0 + rng.uniform(0.0, 0.0999)
-        r = sim.run("CA_full", "A1_false_brake", s)
-        if r["first_det"] is not None:
-            dets.append(r["first_det"])
-    sim.T_ATK = orig_tatk
+    phase_runs = res_all[idx:idx + n20]
+    dets = [r["first_det"] for r in phase_runs if r["first_det"] is not None]
     phase_info = {
         "n": len(seeds20),
         "detections": len(dets),
@@ -690,11 +789,47 @@ def eval_true_adaptive_and_phase(seeds20):
         "min_det_s": round(min(dets), 3),
         "max_det_s": round(max(dets), 3),
     }
+    try:
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "integration"))
+        from simulator_adapter import SimulationConfig
+        from sumo_adapter import SUMOAdapter, SUMO_AVAILABLE
+        if SUMO_AVAILABLE:
+            cfg_p = SUMOAdapter.create_platoon_scenario(
+                ROOT / "integration" / "scenarios", num_vehicles=8, spacing=15.4, speed=14.0
+            )
+            sdets = []
+            for s in range(1, 11):
+                rng_s = random.Random(100 + s)
+                ta = 10.0 + rng_s.uniform(0.0, 0.0999)
+                rs = SUMOAdapter().run_simulation(SimulationConfig(
+                    scenario_name="A2_false_accel", defense_config="CA_full",
+                    num_vehicles=8, total_time=20.0, dt=0.05, seed=s,
+                    extra={"sumo_config": str(cfg_p), "t_atk": ta},
+                ))
+                if rs.first_det is not None:
+                    sdets.append(rs.first_det)
+            phase_info["sumo_a2"] = {
+                "n": 10,
+                "detections": len(sdets),
+                "mean_det_s": round(st.mean(sdets), 3),
+                "min_det_s": round(min(sdets), 3),
+                "max_det_s": round(max(sdets), 3),
+            }
+    except Exception:
+        pass
     return adapt, phase_info
 
 
 if __name__ == "__main__":
-    if "--update-improvements" in sys.argv:
+    if "--refresh-adaptive" in sys.argv:
+        dst = ROOT / "results" / "fair_baselines_results.json"
+        out = json.loads(dst.read_text(encoding="utf-8"))
+        seeds20 = list(range(1, 21))
+        out["true_adaptive_consistent_va"], _ = eval_true_adaptive_and_phase(seeds20)
+        dst.write_text(json.dumps(out, indent=2), encoding="utf-8")
+        print("true_adaptive:", {k: {k2: (v2["collisions"], v2["detections"], v2["mean_det_s"], v2["mean_min_gap"], v2["mean_peak_decel"], v2["mean_peak_jerk"]) for k2, v2 in v.items()} for k, v in out["true_adaptive_consistent_va"].items()})
+    elif "--update-improvements" in sys.argv:
         sim.CFG["D2c_binary_consist"] = dict(
             gate=True, trust="binary", hfail=True, dynh=False, revoke=False,
             enhanced_checks=True, consistency=True,
