@@ -1,11 +1,10 @@
-\documentclass[journal]{IEEEtran}
-\usepackage{cite}
-\usepackage{amsmath,amssymb,amsfonts}
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+\biboptions{sort&compress}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepackage{textcomp}
+\usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{algorithm}
 \usepackage{algorithmic}
@@ -14,48 +13,48 @@
 \newtheorem{lemma}{Lemma}
 \newtheorem{theorem}{Theorem}
 \newcommand{\clip}{\operatorname{clip}}
+\setlength{\textfloatsep}{6.5pt plus 1.5pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 1.5pt minus 2pt}
 
-\tikzset{
- box/.style={draw=black!70,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2.5pt,minimum height=7mm,line width=0.4pt},
- cry/.style={box,fill=blue!7,draw=blue!55!black},
- phy/.style={box,fill=green!8,draw=green!35!black},
- io/.style={box,fill=black!5},
- arr/.style={-{Stealth[length=1.6mm]},line width=0.4pt},
- lab/.style={font=\scriptsize\itshape}
-}
+\journal{Vehicular Communications}
 
 \begin{document}
+\begin{frontmatter}
 \title{CyberAdapt: Cross-Layer Trust Framework Against Authenticated Insider Attacks in V2X Platooning}
-\author{Srinath~Manda, Shivaram~More, Krishna~Koushik, and P.~Vimala~Manohara~Ruth
-\thanks{The authors are with the Department of Computer Science and Engineering (IoT and Cyber Security including Blockchain Technology), Chaitanya Bharathi Institute of Technology (A), Hyderabad, India.}}
-\markboth{Manuscript prepared for submission to IEEE Transactions on Vehicular Technology}{Manda \MakeLowercase{\textit{et al.}}: CyberAdapt}
-\maketitle
+\author[cbit]{Srinath~Manda\corref{cor1}}
+\ead{mandasrinath16@gmail.com}
+\author[cbit]{Shivaram~More}
+\author[cbit]{P.~Vimala~Manohara~Ruth}
+\author[cbit]{Krishna~Koushik}
+\cortext[cor1]{Corresponding author.}
+\address[cbit]{Department of Computer Science and Engineering (IoT and Cyber Security including Blockchain Technology), Chaitanya Bharathi Institute of Technology (A), Osman Sagar Rd, Kokapet, Gandipet, Hyderabad, Telangana 500075, India}
 
 \begin{abstract}
-Cooperative adaptive cruise control (CACC) relies on predecessor V2X acceleration to maintain short time headways, yet a cryptographically valid beacon can still carry false kinematics that close the inter-vehicle gap. We present CyberAdapt, a cross-layer defense that pairs a sub-millisecond Ristretto255 authentication gate with a radar-verified trust supervisor and slew-limited headway controller (core \textbf{CA}). An optional Bounded-CUSUM drift monitor and a Radar Control Barrier Function filter (\textbf{CA+CBF}), backed by a common quadratic Lyapunov stability certificate, address stealthy biases and severe braking limits. Across 1,680 longitudinal runs (1,520 under live Rust FFI), CBF/ACC/bounded-feedforward baselines, headless SUMO, and \texttt{ns-3.46} IEEE~802.11p traces, core CA eliminates nominal false-acceleration crashes without CBF (0/20 vs.\ 20/20 unfiltered) and preserves braking across 14--28\,m/s. With CBF active, CA+CBF maintains collision freedom, lowers A1 false-brake peak deceleration (0.39 vs.\ 3.17\,m/s$^2$ unbounded and 0.86\,m/s$^2$ bounded), and detects $\ge 0.4$\,m/s$^2$ drifts (6.4--21.4\,s) and consistent-$(v,a)$ spoofers (2.30--5.70\,s) with zero false revocations in 60 benign runs.
+Cooperative adaptive cruise control (CACC) uses the predecessor's V2X-reported acceleration, so a platoon member with valid keys can inject false kinematics that pass every signature check. A radar-based control barrier function (CBF) can protect spacing under bounded braking assumptions, but alone it still permits 3.17\,m/s$^2$ phantom braking and leaves the insider in the platoon. We present CyberAdapt (CA), which combines an authentication gate, a radar-verified trust supervisor with slew-limited headway control, and a CBF. With predecessor deceleration at most 7\,m/s$^2$, CA+CBF recorded no collisions in the tested scenarios; under a $-9$\,m/s$^2$ panic stop, 1 of 20 seeds collided. CA+CBF reduces false-brake peak deceleration from 3.17\,m/s$^2$ with CBF alone to 0.39\,m/s$^2$ and detects every nominal A1--A3 insider run. A separate drift-monitor extension without CBF combining a bounded cumulative sum (CUSUM) detector and energy-weighted moving average (CA+CUSUM+E) detects tested biases of 0.4--1.4\,m/s$^2$ in 0.46--21.4\,s with no false revocations in 60 benign runs. In simulations driven by recorded OpenACC leader motion (2.92\,h benign; 396 attack runs), core CA had no collisions or false revocations, and CA+CUSUM+E detected all attacks. Followers, radar, beacons and attacks were simulated.
 \end{abstract}
 
-\begin{IEEEkeywords}
-Cooperative adaptive cruise control (CACC), false data injection, insider attack, platooning, trust management, vehicular communication security, zero-knowledge proof.
-\end{IEEEkeywords}
+\begin{keyword}
+Cooperative adaptive cruise control (CACC) \sep false data injection \sep insider attack \sep platooning \sep trust management \sep vehicular communication security \sep zero-knowledge proof
+\end{keyword}
+\end{frontmatter}
 
 \section{Introduction}
-\IEEEPARstart{P}{latooning} lets vehicles travel at short, constant time gaps, which reduces aerodynamic drag and road occupancy. Gaps well under a second are hard to keep string-stable unless each follower knows what its predecessor is about to do. Cooperative adaptive cruise control (CACC) therefore adds the predecessor's V2X-reported acceleration to the feedback of a radar-based controller~\cite{ploeg2011}; consensus-based designs instead combine data from several vehicles~\cite{santini2017}. That feedforward term is also the weak point of the design: it is a number received over the air, and the controller acts on it within a few tens of milliseconds.
+Platooning lets vehicles travel at short, constant time gaps, which reduces aerodynamic drag and road occupancy. Gaps well under a second are hard to keep string-stable unless each follower knows what its predecessor is about to do. Cooperative adaptive cruise control (CACC) therefore adds the predecessor's V2X-reported acceleration to the feedback of a radar-based controller~\cite{ploeg2011}; consensus-based designs instead combine data from several vehicles~\cite{santini2017}. That feedforward term is also the weak point of the design: it is a number received over the air, and the controller acts on it within a few tens of milliseconds.
 
-Securing the channel has so far meant protecting it from outsiders. Certificate-based message signing is standardized for vehicular networks~\cite{ieee1609,raya2007}, and recent work applies attribute-based encryption to platoons. Chen~\emph{et al.}~\cite{chen2026}, for example, combine multiple attribute authorities, searchable ciphertexts, and direct attribute revocation for Internet-of-Vehicles data sharing. The adversary in such cryptographic access-control models is an eavesdropper, an external forger, or a revoked party that lacks the required attributes.
+Most standardized V2X security protects the channel against outsiders. Misbehavior-detection work such as VeReMi~\cite{vanderheijden2018} studies insider falsification, but mainly as a detection problem rather than as a control decision. Certificate-based message signing is standardized for vehicular networks~\cite{ieee1609,raya2007}, and recent work applies attribute-based encryption to platoons. Chen~\emph{et al.}~\cite{chen2026}, for example, combine multiple attribute authorities, searchable ciphertexts, and direct attribute revocation for Internet-of-Vehicles data sharing. The adversary in such cryptographic access-control models is an eavesdropper, an external forger, or a revoked party that lacks the required attributes.
 
 A platoon member that holds valid keys lies outside that model, and it is the more dangerous adversary. A compromised insider can sign any acceleration value it likes. Every signature verifies and every access-control check passes, and the follower then closes on the gap because of a false report. Studies of connected vehicle streams show that falsified kinematic data can destabilize a stream or cause collisions~\cite{amoozadeh2015,dadras2015}. Cryptography establishes who sent a message; it says nothing about whether the message is true. Control-theoretic work has begun to address the content of messages: Lyons~\emph{et al.}~\cite{lyons2026} limit the authority of the communicated term so that no rear-end collision can occur under undetected false data, and add a Kalman-observer detector that switches a follower to radar-only control. Their scheme addresses the control layer and leaves message authentication outside its scope.
 
 Truth can be checked, because a follower does not depend on the V2X channel alone. Its own radar measures the gap to the predecessor and their relative speed, and a physical vehicle cannot change its acceleration arbitrarily fast. A report that contradicts the radar, or that implies an impossible jerk, is evidence against the sender regardless of its signature. The question addressed here is how to turn that evidence into a control decision that is safe under attack and does no harm when the evidence is a false alarm.
 
-CyberAdapt bridges cryptographic authentication and attack-resilient control within a single cross-layer architecture. A four-stage Ristretto255 gate~\cite{devalence2023} enforces per-beacon freshness, link-layer MAC, revocation, identity, and policy binding at sub-millisecond cost (matching OpenSSL ECDSA-P256), executed live via Python--Rust FFI across the gated longitudinal benchmark. Validated payloads enter a continuous trust supervisor with post-revocation headway recovery, an Energy-EWMA Bounded-CUSUM drift monitor~\cite{page1954}, a range--derivative radar consistency guard, and a Radar-CBF safety filter~\cite{ames2019}. Formally, we establish cryptographic soundness (Propositions~1--4), forward-invariant collision freedom under Radar-CBF (Theorem~1), and an $L_\infty$ Input-to-State Stability (ISS) plus finite-gain $L_2$ switching stability certificate via a common quadratic Lyapunov function (Theorem~2). Empirically, the complete framework is evaluated across longitudinal sweeps, CBF/ACC/bounded-feedforward baselines, step and consistent-$(v,a)$ insiders, headless Eclipse SUMO~\cite{lopez2018sumo}, discrete-event \texttt{ns-3.46} IEEE~802.11p traces~\cite{henderson2008ns3}, and sub-threshold drift tests, and we examine remaining hardware and simulation boundaries.
+This paper proposes CyberAdapt, a receiver-side pipeline in which beacon authentication and radar plausibility checking work together. Every packet first clears a four-stage Ristretto255 gate~\cite{devalence2023} checking freshness, link-layer MAC, revocation, enrollment certificate, and role policy at sub-millisecond latency (matching OpenSSL ECDSA-P256) in live Python--Rust FFI runs. Accepted telemetry moves to a continuous trust supervisor that blends cooperative and radar-only control, opens headway smoothly under distrust, tracks slow biases with Bounded-CUSUM and Energy-EWMA~\cite{page1954}, checks range derivatives against radar speed, and applies a Radar-CBF safety filter~\cite{ames2019}. We prove the cryptographic properties (Propositions~1--4), collision invariance under Radar-CBF (Theorem~1), and finite-gain $L_2$ and $L_\infty$ ISS switching stability through a common quadratic Lyapunov matrix (Theorem~2). We evaluate the pipeline with longitudinal parameter sweeps, CBF, ACC and bounded-feedforward baselines, consistent-$(v,a)$ and sub-threshold spoofers, Eclipse SUMO~\cite{lopez2018sumo}, \texttt{ns-3.46} IEEE~802.11p traces~\cite{henderson2008ns3}, and recorded OpenACC AstaZero leader drives~\cite{makridis2021openacc,zhou2024ultraav}. A radar-only CBF already prevents collisions under falsified V2X data (Theorem~\ref{thm:cbf} and Table~\ref{tab:fair_baselines}), so we do not claim collision freedom as new. The contributions are: (i)~a trust-weighted feedforward with slew-limited headway that keeps CBF-safe operation smooth under insider attack; (ii)~Bounded-CUSUM and Energy-EWMA detection of sub-threshold and consistent-$(v,a)$ spoofing, with an analytic deadzone; and (iii)~revocation of detected insiders, together with an authentication gate that blocks replay and forgery before they reach the controller. The simulation and hardware gaps that remain are listed in Section~\ref{sec:limits}.
 
 \section{Related Work}
 \subsection{Cryptographic Protection of Vehicular Messages}
-IEEE 1609.2 specifies certificate-based signing and encryption of vehicular messages~\cite{ieee1609}, and the requirements of authentication, privacy, and revocation in this setting were laid out early by Raya and Hubaux~\cite{raya2007}. Attribute-based encryption adds fine-grained access policies: MA-ABSE-AR~\cite{chen2026} extends it with multiple attribute authorities, keyword search over encrypted records, and direct revocation using bilinear pairings. Revocation lists are a recurring cost in such systems. A Bloom filter~\cite{bloom1970} gives constant-time membership tests in a few kilobytes, at the price of a small false-positive rate and no deletion, and double hashing makes it cheap to compute~\cite{kirsch2008}. All of these mechanisms authenticate or restrict senders. None of them examines the physical plausibility of an authenticated message: cryptographic verification establishes \emph{who sent} a beacon, not \emph{whether its kinematic claims agree with local physics}, so an authenticated insider with valid credentials bypasses purely cryptographic defenses.
+IEEE~1609.2~\cite{ieee1609} defines certificate-based signing and encryption for vehicular messages, and Raya and Hubaux~\cite{raya2007} had earlier set out the authentication, privacy and revocation requirements for this setting. Attribute-based encryption adds fine-grained access policies, and MA-ABSE-AR~\cite{chen2026} extends it with multiple attribute authorities, keyword search over encrypted records, and direct revocation using bilinear pairings. Such systems also carry the upkeep of revocation lists. A Bloom filter~\cite{bloom1970} answers membership queries in constant time using a few kilobytes; the trade-off is a small false-positive rate and no support for deletion, and double hashing~\cite{kirsch2008} keeps each query cheap. What none of these designs does is ask whether a signed acceleration value is consistent with how a vehicle can actually move. An enrolled member holds valid keys, so a cryptographic check alone lets its falsified beacons through to the controller.
 
 \subsection{Attacks on Platoons and Their Detection}
-Amoozadeh~\emph{et al.}~\cite{amoozadeh2015} show that message falsification, jamming, and related attacks can degrade string stability and cause collisions in a CACC platoon, and Dadras~\emph{et al.}~\cite{dadras2015} study how a malicious participant can disturb platoon control. Biron~\emph{et al.}~\cite{biron2018} estimate and detect denial-of-service attacks in connected vehicle systems, Petrillo~\emph{et al.}~\cite{petrillo2018} propose collaborative mechanisms for platooning security, and van der Heijden~\emph{et al.}~\cite{vanderheijden2018} establish the VeReMi misbehavior-detection benchmark for plausibility checks on falsified vehicular kinematics. The closest work is that of Lyons~\emph{et al.}~\cite{lyons2026}. They combine a sensor-based ACC policy with a communicated term whose control authority has state-dependent limits, which excludes rear-end collisions even under undetected false data, and add a Kalman-observer detector that switches the follower from CACC to ACC alongside topology reconfiguration, validating on scaled robots. CyberAdapt complements control-layer defenses by authenticating every beacon before control evaluation, replacing discontinuous switching with graded trust weighting and slew-limited dynamic headway (while preserving CBF collision freedom and $L_\infty$ ISS / $L_2$ switching stability), and pairing consistent-kinematic and sub-threshold CUSUM checks with CBF and \texttt{ns-3.46}/SUMO validation. Section~\ref{sec:closures} includes a local bounded-feedforward proxy ($|a_{\rm ff}|\le 1.5$\,m/s$^2$ with CBF) alongside~\cite{lyons2026}, without re-implementing their Kalman observer.
+Amoozadeh~\emph{et al.}~\cite{amoozadeh2015} show that message falsification, jamming, and related attacks can degrade string stability and cause collisions in a CACC platoon, and Dadras~\emph{et al.}~\cite{dadras2015} study how a malicious participant can disturb platoon control. Biron~\emph{et al.}~\cite{biron2018} estimate and detect denial-of-service attacks in connected vehicle systems, Petrillo~\emph{et al.}~\cite{petrillo2018} propose collaborative mechanisms for platooning security, and van der Heijden~\emph{et al.}~\cite{vanderheijden2018} establish the VeReMi misbehavior-detection benchmark for plausibility checks on falsified vehicular kinematics. The closest work is that of Lyons~\emph{et al.}~\cite{lyons2026}. They combine a sensor-based ACC policy with a communicated term whose control authority has state-dependent limits, which excludes rear-end collisions even under undetected false data, and add a Kalman-observer detector that switches the follower from CACC to ACC alongside topology reconfiguration, validating on scaled robots. CyberAdapt complements control-layer defenses by authenticating every beacon before control evaluation and replacing discontinuous switching with graded trust weighting, slew-limited dynamic headway, consistent-kinematic checks, Bounded-CUSUM, and Radar-CBF; the exact module configurations evaluated across custom, \texttt{ns-3.46}, SUMO, and OpenACC suites are specified in Section~\ref{sec:eval_sim}. Section~\ref{sec:closures} includes a local bounded-feedforward proxy ($|a_{\rm ff}|\le 1.5$\,m/s$^2$ with CBF) alongside~\cite{lyons2026}, without re-implementing their Kalman observer.
 
 \section{Threat Model and Goals}
 \subsection{System and Assumptions}
@@ -79,41 +78,13 @@ A4 & Outsider & Replays recorded braking beacons (metrics from $t=55$\,s)\\
 A5 & Outsider & Injects beacons reporting $-6$\,m/s$^2$ without a valid credential\\\bottomrule
 \end{tabular}}\end{table}
 
-The design goals are as follows. (G1) No collision under A1 to A3. (G2) Rejection of A4 and A5 at the gate, before any data reaches the controller. (G3) No collision and no false revocation under L1 to L3. (G4) A per-beacon verification cost far below the 100\,ms beacon interval.
+The design goals are as follows. (G1) No collision under A1 to A3. (G2) Rejection of A4 and A5 at the gate, before any data reaches the controller. (G3) Legitimate driving (L1 to L3) must produce neither a collision nor a false revocation. (G4) A per-beacon verification cost far below the 100\,ms beacon interval.
 
 \section{The CyberAdapt Architecture}
-Fig.~\ref{fig:arch} shows the path of a beacon through a follower. A received beacon first passes the authentication gate. Accepted telemetry goes to the trust supervisor, which compares it with the radar and outputs a trust weight. The controller blends cooperative and radar-only acceleration according to that weight and adjusts the headway. When the weight for a sender stays at or below 0.2 for one second, the receiver reports it, and one second later its credential enters the revocation list that all receivers use, so its later beacons are dropped at Stage~2 of the gate (after Stage~1 freshness, V2V MAC, and sequence checks).
+Fig.~\ref{fig:arch} shows the path of a beacon through a follower. Each beacon is first checked by the authentication gate. Whatever the gate admits goes to the trust supervisor, which sets it against the radar measurements and produces a trust weight. The controller blends cooperative and radar-only acceleration according to that weight and adjusts the headway. If a sender's trust weight remains at or below 0.2 for one full second, the receiver issues a report, and its identifier enters the shared Bloom filter one second later so future packets fail Stage~2 once they clear Stage~1 freshness, V2V MAC, and sequence checks.
 
 \begin{figure*}[!t]\centering
-\resizebox{0.97\textwidth}{!}{\begin{tikzpicture}[node distance=4mm and 5mm]
-\node[io] (tel) {Telemetry\\$v,a,t_s,\mathrm{seq}$};
-\node[cry,right=of tel] (tag) {H-PO tag\\epoch-bound};
-\node[cry,right=of tag] (tok) {ZK-TAT token\\$(C,e,s_1,s_2)$+cert};
-\draw[arr](tel)--(tag);\draw[arr](tag)--(tok);
-\node[cry,right=18mm of tok] (f) {Stage 1: Fresh.,\\MAC, seq};
-\node[cry,right=of f] (rv) {Revocation\\Bloom filter};
-\node[cry,right=of rv] (zk) {Cert + ZK\\verify};
-\node[cry,right=of zk] (hp) {H-PO\\match};
-\draw[arr](tok)--node[above,lab]{V2X packet}(f);
-\draw[arr](f)--(rv);\draw[arr](rv)--(zk);\draw[arr](zk)--(hp);
-\node[io,above=8mm of rv,xshift=8mm] (rej) {hard reject (not a score)};
-\draw[arr,dashed](rv.north)--++(0,3mm)-|(rej.south);
-\node[io,below=14mm of f,xshift=-4mm] (rad) {Radar\\$v_{\rm rad}$, gap + guard};
-\node[phy,right=6mm of rad] (chk) {Physical checks\\jerk, $\Delta v$, $\iota$, CUSUM};
-\node[phy,right=of chk] (sc) {Score $S$\\$\to$ weight $w$};
-\node[phy,right=of sc] (bl) {Blend $w\,$CACC\\$+(1-w)\,$ACC};
-\node[phy,right=of bl] (hw) {Headway\\$h(w),\,h_{\rm post}$};
-\draw[arr](rad)--(chk);\draw[arr](chk)--(sc);\draw[arr](sc)--(bl);\draw[arr](bl)--(hw);
-\draw[arr](hp.south)|-node[pos=0.2,right,lab]{accepted telemetry}(chk.north east);
-\node[phy,below=6mm of bl] (ctl) {Radar-CBF + limits\\$u \le u_{\rm CBF}$, jerk 3.8 $\to$ plant};
-\draw[arr](bl)--(ctl);\draw[arr](hw.south)|-(ctl.east);
-\node[cry,below=6mm of sc,xshift=-18mm] (rvk) {Trust-triggered\\revocation report};
-\draw[arr,dashed](sc)--(rvk);
-\node[font=\scriptsize\itshape,below=1mm of rvk,align=center] {stale or unrecoverable fault: radar-only ACC with $h_{\rm fail}$};
-\node[above=1mm of tok,font=\scriptsize\bfseries] {Sender OBU};
-\node[font=\scriptsize\bfseries,anchor=north west] at ($(f.south west)+(0,-1.5mm)$) {Receiver OBU: cryptographic gate};
-\node[font=\scriptsize\bfseries,anchor=south west] at ($(rad.north west)+(0,1mm)$) {Receiver OBU: cyber-physical layer};
-\end{tikzpicture}}
+\includegraphics[width=0.97\textwidth]{figs/arch.pdf}
 \caption{CyberAdapt pipeline. Blue: cryptographic components; green: cyber-physical components; grey: sensors, inputs and actuators. A cryptographic failure is a hard reject; a physical anomaly only lowers $w$.}\label{fig:arch}
 \end{figure*}
 
@@ -132,12 +103,9 @@ where $\mathrm{dom}$ is a domain-separation string, $\mathrm{ctx}$ binds the tok
 \begin{equation}
 R' = s_1G + s_2H - eC
 \end{equation}
-and accepts if hashing $(\mathrm{dom}, G, H, C, R', \mathrm{ctx})$ returns $e$. Verification may use a variable-time multiscalar multiplication because all of its inputs are public.
+and accepts if hashing $(\mathrm{dom}, G, H, C, R', \mathrm{ctx})$ returns $e$. Verification may use non-constant-time multiscalar multiplication because all of its inputs are public.
 
-Two properties characterize this construction. First, the proof shows only that the sender knows an opening of $C$; authorization comes from an RSU Ristretto255 Schnorr certificate~\cite{schnorr1991} (64\,B) issued on $C$ at enrollment. Second, $k_1$ and $k_2$ must be fresh per token to avoid secret recovery (Section~\ref{sec:sec_consid}). Including the 128\,B ZK-TAT token, 64\,B RSU certificate, 32\,B H-PO tag, 32\,B V2V MAC tag, and 32\,B kinematic/sequence header, the serialized beacon is 288\,B—well inside the 450\,B IEEE~802.11p UDP packet used in \texttt{ns-3.46}.
-
-\subsection{Fixed-Base Multiplication}
-The commitment and announcement use fixed generators, enabling precomputation~\cite{bgmw1992}. Our single-window method of binary partitioning (SMBP) stores 253 points $2^iG$ and sums selected entries, running 3.06$\times$ faster than double-and-add (19.59 vs.\ 59.89\,$\mu$s) while remaining slower than the library's constant-time fixed-base routine (12.68\,$\mu$s) and non-constant-time in scalar bits.
+Two properties characterize this construction. First, the proof shows only that the sender knows an opening of $C$; authorization comes from an RSU Ristretto255 Schnorr certificate~\cite{schnorr1991} (64\,B) issued on $C$ at enrollment. Second, $k_1$ and $k_2$ must be fresh per token to avoid secret recovery (Section~\ref{sec:sec_consid}). Including the 128\,B ZK-TAT token, 64\,B RSU certificate, 32\,B H-PO tag, 32\,B V2V MAC tag, and 32\,B kinematic/sequence header, the serialized beacon is 288\,B—well inside the 450\,B IEEE~802.11p UDP packet used in \texttt{ns-3.46}. The commitment and announcement use fixed generators, so we use the constant-time fixed-base routine of \texttt{curve25519-dalek}~\cite{dalek} (12.68\,$\mu$s).
 
 \subsection{Policy Tags, Revocation Filter, and Freshness}
 \textbf{Epoch-scoped policy tag (H-PO).} A tag lets a sender assert a role attribute for the current epoch without transmitting the attribute in clear. The SHA-256 variant is $\mathrm{Hash}(\mathrm{salt} \parallel \mathrm{len}(\mathrm{attr}) \parallel \mathrm{attr} \parallel \mathrm{epoch} \parallel \mathrm{secret})$~\cite{fips180}. An HMAC variant~\cite{rfc2104} is used for matching a tag against 16 candidate attributes. Tags are compared in constant time, and changing the epoch changes every tag, limiting replay utility.
@@ -174,7 +142,7 @@ with zero false negatives. Because the filter is deterministic per credential, a
 \end{algorithm}
 
 \subsection{Trust Supervisor}\label{sec:sup}
-For every accepted beacon $k$ from the predecessor, with timestamp $t_{s,k}$ and receive time $t_k$, the supervisor computes three evidence terms. Consecutive beacons are compared only if their timestamps differ by between 0.05 and 0.35\,s; let $\Delta t_s = t_{s,k} - t_{s,k-1}$. The jerk of the reported acceleration is
+For every accepted beacon $k$ from the predecessor, with timestamp $t_{s,k}$ and receive time $t_k$, the supervisor computes three baseline evidence terms, plus an optional drift term. Consecutive beacons are compared only if their timestamps differ by between 0.05 and 0.35\,s; let $\Delta t_s = t_{s,k} - t_{s,k-1}$. The first evidence term is the jerk implied by two consecutive reported accelerations:
 \begin{equation}
 J_k = |a_k - a_{k-1}| / \Delta t_s
 \end{equation}
@@ -196,15 +164,15 @@ C^{\pm}_{x,k} &= \min\!\big(2.5 H,\, \max(0,\, C^{\pm}_{x,k-1} \pm r_{x,k} - k_{
 z_{{\rm drift},k} &= \max\!\big(\clip((C_{\max,k} - H)/H, 0, 1),\\
 &\qquad\quad\, \clip((E_k - 0.09)/0.04, 0, 1)\big),
 \end{align*}
-where $C_{\max,k} = \max_{x,\pm} C^{\pm}_{x,k}$. The fused evidence $z_k = \max(z_J, z_v, z_\iota, z_{{\rm drift},k})$ (with $z_{{\rm drift},k}=0$ in baseline CA) feeds a leaky maximum,
+where $C_{\max,k} = \max_{x,\pm} C^{\pm}_{x,k}$. These terms are fused by taking their maximum, $z_k = \max(z_J, z_v, z_\iota, z_{{\rm drift},k})$ (with $z_{{\rm drift},k}=0$ in baseline CA), and this value drives a leaky maximum:
 \begin{equation}
 S_k = \max(z_k, \rho S_{k-1}), \quad \rho = 0.98
 \end{equation}
-so that evidence rises at once and decays with a half-life of about 34 beacons, or 3.4\,s. The trust weight is a shifted sigmoid,
+An anomaly therefore raises $S$ at once, after which $S$ decays with a half-life of about 34 beacons (3.4\,s). Trust weight follows a shifted sigmoid,
 \begin{equation}
 w(S) = C_0 / (1 + \exp[\alpha(S - \beta)])
 \end{equation}
-with $C_0 = 1 + \exp(-\alpha\beta)$, which makes $w(0) = 1$, and with $\alpha = 8$ and $\beta = 0.45$. The weight is clipped to $[w_{\min}, 1]$ with $w_{\min} = 0.05$, and it is set to zero when the newest accepted beacon is older than 0.5\,s, which selects radar-only control. Fig.~\ref{fig:map} shows the mapping. At $S = 0.5$ the weight is 0.412, and at $S = 1$ the raw sigmoid value of 0.0125 is raised to the floor of 0.05.
+where $C_0 = 1 + \exp(-\alpha\beta)$ keeps $w(0) = 1$, $\alpha = 8$, and $\beta = 0.45$. We clamp $w$ to $[w_{\min}, 1]$ with $w_{\min} = 0.05$, and force $w = 0$ (radar-only ACC) whenever the newest valid beacon is more than 0.5\,s old. Fig.~\ref{fig:map} shows this curve: $S = 0.5$ gives $w = 0.412$, and at $S = 1$ the 0.05 floor overrides the raw 0.0125 sigmoid value.
 
 \begin{figure}[!t]\centering\includegraphics[width=0.98\columnwidth]{figs/mapping.pdf}
 \caption{Trust weight $w(S)$ for $\alpha = 8$, $\beta = 0.45$, and $w_{\min} = 0.05$. Marked values: 1.00, 0.412, and 0.05.}\label{fig:map}\end{figure}
@@ -214,7 +182,7 @@ Each follower $i$ uses a constant-time-gap policy. With the radar gap $d_i$ and 
 \begin{equation}
 a_{\rm ACC} = k_p e_i + k_d \dot{e}_i
 \end{equation}
-with $k_p = 0.2$ and $k_d = 0.7$. The commanded acceleration adds the predecessor's reported acceleration $a_{\rm rep}$, scaled by the trust weight,
+with $k_p = 0.2$ and $k_d = 0.7$. On top of the radar-only term, the controller adds the predecessor's reported acceleration $a_{\rm rep}$, multiplied by the trust weight $w$:
 \begin{equation}
 u = a_{\rm ACC} + w K_{\rm ff} a_{\rm rep}
 \end{equation}
@@ -224,7 +192,7 @@ h(w) = h_{\rm nom} + (1 - w)(h_{\rm fail} - h_{\rm nom})
 \end{equation}
 with $h_{\rm nom} = 0.6$\,s and $h_{\rm fail} = 1.6$\,s, and its rate of change is limited to 0.25\,s per second. The command passes a jerk limiter of 3.8\,m/s$^3$, which is bypassed in an emergency (time to collision below 2\,s or gap below 4\,m), and is clipped to $[-8, +3]$\,m/s$^2$. The essential difference from a binary switch is continuity. Because $w$ varies smoothly with $S$, a borderline anomaly shifts authority partially and reversibly, instead of replacing the cooperative command with the radar-only command in one step.
 
-Algorithm~\ref{alg:ctrl} gives the per-cycle logic of the supervisor and the controller.
+The per-cycle steps of the supervisor and controller are summarized in Algorithm~\ref{alg:ctrl}.
 
 \begin{algorithm}[!t]
 \caption{Trust supervisor, Radar-CBF, and control step}\label{alg:ctrl}
@@ -242,64 +210,37 @@ Algorithm~\ref{alg:ctrl} gives the per-cycle logic of the supervisor and the con
 \end{algorithmic}
 \end{algorithm}
 
-\section{Security Analysis}
-This section states what the construction guarantees and what it does not. Propositions~1 to~4 concern the authentication gate, and Propositions~5 to~7, Lemma~1, and Theorems~1 and~2 analyze the trust supervisor, safety filter, and switching stability.
+\section{Security Analysis}\label{sec:security}
+Section~\ref{sec:security} sets out what the construction does and does not guarantee. Propositions~1--4 cover the authentication gate; Propositions~5--7, Lemma~1 and Theorems~1--2 cover the trust supervisor, the safety filter and switching stability.
 
 \subsection{Authentication Gate}
-\begin{proposition}[Completeness]
-An honestly generated token for context $\mathrm{ctx}$ is accepted.
-\end{proposition}
-\begin{IEEEproof}
-Substituting (4) into (5) gives $R' = (k_1 + er)G + (k_2 + ev)H - e(rG + vH) = k_1G + k_2H = R$, so the verifier recomputes the challenge that the prover used.
-\end{IEEEproof}
-
-\begin{proposition}[Knowledge extraction, binding, and hiding]
-In the random-oracle model, a prover that produces accepting tokens with non-negligible probability knows an opening $(r, v)$ of $C$. The commitment is perfectly hiding, and it is computationally binding if $\log_G H$ is unknown.
-\end{proposition}
-\begin{IEEEproof}[Proof sketch]
-Two accepting transcripts with the same $R$ and different challenges $e \ne e'$ give $r = (s_1 - s_1')/(e - e')$ and $v = (s_2 - s_2')/(e - e')$, and the forking lemma supplies such a pair. Two different openings of the same $C$ would reveal $\log_G H$. For hiding, every $C$ is consistent with every $v$ for some $r$. The protocol is honest-verifier zero-knowledge, because a simulator can choose $e$, $s_1$, and $s_2$ at random and set $R = s_1G + s_2H - eC$. These are standard results~\cite{schnorr1991,pedersen1991,fiat1986} and are not new here.
-\end{IEEEproof}
-
-\begin{proposition}[A proof alone authorizes nothing]
-If the verifier checks only the proof, any party can produce an accepting token for an arbitrary identity.
-\end{proposition}
-\begin{IEEEproof}
-The party chooses any $r'$ and $v'$, forms $C' = r'G + v'H$, and runs the protocol honestly; by Proposition~1 the token is accepted. Authorization must therefore come from the RSU. If the verifier also requires a valid RSU certificate on $C$, a forger must either forge a certificate or obtain an enrolled commitment. Our experiments agree: a token for an uncertified identity passed the proof check and was rejected only by the certificate check, in the Rust and in the Python implementation (Section~\ref{sec:eval_gate}).
-\end{IEEEproof}
-
-\begin{proposition}[Context binding and replay]
-A token cannot be attached to different beacon content, and a replayed beacon is rejected by the freshness window or the sequence check.
-\end{proposition}
-\begin{IEEEproof}
-The challenge $e$ is a hash over $\mathrm{ctx}$, which binds the beacon content. Moving the token to other content changes $\mathrm{ctx}$ and with it the challenge that the verifier expects, so the check fails except with negligible probability. A verbatim replay carries a timestamp older than 200\,ms or a sequence number that does not exceed the last accepted one.
-\end{IEEEproof}
-
-\textbf{Remark (nonce reuse).} If the same $(k_1, k_2)$ is used for two tokens with challenges $e \ne e'$, the same algebra as in Proposition~2 yields $r$ and $v$. Our experiments recovered $r$ in both implementations, and this is why nonces must be fresh or derived deterministically.
+The authentication gate rests on standard primitives (Pedersen commitments, Schnorr proofs, Fiat--Shamir). Its properties, namely completeness, knowledge extraction, the fact that a proof alone authorizes nothing, and context binding with replay rejection, are stated as Propositions~1--4 in \ref{app:gate}. They are textbook results and are not claimed as contributions. In particular, authorization comes from the RSU certificate, so any certified scheme, such as IEEE~1609.2 ECDSA, can fill the gate's role.
 
 \subsection{Trust Supervisor and Control}
+\setcounter{proposition}{4}
 \begin{proposition}[Effect of strong evidence]
-If the fused evidence reaches $z = 0.5$, which requires a residual of 2.5 times its limit, then $S \ge 0.5$, $w \le 0.412$, $h \ge 1.188$\,s, and at 14\,m/s the target gap is at least 19.1\,m instead of 10.9\,m.
+Suppose the fused evidence reaches $z = 0.5$, which corresponds to a residual 2.5 times its limit. Then $S \ge 0.5$, $w \le 0.412$ and $h \ge 1.188$\,s, so at 14\,m/s the target gap is at least 19.1\,m rather than 10.9\,m.
 \end{proposition}
-\begin{IEEEproof}
+\begin{proof}
 By (10), $z = 0.5$ means $q = 2.5$, that is, $J = 25$\,m/s$^3$, $\Delta v = 3.75$\,m/s, or $\iota = 3$\,m/s$^2$. By (11), $S \ge z$. The function (12) is strictly decreasing, so $w \le w(0.5) = C_0/(1 + e^{0.4}) = 0.412$, and (15) gives $h \ge 0.6 + 0.588 \times 1.0\,\text{s} = 1.188$\,s. The target gap $d_0 + hv$ is then at least $2.5 + 14 \times 1.188\,\text{m} = 19.1$\,m, against 10.9\,m at $w = 1$. The rate limit of 0.25\,s/s delays the change of the headway by about 2.4\,s.
-\end{IEEEproof}
+\end{proof}
 
 \begin{proposition}[Bounded influence of accepted data]
 If the received acceleration satisfies $A_{\min} \le a_{\rm rep} \le A_{\max}$, then $u - a_{\rm ACC} = w K_{\rm ff} a_{\rm rep}$, and hence $|u - a_{\rm ACC}| \le w K_{\rm ff} \max(|A_{\min}|, A_{\max})$.
 \end{proposition}
-\begin{IEEEproof}
+\begin{proof}
 Equation (14) gives $u - a_{\rm ACC} = w K_{\rm ff} a_{\rm rep}$ directly.
-\end{IEEEproof}
-This bounds the part of the command that depends on accepted V2X content. For the vehicle limits of $-8$ and $+3$\,m/s$^2$, $K_{\rm ff} = 1$, and $w \le 0.412$, the bound is 3.3\,m/s$^2$. By itself Proposition~6 is not a collision-freedom guarantee, because $a_{\rm ACC}$ depends on $h(w)$ and radar data; Theorem~\ref{thm:cbf} supplies that guarantee through the Radar-CBF safety filter.
+\end{proof}
+By (14), the V2X-driven part of the command is bounded. With vehicle limits of $-8$ and $+3$\,m/s$^2$, $K_{\rm ff} = 1$ and $w \le 0.412$, feedforward contributes at most 3.3\,m/s$^2$. Because $a_{\rm ACC}$ still depends on $h(w)$ and on radar measurements, collision freedom comes from the Radar-CBF filter of Theorem~\ref{thm:cbf}, not from Proposition~6 by itself.
 
-\begin{proposition}[Sub-threshold attack bound]
-An insider whose reports satisfy $J \le J_{\rm lim}$, $|\Delta v| \le 1.5$\,m/s, and $\iota \le \iota_{\rm lim}$ produces $z_x = 0$ for each single-step channel, hence $S = 0.98 S_{\rm prev} \to 0$ and $w \to 1$. The attacker evades single-step detection up to $10$\,m/s$^3$ in jerk, $1.5$\,m/s in speed, and $1.2$\,m/s$^2$ in acceleration (or $0.7$\,m/s$^2$ under radar jerk corroboration).
+\begin{proposition}[Single-step sub-threshold evasion bound]\label{prop:evasion}
+Suppose CUSUM/EWMA accumulation is disabled ($z_{{\rm drift},k}=0$) and beacons arrive with intervals $0.05 < \Delta t_s < 0.35$\,s and staleness $t - t_{\rm rx} \le 0.5$\,s. An insider whose reports satisfy $|\Delta v_k| \le \Delta v_{\rm lim} = 1.5$\,m/s, $\iota_k \le \iota_{\rm lim} = 1.2$\,m/s$^2$, and either $J_k \le J_{\rm lim} = 10$\,m/s$^3$ or 0.5\,s mean radar acceleration agreement $|\bar{a}_{{\rm rep},0.5} - a_{\rm rad}| < 0.7$\,m/s$^2$ produces $z_J = z_v = z_\iota = 0$ at step $k$. If this holds at every step, $S_k = 0.98 S_{k-1} \to 0$ and $w_k \to 1$ monotonically. When $|\bar{a}_{{\rm rep},0.5} - a_{\rm rad}| < 0.7$\,m/s$^2$ holds, radar corroboration zeroes $z_J$ even if $J_k > J_{\rm lim}$, whereas $\iota_k$ remains enforced up to $\iota_{\rm lim} = 1.2$\,m/s$^2$.
 \end{proposition}
-\begin{IEEEproof}
-By (10), $z_x = \mathrm{clip}((q_x - 1)/3, 0, 1)$ vanishes whenever every $q_x \le 1$, so (11)--(12) give $S \to 0$ and $w \to 1$. When radar corroborates $|\Delta a| < 0.7$\,m/s$^2$, $z_J$ is zeroed regardless of $J$, bounding per-step bias to the listed thresholds.
-\end{IEEEproof}
+\begin{proof}
+By~(10), $z_x = \clip((q_x - 1)/3, 0, 1)$ vanishes whenever $q_x \le 1$, so $|\Delta v_k| \le 1.5$\,m/s gives $z_v = 0$ and $\iota_k \le 1.2$\,m/s$^2$ gives $z_\iota = 0$. For jerk, $z_J = 0$ whenever $J_k \le J_{\rm lim}$, and the receiver's 0.5\,s radar corroboration gate zeroes $z_J$ whenever $|\bar{a}_{{\rm rep},0.5} - a_{\rm rad}| < 0.7$\,m/s$^2$ without modifying $z_\iota$ (which retains threshold $\iota_{\rm lim} = 1.2$\,m/s$^2$). With $z_{{\rm drift},k} = 0$, $z_k = \max(z_J, z_v, z_\iota, 0) = 0$, so~(11) yields $S_k = 0.98 S_{k-1} = 0.98^k S_0 \to 0$; since $t - t_{\rm rx} \le 0.5$\,s prevents stale-link fallback to $w = 0$, (12) drives $w_k \to w(0) = 1$.
+\end{proof}
 
-\textbf{Residual attack surface.} Proposition~7 formalizes the instantaneous evasion envelope when temporal accumulation is disabled. Section~\ref{sec:cusum_eval} closes the sustained-drift gap using Bounded-CUSUM and Energy-EWMA, while Section~\ref{sec:closures} tests a worst-case $+1.15$\,m/s$^2$ sub-threshold bias during severe braking under Radar-CBF and a bounded-residual insider with consistent $(v,a)$ reports ($\iota_k=0$).
+\textbf{Residual attack surface.} Proposition~7 leaves a band of single-step evasion beneath those limits whenever nothing accumulates evidence over time. We address sustained sub-threshold drift in Section~\ref{sec:cusum_eval} with Bounded-CUSUM and Energy-EWMA. Section~\ref{sec:closures} adds two further tests: a $+1.15$\,m/s$^2$ bias during severe braking under Radar-CBF, and a bounded-residual insider whose $(v,a)$ reports keep $\iota_k=0$.
 
 \begin{lemma}[CACC/ACC frequency-domain attenuation]
 For constant $(w, h)$ with actuator lag $\tau = 0.1$\,s and V2X delay $\tau_c = 0.02$\,s, the linearized velocity-error transfer function of (13)--(15) is
@@ -308,9 +249,9 @@ H_i(s; w, h) = \frac{w K_{\rm ff} s^2 e^{-\tau_c s} + k_d s + k_p}{s^2(\tau s + 
 \end{equation}
 At nominal cooperative gain ($w=1, K_{\rm ff}=1, h=0.6$\,s), $\|H_i(\cdot; 1, 0.6)\|_\infty = 1.00$, confirming marginal (unit-gain) $L_2$ string stability. When $w=0$ (isolated radar-only ACC), $\|H_i(\cdot; 0, h)\|_\infty$ drops monotonically with headway from $1.148$ ($h=0.6$\,s) to $1.090$ ($h=1.1$\,s) and $1.050$ ($h=1.6$\,s), reaching unity at $h \ge \sqrt{2/k_p} \approx 3.16$\,s.
 \end{lemma}
-\begin{IEEEproof}
+\begin{proof}
 Substituting $E_i = \frac{V_{i-1}-V_i}{s} - h V_i$ and $\tau s A_i + A_i = U_i$ into (13)--(14) yields $s^2(\tau s + 1) V_i + (k_d s + k_p)(1 + h s)V_i = (w K_{\rm ff} s^2 e^{-\tau_c s} + k_d s + k_p) V_{i-1}$, and direct frequency-sweep evaluation over $\omega \in [10^{-3}, 10^2]$\,rad/s gives the stated $\mathcal{H}_\infty$ norms (see~\cite{ploeg2011} for the $k_p h^2 \ge 2$ ACC threshold).
-\end{IEEEproof}
+\end{proof}
 
 As illustrated in Fig.~\ref{fig:freq_cusum}(a), expanding $h \to 1.6$\,s cuts low-frequency radar-only resonance from $14.8\%$ to $4.98\%$ without forcing impractical $3.2$\,s highway headways, and post-revocation relaxation to $h_{\rm post}=1.1$\,s keeps $9.0\%$ peak sensitivity while restoring lane throughput.
 
@@ -321,11 +262,11 @@ h_b(d_i, v_i, v_{\rm rad}) = d_i - d_{\min} - \tau_r v_i - \frac{\max(0,\, v_i^2
 \end{equation}
 If $h_b(0) > 0$, the predecessor never brakes harder than $b_{\max}$ ($a_{i-1}(t) \ge -b_{\max}$), and the follower acceleration command satisfies the CBF filter $u_{\rm cmd} \le u_{\rm CBF}(d_i, v_i, v_{\rm rad}) = \frac{-v_i + \gamma_b h_b}{\tau_r + v_i / b_{\max}}$ ($\gamma_b > 0$, bypassing comfort jerk limits when $u_{\rm CBF} < u$), then under accurate radar sensing $h_b(t) \ge 0$ and therefore $d_i(t) \ge d_{\min} > 0$ for all $t \ge 0$, regardless of any falsified V2X report $a_{\rm rep} \in [A_{\min}, A_{\max}]$ or weight $w_i \in [0, 1]$.
 \end{theorem}
-\begin{IEEEproof}
-Differentiating $h_b$ along the follower dynamics ($\dot{d}_i = v_{i-1} - v_i$, $\dot{v}_i = a_i$, and worst-case predecessor deceleration $\dot{v}_{i-1} = a_{i-1} \ge -b_{\max}$) yields $\dot{h}_b + \gamma_b h_b \ge (v_{i-1} - v_i) - (\tau_r + v_i/b_{\max}) a_i + \frac{v_{i-1}(-b_{\max})}{b_{\max}} + \gamma_b h_b = -v_i - (\tau_r + v_i/b_{\max}) a_i + \gamma_b h_b$ when $v_i \ge v_{\rm rad}$ (and $a_i \le \gamma_b h_b / \tau_r + (v_{i-1}-v_i)/\tau_r$ when $v_i < v_{\rm rad}$). Enforcing $u_{\rm cmd} \le u_{\rm CBF}$ guarantees $\dot{h}_b + \gamma_b h_b \ge 0$. By Nagumo's invariance / comparison lemma, $h_b(0) > 0 \implies h_b(t) \ge h_b(0)e^{-\gamma_b t} > 0\ \forall t \ge 0$, so $d_i(t) \ge d_{\min}$ holds even under arbitrary undetectable V2X biases ($w_i = 1$). Moreover, since $u_{\rm CBF} \ge -v_i / (\tau_r + v_i/b_{\max}) > -b_{\max} \ge A_{\min}$ whenever $h_b \ge 0$, the required deceleration stays strictly within the follower's $[A_{\min}, A_{\max}] = [-8,+3]$\,m/s$^2$ actuator authority for $b_{\max} = 7.0$\,m/s$^2$.
-\end{IEEEproof}
+\begin{proof}
+Under ideal tracking ($a_i = u_{\rm cmd} \le u_{\rm CBF}$), along $\dot{d}_i = v_{i-1} - v_i$, $\dot{v}_i = a_i$, and $\dot{v}_{i-1} = a_{i-1} \ge -b_{\max}$, the upper Dini derivative gives $D^+ h_b + \gamma_b h_b \ge -v_i - (\tau_r + v_i/b_{\max}) a_i + \gamma_b h_b$ for $v_i > v_{\rm rad}$, and $(v_{i-1}-v_i) - \tau_r a_i + \gamma_b h_b$ for $v_i < v_{\rm rad}$. At the kink $v_i = v_{\rm rad}$, the minimum one-sided derivative governs $D^+ h_b$, and $a_i \le u_{\rm CBF}$ gives $D^+ h_b + \gamma_b h_b \ge 0$ in both regimes. By Nagumo's comparison lemma for piecewise-$C^1$ barriers, $h_b(0) > 0 \implies h_b(t) \ge h_b(0)e^{-\gamma_b t} > 0\ \forall t \ge 0$, so $d_i(t) \ge d_{\min}$ holds for arbitrary V2X biases ($w_i = 1$). Since $u_{\rm CBF} > -b_{\max} \ge A_{\min}$ when $h_b \ge 0$, braking stays within $[-8,+3]$\,m/s$^2$ for $b_{\max} = 7.0$\,m/s$^2$.
+\end{proof}
 
-In continuous time, Theorem~1 assumes accurate local radar, $a_{i-1} \ge -b_{\max}$, actuator tracking within $\tau_r$, and $h_b(0) > 0$; discrete simulations confirm zero violations under noise and lag, and the filter secures spacing without revoking a strictly stealthy sender until the drift monitor fires.
+Theorem~1 assumes ideal actuator tracking ($a_i = u_{\rm cmd}$), accurate radar, $a_{i-1} \ge -b_{\max}$, and $h_b(0) > 0$; behavior under $\tau = 0.1$\,s actuator lag, discrete sampling, and noise is shown only by simulation.
 
 \begin{theorem}[Certified $L_\infty$ ISS and finite-gain $L_2$ stability under switching $(w_i, h_i)$]\label{thm:l2switch}
 Consider error coordinates $x_i = [e_i,\, v_{i-1}-v_i,\, a_i]^\top$ under arbitrary time-varying trust weight $w_i(t) \in [0, 1]$, slew-limited headway $h_i(t) \in [0.6, 1.6]$\,s ($|\dot{h}_i| \le 0.25$\,s/s), and bounded exogenous inputs $\delta_i(t) = [-\dot{h}_i v_i,\, a_{i-1},\, \tau^{-1}(w_i K_{\rm ff} a_{\rm rep} - \Delta_{\rm CBF})]^\top$, where $\dot{x}_i = A(h_i(t)) x_i + \delta_i(t)$. There exists a single symmetric positive-definite common quadratic Lyapunov matrix $P \succ 0$ ($\lambda_{\min}(P) = 0.02770$, $\lambda_{\max}(P) = 0.79270$) such that $A(h)^\top P + P A(h) \preceq -\mu I$ with $\mu = 0.12663 > 0$ for every $h \in [0.6, 1.6]$\,s. Consequently, every switching trajectory satisfies finite-gain $L_2$ stability and $L_\infty$ Input-to-State Stability (ISS)~\cite{khalil2002} with $V_i(x_i) = x_i^\top P x_i$ and $\alpha_V = \frac{\mu}{2\lambda_{\max}(P)} = 0.07987\,\text{s}^{-1}$:
@@ -335,11 +276,11 @@ Consider error coordinates $x_i = [e_i,\, v_{i-1}-v_i,\, a_i]^\top$ under arbitr
 &\quad + \frac{2\lambda_{\max}(P)^{3/2}}{\mu\sqrt{\lambda_{\min}(P)}}\sup_{\tau\in[0,t]}\|\delta_i(\tau)\|_2.
 \end{align}
 \end{theorem}
-\begin{IEEEproof}
+\begin{proof}
 Because $A(h)$ is affine in $h \in [0.6, 1.6]$ ($\dot{e}_i = (v_{i-1}-v_i) - h_i a_i - \dot{h}_i v_i$, $\tau \dot{a}_i = k_p e_i + k_d(v_{i-1}-v_i - h_i a_i) - a_i + w_i K_{\rm ff} a_{\rm rep} - \Delta_{\rm CBF}$), convexity implies $\max_{h\in[0.6,1.6]}\lambda_{\max}(A(h)^\top P + P A(h)) = \max_{h\in\{0.6,1.6\}}\lambda_{\max}(A(h)^\top P + P A(h))$. Numerical LMI evaluation with $P_{11}=0.34479, P_{12}=0.27040, P_{13}=-0.03759, P_{22}=0.62182, P_{23}=-0.05327, P_{33}=0.03339$ yields $\lambda_{\min}(P) = 0.02770 > 0$ and $\mu = -\max_{h\in[0.6,1.6]}\lambda_{\max}(A(h)^\top P + P A(h)) = 0.12663 > 0$. Completing the square in $\dot{V}_i \le -\mu\|x_i\|_2^2 + 2\|P\|_2\|x_i\|_2\|\delta_i\|_2 \le -\frac{\mu}{2}\|x_i\|_2^2 + \frac{2\|P\|_2^2}{\mu}\|\delta_i\|_2^2$ gives (18) upon integration over $[0, T]$. Moreover, $\|x_i\|_2^2 \ge V_i/\lambda_{\max}(P)$ implies $\dot{V}_i \le -\alpha_V V_i + \frac{2\lambda_{\max}(P)^2}{\mu}\|\delta_i\|_2^2$; applying Gr{\"o}nwall's comparison lemma on $[0, t]$ and $\lambda_{\min}(P)\|x_i(t)\|_2^2 \le V_i(t) \le e^{-\alpha_V t}\lambda_{\max}(P)\|x_i(0)\|_2^2 + \frac{4\lambda_{\max}(P)^3}{\mu^2}\sup_{\tau\le t}\|\delta_i(\tau)\|_2^2$ yields (19), with finite $L_2$ gain $12.52$ and $L_\infty$ gain $66.98$ ($\sqrt{\lambda_{\max}/\lambda_{\min}}=5.35$).
-\end{IEEEproof}
+\end{proof}
 
-\textbf{Scope of Theorem 2.} This numerically verified LMI certificate treats $w_i(t)$ and $\Delta_{\rm CBF}$ as bounded inputs in $\delta_i(t)$ while keeping $h_i(t) \in [0.6, 1.6]$\,s. Unlike (18) alone, (19) remains non-vacuous under persistent constant biases ($\|\delta_i\|_{L_2} = \infty$), though its conservative $L_\infty$ gain ($66.98$, giving $\|x\|_2 \lesssim 2{,}000$ at $a_{\rm rep}=3$\,m/s$^2$) acts as a switching stability certificate ruling out unbounded divergence rather than a quantitative spacing bound (which is supplied by Theorem~1). Downstream platoon attenuation ($N=12$) is evaluated in Section~\ref{sec:closures}.
+\textbf{Scope of Theorem 2.} This numerically verified LMI certificate treats $w_i(t)$ and $\Delta_{\rm CBF}$ as bounded inputs in $\delta_i(t)$ while keeping $h_i(t) \in [0.6, 1.6]$\,s. Unlike (18) alone, (19) remains non-vacuous under persistent constant biases ($\|\delta_i\|_{L_2} = \infty$), though its conservative $L_\infty$ gain ($66.98$, giving $\|x\|_2 \lesssim 2{,}000$ at $a_{\rm rep}=3$\,m/s$^2$) acts as a switching stability certificate ruling out unbounded divergence rather than a quantitative spacing bound (which is supplied by Theorem~1). Simulated platoon attenuation for $N=12$ under CA+CBF is reported in Section~\ref{sec:closures}.
 
 \section{Experimental Setup}
 \subsection{Platform}
@@ -377,14 +318,14 @@ Binary baselines & $z \ge 0.1$, 5\,s latch\\
 Seeds per scenario & 20 (1 to 20)\\\bottomrule
 \end{tabular}\end{table}
 
-Eight defense configurations run in the 1,280-run grid (64~cells $\times$ 20~seeds): D0 (no defense), D1 (gate only, modeling~\cite{chen2026}), binary switches D2/D2b (jerk+speed, $z \ge 0.1$, 5\,s latch at $h_{\rm nom}$/$h_{\rm fail}$), core \textbf{CA} (CyberAdapt's gate, graded supervisor, $\iota_k$, slew headway, and revocation without CBF in Tables~\ref{tab:coll}--\ref{tab:oos}), and ablations CA-NR, CA-FH, and CA-NC. Section~\ref{sec:closures} adds \textbf{CA+CBF} (CA+Radar-CBF), D2c (binary+$\iota_k$+$h_{\rm fail}$), CBF baselines, radar-only ACC, bounded-authority ($|a_{\rm ff}|\le 1.5$\,m/s$^2$+CBF), and bounded-residual $(v,a)$ insiders.
+Eight defense configurations run in the 1,280-run grid (64~cells $\times$ 20~seeds): D0 (no defense), D1 (gate only, modeling~\cite{chen2026}), binary switches D2/D2b (jerk+speed, $z \ge 0.1$, 5\,s latch at $h_{\rm nom}$/$h_{\rm fail}$), core \textbf{CA} (CyberAdapt's gate, graded supervisor, $\iota_k$, slew headway, and revocation without CBF or CUSUM in Tables~\ref{tab:coll}--\ref{tab:oos}), and ablations CA-NR, CA-FH, and CA-NC. Specifically across extended suites: CUSUM+E runs without CBF on sub-threshold $0.4$--$1.4$\,m/s$^2$ drifts and OpenACC, both with and without CBF on consistent-$(v,a)$ spoofers, and with CBF+RadarGuard on standalone \texttt{ns-3.46}; Radar-CBF runs without CUSUM in nominal/panic-stop, Markov GE, multi-attacker, post-revocation recovery, Radar Guard, $N=12$ attenuation, and OpenACC CBF suites; and standalone SUMO plus joint SUMO+\texttt{ns-3.46} run \textbf{CA} without CBF or CUSUM. Section~\ref{sec:closures} adds D2c (binary+$\iota_k$+$h_{\rm fail}$), CBF baselines, radar-only ACC, bounded-authority ($|a_{\rm ff}|\le 1.5$\,m/s$^2$+CBF), and bounded-residual $(v,a)$ insiders.
 
 \subsection{Metrics}
-A seed counts as a collision if vehicles overlap, that is, if the gap between any two neighbors is zero or negative at any time from $t=5$\,s ($t=55$\,s for A4); the magnitude of a negative gap has no physical meaning. We report the number of colliding seeds out of 20 and the mean minimum gap with its sample standard deviation. The mean time gap is the average over vehicles 3 to 7 after $t=30$\,s. For attacks, detection means that the anomaly score at the receiver of the attacker exceeds 0.5, and revocation means that the attacker's credential enters the revocation list; both delays are measured from the start of the attack. In scenarios without an attacker, any revocation is a false revocation.
+A seed counts as a collision if vehicles overlap, that is, if the gap between any two neighbors is zero or negative at any time from $t=5$\,s ($t=55$\,s for A4); the magnitude of a negative gap has no physical meaning. We report the number of colliding seeds out of 20 and the mean minimum gap with its sample standard deviation. The mean time gap is the average over vehicles 3 to 7 after $t=30$\,s. For attacks, detection means that the anomaly score $S$ at the receiver of the attacker exceeds 0.5, and revocation means that the attacker's credential enters the revocation list; both delays are measured from the start of the attack. Because baseline configurations \texttt{D0}, \texttt{D1}, and bounded-authority CACC have no anomaly detector, and binary switches (\texttt{D2}, \texttt{D2b}, \texttt{D2c}) trigger only a temporary 5\,s radar-only latch at $z \ge 0.1$ without maintaining $S$ or revoking credentials, their logged detection and revocation counts are $0/20$. Any revocation raised when no attacker is present counts as a false revocation.
 
 \section{Results}
 \subsection{Cost of the Authentication Gate and Coupled FFI Execution}\label{sec:eval_gate}
-Table~\ref{tab:cost} gives the per-operation cost. ZK-TAT proving takes 72.99\,$\mu$s and proof verification 61.90\,$\mu$s. Because a proof alone authorizes nothing (Proposition~3), an uncached verifier also checks the RSU certificate (42.26\,$\mu$s), H-PO tag (0.144\,$\mu$s), Bloom filter (0.098\,$\mu$s), Stage-1 HMAC-SHA256 (0.252\,$\mu$s, Table~\ref{tab:cost}), and $O(1)$ integer sequence comparison, summing to $\approx 104.7\,\mu$s uncached (0.10\% of the 100\,ms interval, or 7.3\,ms/s for seven neighbors at 10\,Hz; $\approx 62.4\,\mu$s / 4.4\,ms/s cached). Either cost satisfies goal G4 with wide margin. For library fixed-base scalar multiplication, the 3,000-sample arithmetic mean (12.68\,$\mu$s) slightly exceeds the 95th percentile (12.60\,$\mu$s) because a few OS scheduling preemption outliers lift the tail of the mean in the right-skewed timing sample.
+Table~\ref{tab:cost} lists per-operation execution timings. Generating a ZK-TAT proof takes 72.99\,$\mu$s and verifying it takes 61.90\,$\mu$s. A proof check alone authorizes nothing (Proposition~3, Appendix~\ref{app:gate}), so an uncached verification also includes the RSU certificate check (42.26\,$\mu$s), H-PO matching (0.144\,$\mu$s), a Bloom lookup (0.098\,$\mu$s), the Stage-1 HMAC-SHA256 (0.252\,$\mu$s, Table~\ref{tab:cost}) and an $O(1)$ sequence check. The total is about $104.7\,\mu$s uncached, which is 0.10\% of a 100\,ms step, or 7.3\,ms/s across seven neighbors at 10\,Hz. With cached certificates it drops to about $62.4\,\mu$s (4.4\,ms/s). Both satisfy G4. One quirk in Table~\ref{tab:cost}: the library's fixed-base routine shows a mean (12.68\,$\mu$s) slightly above its 95th percentile (12.60\,$\mu$s), because occasional OS preemption spikes pull the 3,000-run mean upward.
 
 All 1,120 gated main runs (7~gated defenses $\times$ 8~scenarios $\times$ 20~seeds) plus all 400 $J_{\rm lim}$ sweeps (5~scenarios L1, L2, L3, A1, A3 $\times$ 4~limits $\times$ 20~seeds, excluding A4--A5 gated at Layer~1 and A2 governed identically by $\iota_k$) in the canonical 1,680-run dataset (1,520 live-FFI gated runs totaling 10,594,776 V2X beacons, alongside 160 un-gated D0 runs; 893.5\,s across 16 workers) execute directly via live Python--Rust FFI. Benign and insider gated runs (840/840) achieved 100.0\% ZK-TAT pass rate, while Layer~1 blocked all outsider injections (A4 replay: 94.49\% cumulative pass pre-$t=60$\,s across 7,254 beacons/run, 400 rejected; A5 forgery: 89.56\% across 7,654 beacons/run, 800 rejected), matching parity safety results (A2: 0/20, 9.86\,m; L2: 0/20, 1.19\,m). Single-process FFI ($40 \times 100$\,s on A2/L2, $\approx 274\,000$ beacons) averaged 107.3\,$\mu$s prove, 99.5\,$\mu$s verify, 4.1\,$\mu$s H-PO, and 9.6\,$\mu$s Bloom; under 16-worker saturation, means were 414.5\,$\mu$s prove and 371.7\,$\mu$s verify ($< 0.5\%$ of the 100\,ms period).
 
@@ -395,8 +336,6 @@ ZK-TAT prove & 72.99 & 77.00 & 3000\\
 ZK-TAT verify & 61.90 & 67.90 & 3000\\
 RSU certificate verify & 42.26 & 43.00 & 3000\\
 RSU certificate issue & 25.98 & -- & 3000\\
-SMBP, $w=1$ & 19.59 & 21.50 & 3000\\
-Naive double-and-add & 59.89 & 62.70 & 3000\\
 Library variable-base & 29.91 & 32.70 & 3000\\
 Library fixed-base & 12.68 & 12.60 & 3000\\
 H-PO SHA-256 tag & 0.144 & -- & 200\,000\\
@@ -405,10 +344,10 @@ H-PO HMAC, 16-attribute match & 3.42 & -- & 50\,000\\
 Bloom query & 0.098 & -- & 200\,000\\\bottomrule
 \end{tabular}\end{table}
 
-Zero malformed tokens were accepted in 1,500 tampering trials (300 each on $C$, $e$, $s_1$, $s_2$, and $\mathrm{ctx}$), and uncertified random identities passed the proof check and were rejected only by the RSU certificate check (Proposition~3). The Bloom filter produced 29 false positives in 2\,000\,000 queries ($1.45 \times 10^{-5}$ vs.\ $1.23 \times 10^{-5}$ from~(6)). Among fixed-base routines, SMBP is 3.06$\times$ faster than double-and-add (19.59 vs.\ 59.89\,$\mu$s), while \texttt{curve25519-dalek}'s constant-time variable-base and fixed-base routines are 2.00$\times$ and 4.72$\times$ faster.
+We ran 1,500 tampering trials, 300 each altering $C$, $e$, $s_1$, $s_2$ or $\mathrm{ctx}$, and none of the modified tokens was accepted. Tokens built from uncertified random keys did pass the proof check but were stopped at the RSU certificate step, as Proposition~3 predicts. The Bloom filter produced 29 false positives in 2\,000\,000 queries ($1.45 \times 10^{-5}$ vs.\ $1.23 \times 10^{-5}$ from~(6)).
 
 \subsection{Safety Under Attack and During Legitimate Maneuvers}
-Table~\ref{tab:coll} summarizes the main-grid counts and delays across 20 seeds per configuration (sample standard deviations $0.01$--$0.33$\,m reflect bounded V2X noise around deterministic scenarios). In Scenario~A2 without CBF, D0, D1, D2, and D2b collide in all 20 seeds ($-5.87$\,m to $-5.98$\,m), whereas CyberAdapt keeps 0/20 collisions ($9.86 \pm 0.04$\,m; Fig.~\ref{fig:a2}). In A1 and A3, CyberAdapt preserves spacing ($10.13$\,m vs.\ $8.17$\,m and minimum speed $12.68$\,m/s vs.\ $9.16$\,m/s in A1) and detects/revokes 20/20 insiders ($0.03$, $0.34$, $1.82$\,s detection; $2.05$, $15.66$, $12.33$\,s revocation across A1--A3). Because $T_{\rm atk}=20$\,s aligns with the 10\,Hz beacon clock, first-beacon detection in A1 appears below 0.1\,s ($0.025$\,s); randomizing onset phase uniformly over $[0, 0.1)$\,s across 20 seeds yields a mean A1 detection delay of $0.067$\,s ($0.022$--$0.117$\,s). The gate rejects A4 and A5 before actuation, keeping gaps at normal levels ($10.30$ and $10.21$\,m vs.\ $5.65$ and $8.27$\,m).
+Table~\ref{tab:coll} gives collisions, detections and revocations over 20 seeds per cell. The small spreads in minimum gap ($0.01$--$0.33$\,m SD) come from V2X jitter acting on otherwise deterministic maneuvers. When false acceleration (A2) runs without CBF, D0, D1, D2, and D2b crash in all 20 seeds ($-5.87$ to $-5.98$\,m), while CyberAdapt finishes crash-free at $9.86 \pm 0.04$\,m (Fig.~\ref{fig:a2}). Under A1 and A3, CyberAdapt holds safe gaps ($10.13$\,m vs.\ $8.17$\,m and minimum speed $12.68$\,m/s vs.\ $9.16$\,m/s in A1) and detects and revokes all 20 insider seeds ($0.03$, $0.34$, and $1.82$\,s to detect; $2.05$, $15.66$, and $12.33$\,s to revoke). A1 is flagged on the first beacon, at $0.025$\,s, only because $T_{\rm atk}=20$\,s falls on the 10\,Hz clock. With the onset phase drawn uniformly from $[0, 0.1)$\,s, the mean A1 detection delay is $0.067$\,s (range $0.022$--$0.117$\,s). Replay (A4) and forgery (A5) never get past the gate, so gaps stay close to baseline ($10.30$ and $10.21$\,m, compared with $5.65$ and $8.27$\,m).
 
 \begin{table}[!t]\centering\caption{Collisions (Seeds out of 20) and Detection / Revocation Results}\label{tab:coll}\footnotesize\setlength{\tabcolsep}{2.5pt}
 \resizebox{\columnwidth}{!}{\begin{tabular}{lccl}\toprule
@@ -424,15 +363,15 @@ A5 Outsider forgery & 0 & 0 & Blocked at gate (20/20)\\\bottomrule
 \end{tabular}}\end{table}
 
 \begin{figure}[!t]\centering\includegraphics[width=0.92\columnwidth]{figs/a2.pdf}
-\caption{Scenario A2 (false acceleration from $t=20$\,s), illustrative seed 1. The binary switch releases after its 5\,s latch while the false value persists, and the follower collides. CyberAdapt holds the weight low, revokes the sender (at 11.82\,s on seed 1 vs.\ 15.66\,s 20-seed mean), and opens the gap; gaps are clipped at 0\,m with $\times$ marking first contact.}\label{fig:a2}\end{figure}
+\caption{Scenario A2 (false acceleration from $t=20$\,s), seed 1. The binary switch releases after its 5\,s latch while the false value is still being sent, and the follower collides. CyberAdapt keeps the weight low, revokes the sender at 11.82\,s on this seed (20-seed mean 15.66\,s), and widens the gap. Gaps are clipped at 0\,m; $\times$ marks first contact.}\label{fig:a2}\end{figure}
 
-Scenario L2 illustrates binary trust switching without safety filtering: D2 and D2b collide in all 20 seeds ($-4.25$\,m and $-4.07$\,m), whereas D0, D1, and CA survive ($1.26$\,m vs.\ $1.19 \pm 0.11$\,m, a $0.07$\,m difference within $1\sigma$). Because L2 braking ramps at 15\,m/s$^3$ ($z = 0.17$), binary switching latches radar-only control immediately, whereas CA keeps $w \ge 0.97$ across the 20-seed mean ($0.90$--$1.00$ across seeds, $1.00$ on seed 1 in Fig.~\ref{fig:l2}; $\ge 0.91$, $0.96$\,m with corroboration disabled). Adding Radar-CBF eliminates all L2 binary collisions (Section~\ref{sec:closures}), showing that graded weighting smooths transitions rather than alone stopping L2 crashes.
+Scenario L2 illustrates binary trust switching without safety filtering: D2 and D2b collide in all 20 seeds ($-4.25$\,m and $-4.07$\,m), whereas D0, D1, and CA survive ($1.26$\,m vs.\ $1.19 \pm 0.11$\,m, a $0.07$\,m difference within $1\sigma$). Because L2 braking ramps at 15\,m/s$^3$ ($z = 0.17$), binary switching latches radar-only control immediately, whereas CA keeps $w \ge 0.97$ across the 20-seed mean ($0.90$--$1.00$ across seeds, $1.00$ on seed 1 in Fig.~\ref{fig:l2}; $\ge 0.91$, $0.96$\,m with corroboration disabled). As shown in Section~\ref{sec:closures}, Radar-CBF prevents every L2 binary crash; graded weighting mainly avoids abrupt torque drops during braking transitions.
 
 \begin{figure}[!t]\centering\includegraphics[width=0.92\columnwidth]{figs/l2.pdf}
-\caption{Scenario L2 (severe legitimate leader braking from $t=30$\,s), seed 1. Shaded region marks the braking pulse. On seed 1, No protection overlaps CyberAdapt identically. The binary switch latches radar-only control at braking onset and collides ($-4.25$\,m mean minimum gap; gaps clipped at 0\,m with $\times$ marking first contact), whereas CyberAdapt retains cooperative feedforward and preserves the safe margin.}\label{fig:l2}\end{figure}
+\caption{Scenario L2 (severe legitimate leader braking from $t=30$\,s), seed 1. The shaded band is the braking pulse. On this seed the unprotected curve coincides with CyberAdapt. The binary switch locks into radar-only control as braking begins and collides ($-4.25$\,m mean minimum gap); gaps are clipped at 0\,m with $\times$ at first contact. CyberAdapt keeps cooperative feedforward active and holds a safe spacing.}\label{fig:l2}\end{figure}
 
 \subsection{Ablations}
-Table~\ref{tab:abl} removes one component at a time. Removing revocation (CA-NR) leaves detection at 20/20 and survives A2 ($10.20$\,m) with lower time gap ($0.86$\,s vs.\ $0.97$\,s), so revocation enforces long-term exclusion rather than immediate collision prevention. Removing dynamic headway (CA-FH) cuts the A2 minimum gap from $9.86$\,m to $6.48 \pm 0.33$\,m. Removing consistency checking (CA-NC) drops A2 detection to 2/20 and causes 20/20 A2 collisions ($-5.86$\,m, zero A3 detection), confirming that $\iota_k$ is essential against falsified positive acceleration with truthful speed. Section~\ref{sec:closures} confirms via D2c and Radar-CBF that $\iota_k$ stops A2 while Radar-CBF stops L2 binary crashes, with CA achieving smoother transitions and post-attack exclusion.
+We disabled one defense component at a time in Table~\ref{tab:abl}. Without revocation (CA-NR), the detector still catches all 20 A2 runs ($10.20$\,m gap) at a shorter mean time gap ($0.86$\,s vs.\ $0.97$\,s), meaning revocation provides permanent exclusion rather than initial crash avoidance. With a fixed headway (CA-FH), the A2 minimum gap falls from $9.86$\,m to $6.48 \pm 0.33$\,m. Removing the consistency check (CA-NC) is worse: A2 is detected in only 2 of 20 runs, all 20 collide ($-5.86$\,m), and A3 goes unnoticed. The term $\iota_k$ is therefore essential when an attacker falsifies acceleration but reports speed truthfully. Read together with the D2c and Radar-CBF runs in Section~\ref{sec:closures}, the ablations assign clear roles: $\iota_k$ catches A2, Radar-CBF prevents the L2 crashes of binary switching, and graded trust keeps transitions smooth before evicting the bad sender.
 
 \begin{table}[!t]\centering\caption{Ablations: Mean Minimum Gap (m) and Mean Time Gap (TG, s)}\label{tab:abl}\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccccc}\toprule
@@ -445,7 +384,7 @@ CA-NC (no consistency) & 10.08 & $-5.86^\dagger$ & 9.73 & 0.98 & 0.56\\\bottomru
 \end{tabular}\end{table}
 
 \subsection{Sensitivity to the Jerk Limit}
-Table~\ref{tab:jsweep} shows sensitivity to $J_{\rm lim}$ across L1--L3, A1, and A3 (A2 relies identically on $\iota_k$ and A4--A5 reject at Layer~1). At 3\,m/s$^3$, L2 causes 6/20 collisions and 8/20 false revocations ($w_{\min}=0.58$); at 6\,m/s$^3$, 4/20 L2 seeds collide; at 10\,m/s$^3$ and above, benign braking preserves zero collisions and zero false revocations while keeping A1 and A3 detection at 20/20. Note $J_{\rm lim}=10$\,m/s$^3$ was tuned on these scripted profiles rather than an external traffic dataset.
+Table~\ref{tab:jsweep} shows how much the jerk limit matters. We varied $J_{\rm lim}$ over L1--L3, A1 and A3; A2 is excluded because it depends on $\iota_k$, and A4--A5 are dropped at Layer~1. At $J_{\rm lim}=3$\,m/s$^3$, 6 of 20 L2 runs crash and 8 of 20 trigger a false revocation ($w_{\min}=0.58$); at 6\,m/s$^3$, 4 of 20 L2 runs still crash. From $J_{\rm lim}=10$\,m/s$^3$ upward, all 20 legitimate-braking runs finish with no false revocation, and A1 and A3 stay at 20/20 detection. These thresholds were tuned on our own scripted maneuvers, not on road traces.
 
 \begin{table}[!t]\centering\caption{Sensitivity to the Jerk Limit}\label{tab:jsweep}\footnotesize\setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{\begin{tabular}{cccccc}\toprule
@@ -457,7 +396,7 @@ $J_{\rm lim}$ (m/s$^3$) & L2 min. $w$ & L2 coll. & L2 false rev. & L3 false rev.
 \end{tabular}}\end{table}
 
 \subsection{Headless SUMO TraCI Comparative Validation}\label{sec:sumo_eval}
-To test whether the custom longitudinal findings hold inside an independent microscopic traffic simulator, we connected the CyberAdapt controller directly to Eclipse SUMO~\cite{lopez2018sumo} via TraCI ($N=8$, $V_0=14$\,m/s, $d_0=2.5$\,m, $h_{\rm nom}=0.6$\,s, initial spacing $15.4$\,m, 4.5\,m length, $dt=0.05$\,s, $T=45$\,s, attack onset $10$\,s, L2 braking onset $15$\,s, 3 seeds/cell, 60 runs total, 186.55\,s elapsed). Following standard PLEXE practice~\cite{segata2014}, SUMO's internal Krauss speed-mode overrides are disabled so CyberAdapt governs actuation directly. Table~\ref{tab:sumo} reports collisions, detections, gaps, and headways (TraCI clamps bumper overlap at $-4.50$\,m), while the text below gives first-contact timestamps ($t_{\rm hit}$) and closing speeds ($\Delta v_{\rm hit}$). Every longitudinal separation reproduces in SUMO: under A2, D0, D2b, and CA-NC collide in all 3/3 runs ($t_{\rm hit}=15.25$, $22.72$, and $17.03$\,s; $\Delta v_{\rm hit}=2.15$, $1.38$, and $1.72$\,m/s), whereas CA achieves 0/3 collisions ($9.35 \pm 0.07$\,m gap). SUMO detects A2 in 0.03\,s ($0.052$\,s mean over 10 phase-randomized seeds, $[0.002, 0.187]$\,s) vs.\ 0.34\,s custom because the pre-attack prior beacon gives $\iota_k \approx 3.0$\,m/s$^2$ ($z_\iota \approx 0.50$) at steady speed ($a_{\rm base}=0$, zero link delay), whereas the custom 0.05\,Hz cruise wave ($a_{\rm base}=+0.31$\,m/s$^2$) lowers initial $z_\iota$ to $0.41$ and defers $S > 0.50$ across noisy/delayed beacons; under L2 braking, D2b collides in all 3/3 runs ($t_{\rm hit}=17.67$\,s, $\Delta v_{\rm hit}=4.64$\,m/s), whereas CA survives all 3/3 runs ($0.87 \pm 0.01$\,m) without false alarms, and only CA detects A3 (3/3, 2.70\,s delay).
+To check that the longitudinal results are not an artifact of our own simulator, we coupled the CyberAdapt controller to Eclipse SUMO~\cite{lopez2018sumo} through TraCI. The setup was $N=8$, $V_0=14$\,m/s, $d_0=2.5$\,m, $h_{\rm nom}=0.6$\,s, an initial spacing of $15.4$\,m, 4.5\,m vehicle length, $dt=0.05$\,s and $T=45$\,s, with attack onset at $10$\,s and L2 braking at $15$\,s. We ran 3 seeds per cell, 60 runs in total (186.55\,s elapsed). As in standard PLEXE practice~\cite{segata2014}, SUMO's Krauss speed-mode overrides are turned off so that CyberAdapt commands the vehicles directly. Table~\ref{tab:sumo} reports collisions, detections, gaps, and headways (TraCI clamps bumper overlap at $-4.50$\,m), while the text below gives first-contact timestamps ($t_{\rm hit}$) and closing speeds ($\Delta v_{\rm hit}$). Every longitudinal separation reproduces in SUMO: under A2, D0, D2b, and CA-NC collide in all 3/3 runs ($t_{\rm hit}=15.25$, $22.72$, and $17.03$\,s; $\Delta v_{\rm hit}=2.15$, $1.38$, and $1.72$\,m/s), whereas CA achieves 0/3 collisions ($9.35 \pm 0.07$\,m gap). SUMO detects A2 in 0.03\,s ($0.052$\,s mean over 10 phase-randomized seeds, $[0.002, 0.187]$\,s) vs.\ 0.34\,s custom because the pre-attack prior beacon gives $\iota_k \approx 3.0$\,m/s$^2$ ($z_\iota \approx 0.50$) at steady speed ($a_{\rm base}=0$, zero link delay), whereas the custom 0.05\,Hz cruise wave ($a_{\rm base}=+0.31$\,m/s$^2$) lowers initial $z_\iota$ to $0.41$ and defers $S > 0.50$ across noisy/delayed beacons; under L2 braking, D2b collides in all 3/3 runs ($t_{\rm hit}=17.67$\,s, $\Delta v_{\rm hit}=4.64$\,m/s), whereas CA survives all 3/3 runs ($0.87 \pm 0.01$\,m) with no false revocations observed, and only CA detects A3 (3/3, 2.70\,s delay).
 
 \begin{table}[!t]\centering\caption{Headless SUMO TraCI Validation ($N=8$, 45\,s, 3 Seeds/Cell)}\label{tab:sumo}\footnotesize\setlength{\tabcolsep}{2pt}
 \resizebox{\columnwidth}{!}{\begin{tabular}{llccrr}\toprule
@@ -502,72 +441,101 @@ Sinusoid (0.1\,Hz) & 0.4 & 0/10 (9.69) & 10/10 (21.38\,s) & 9.78\\\bottomrule
 \end{tabular}}\end{table}
 
 \subsection{Safety Filtering, Fair Baselines, Contention, and Bounded-Residual Spoofing}\label{sec:closures}
-Table~\ref{tab:fair_baselines} compares CBF, ACC, bounded-authority, and consistent-$(v,a)$ baselines, while Table~\ref{tab:closures} and Fig.~\ref{fig:cbf_radar_guard} summarize Radar-CBF invariance, wireless blackouts, collusion, throughput recovery, $N=12$ switching, and radar spoofing.
+Tables~\ref{tab:fair_baselines} and~\ref{tab:consist_va} compare CBF, ACC, bounded-authority, and consistent-$(v,a)$ baselines, while Tables~\ref{tab:closures_chan}--\ref{tab:closures} and Fig.~\ref{fig:cbf_radar_guard} summarize Radar-CBF invariance, wireless blackouts, collusion, throughput recovery, $N=12$ simulated attenuation, and radar spoofing. Specifically, Tables~\ref{tab:fair_baselines} and~\ref{tab:consist_va} separate what the CBF provides from what CyberAdapt adds: Radar-CBF alone already keeps all runs collision-free in the nominal envelope (D0+CBF, 0/20 in Table~\ref{tab:fair_baselines}), so the safety guarantee comes from Theorem~\ref{thm:cbf}~\cite{ames2019}. However, CBF alone fails to detect or remove any insider (0/20 vs.\ 20/20 for CA+CBF across A1--A3), permits deeper A1 gap drops (8.13 vs.\ 10.10\,m) and 3.17 vs.\ 0.39\,m/s$^2$ A1 phantom deceleration, allows 16/20 upstream pair~(0,1) crashes under the $-9$\,m/s$^2$ panic stop ($\tau=0.25$\,s; 0/20 on attacked pair~(2,3) vs.\ 1/20 and 0/20 for CA+CBF), and induces 31.37 vs.\ 9.69\,m/s$^3$ tapered-sine peak jerk when CUSUM+E is added (CA+CUSUM+E+CBF). On A2 the two configurations are equivalent in gap (10.06\,m vs.\ 9.86\,m), and we claim no advantage there.
 
 \paragraph*{CBF, ACC, and Panic-Braking Comparisons}
-Adding Radar-CBF (Theorem~1, $d_{\min}=0.8$\,m, $\tau_r=0.30$\,s, $b_{\max}=7.0$\,m/s$^2$, $\gamma_b=2.5$) eliminates the low-speed $V_0=10$\,m/s L2 crash ($1/10 \to 0/10$) and the $+1.15$\,m/s$^2$ stealth-L2 crash ($10/10 \to 0/10$; Fig.~\ref{fig:cbf_radar_guard}(a)). Inside the nominal envelope (Table~\ref{tab:fair_baselines}), every CBF variant maintains zero collisions, whereas radar-only ACC ($w=0$, no CBF) crashes in all 20 L2 runs. Gate-less D0+CBF suffers A4/A5 outsider jerks that the Ristretto255 gate removes in D1+CBF, and unbounded feedforward (D0+CBF, D1+CBF) produces 3.17\,m/s$^2$ A1 phantom braking. Binary switching+CBF causes 27.94\,m/s$^3$ L2 clamping jerks, and neither gate-only, binary, nor bounded-feedforward ($|a_{\rm ff}|\le 1.5$\,m/s$^2$) baselines detect any insider. By contrast, CA+CBF halves bounded-authority phantom deceleration ($0.39$ vs.\ $0.86$\,m/s$^2$) and detects all 20 insider runs. Under a $-9.0$\,m/s$^2$ panic stop ($\tau=0.25$\,s during A2), unfiltered D0 and CA collide on the attacked pair (20/20), whereas every CBF variant prevents crashes there. Upstream on pair~(0,1), $-8$\,m/s$^2$ actuator saturation yields 16/20 crashes for D0+CBF and D1+CBF (15/20 at $b_{\max}=9$), while D2b, D2c, Bounded, and CA+CBF stay at 0--1/20 crashes with 0.85--1.10\,s pre-brake time gap (vs.\ 1.49\,s pre-brake and 1.79\,s nominal for static $h=1.6$\,s).
+Adding Radar-CBF (Theorem~1, $d_{\min}=0.8$\,m, $\tau_r=0.30$\,s, $b_{\max}=7.0$\,m/s$^2$, $\gamma_b=2.5$) eliminates the low-speed $V_0=10$\,m/s L2 crash ($1/10 \to 0/10$) and the $+1.15$\,m/s$^2$ stealth-L2 crash ($10/10 \to 0/10$; Fig.~\ref{fig:cbf_radar_guard}(a)). Within the nominal braking envelope (Table~\ref{tab:fair_baselines}), every CBF configuration finishes with zero crashes, while radar-only ACC ($w=0$, no CBF) crashes in all 20 L2 seeds. Gate-less D0+CBF passes A4/A5 outsider jerks that the Ristretto255 gate eliminates in D1+CBF, and unbounded feedforward (D0+CBF, D1+CBF) suffers 3.17\,m/s$^2$ phantom braking in A1. With CBF, binary switching produces clamping jerks of 27.94\,m/s$^3$ during L2. By the detector metric in Section~\ref{sec:eval_sim}, D0+CBF, D1+CBF, D2b+CBF, D2c+CBF, and bounded-feedforward ($|a_{\rm ff}|\le 1.5$\,m/s$^2$+CBF) all record $0/20$ detections/revocations, whereas CA+CBF (without CUSUM) flags all 20 nominal A1--A3 insider seeds and roughly halves the phantom deceleration of the bounded-authority baseline ($0.39$ vs.\ $0.86$\,m/s$^2$). In the $-9.0$\,m/s$^2$ panic-stop test ($\tau=0.25$\,s during A2), D0 and CA without CBF both collide on the attacked pair (2,3) in 20 of 20 runs. With CBF active, every variant avoids crashes on the attacked pair (2,3); upstream on pair~(0,1), $-8$\,m/s$^2$ actuator saturation yields 16/20 crashes for D0+CBF and D1+CBF ($-0.06$\,m mean gap) and 15/20 at $b_{\max}=9$ ($-0.08$\,m), whereas D2b+CBF, D2c+CBF, and Bounded+CBF finish with 0/20 collisions ($0.79$, $0.86$, and $0.79$\,m mean min gap; 0.96 and 1.10\,s pre-brake time gap for D2b/D2c, and $5.34$\,m/s$^2$ peak decel, TG not logged for Bounded+CBF) compared with 1/20 collisions for CA+CBF (on pair~(0,1), $0.77$\,m mean min gap across all 20 seeds, 0.85\,s pre-brake TG) vs.\ 0/20 at $1.49$\,s pre-brake ($1.79$\,s nominal) for static $h=1.6$\,s.
 
 \paragraph*{Consistent-$(v,a)$ Spoofing}
-A discrete $+3.0$\,m/s$^2$ step with $\iota_k=0$ creates a 30\,m/s$^3$ jerk spike and is caught by CA in 0.095\,s. We also tested three stealthier profiles that satisfy $\iota_k=0$ and $J_k \le 10$\,m/s$^3$ (Table~\ref{tab:fair_baselines}). First, a 1.0\,m/s$^3$ ramp crashes D0 in all 20 runs, while CA and CA+E catch it in 3.06\,s and 2.30\,s. Second, a $0.8\sin(0.5\pi t)$ bias with $|\Delta v_k|<1.5$\,m/s evades CA (0/20), but Bounded-CUSUM + E revokes it in 5.70\,s. Third, a $C^1$-tapered sine ($A=1.35$\,m/s, $\omega=2.60$\,rad/s, $a_{\rm amp}=3.51$\,m/s$^2$, below $\Delta v_{\rm lim}=1.5$\,m/s) evades D0, D0+CBF (31.37\,m/s$^3$ CBF jerk), and CA (0/20), whereas the $E_k$ energy monitor flags its 0.41\,Hz reversals and revokes every run in 4.09\,s (CA+E).
+A discrete $+3.0$\,m/s$^2$ step with $\iota_k=0$ creates a 30\,m/s$^3$ jerk spike and is caught by both CA and CA+CBF in 0.095\,s ($0/20$ crashes). We also tested three stealthier profiles that satisfy $\iota_k=0$ and $J_k \le 10$\,m/s$^3$ (Table~\ref{tab:consist_va}), separating runs without CUSUM from CA+CUSUM+E (no CBF) and CA+CUSUM+E+CBF. First, a 1.0\,m/s$^3$ ramp crashes D0 in all 20 runs, while CA, CA+CUSUM+E, and CA+CUSUM+E+CBF avoid crashes and detect in 3.06\,s, 2.30\,s, and 2.29\,s. Second, a $0.8\sin(0.5\pi t)$ bias with $|\Delta v_k|<1.5$\,m/s evades CA (0/20), whereas CA+CUSUM+E revokes it in 5.70\,s and CA+CUSUM+E+CBF detects in 4.83\,s ($0/20$ crashes). Third, a $C^1$-tapered sine ($A=1.35$\,m/s, $\omega=2.60$\,rad/s, $a_{\rm amp}=3.51$\,m/s$^2$, below $\Delta v_{\rm lim}=1.5$\,m/s) evades D0, D0+CBF (31.37\,m/s$^3$ CBF jerk), and CA (0/20), whereas CA+CUSUM+E flags its 0.41\,Hz reversals and revokes every run in 4.09\,s (3.80\,m/s$^3$ peak jerk), and CA+CUSUM+E+CBF detects in 4.09\,s with 9.69\,m/s$^3$ CBF jerk and 10.20\,m gap.
 
-\begin{table}[!t]\centering\caption{CBF, ACC, Bounded-Authority, and Consistent-$(v,a)$ Baselines (20 Seeds/Cell)}\label{tab:fair_baselines}\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.12}
+\begin{table}[!t]\centering\caption{CBF, ACC, Bounded-Authority, and Panic-Stop Baselines (Without CUSUM, 20 Seeds/Cell)}\label{tab:fair_baselines}\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.12}
 \resizebox{\columnwidth}{!}{\begin{tabular}{llcccc}\toprule
-Defense (w/ CBF unless noted) & Regime & Coll. & Det./Rev. & Min gap (m) & Peak decel / jerk / TG\\\midrule
+Defense & Regime & Coll. & Det./Rev. & Min gap (m) & Peak decel / jerk / TG\\\midrule
 D0+CBF / D1+CBF & L2 brake & 0/20 & 0/0 & 3.15 & 6.72 / 33.94\\
-D0+CBF / D1+CBF & A1 / A2 & 0/20 & 0/0 & 8.13 / 10.06 & 3.17 / 3.80 (A1)\\
+D0+CBF / D1+CBF & A1 / A2 / A3 & 0/20 & 0/0 & 8.13 / 10.06 / 9.69 & 3.17 / 3.80 (A1)\\
 D0+CBF (no gate) & A4 / A5 & 0/20 & 0/0 & 10.26 / 8.76 & 2.62 / 25.75 (max)\\
-D2b+CBF & L2 / A1 / A2 & 0/20 & 0/0 & 3.18 / 9.29 / 9.80 & 5.02 / 13.84 (L2)\\
-D2c+CBF & L2 / A1 / A2 & 0/20 & 0/0 & 3.17 / 9.80 / 9.80 & 6.22 / 27.94 (L2)\\
-Radar ACC ($h=0.6$/$1.6$, no CBF) & L2 brake & 20/20 & 0/0 & $-8.24$ / $-1.32$ & 1.37\,s L2 TG ($h=1.6$)\\
+D2b+CBF & L2 / A1 / A2 / A3 & 0/20 & 0/0 & 3.18 / 9.29 / 9.80 / 9.69 & 5.02 / 13.84 (L2)\\
+D2c+CBF & L2 / A1 / A2 / A3 & 0/20 & 0/0 & 3.17 / 9.80 / 9.80 / 9.89 & 6.22 / 27.94 (L2)\\
+Radar ACC ($h{=}0.6/1.6$, no CBF) & L2 brake & 20/20 & 0/0 & $-8.24$ / $-1.32$ & 1.37\,s L2 TG ($h{=}1.6$)\\
 Bounded $|a_{\rm ff}|\le 1.5$+CBF & L2 / A1 / A2 & 0/20 & 0/0 & 3.01 / 10.13 / 10.05 & 0.86 / 6.31 (A1)\\
-CA+CBF (CyberAdapt) & L2 / A1 / A2 & 0/20 & 20/20 (A1,A2) & 3.15 / 10.10 / 9.86 & 0.39 / 2.81 (A1)\\\midrule
-D0 / CA (no CBF) & A2 + $-9$\,m/s$^2$ ($\tau{=}0.25$) & 20 / 20 (20/20 atk.) & 0 / 20 & $-24.45$ / $-7.82$ & 0.51 / 0.84\,s TG\\
-D0+CBF / $b_{\max}{=}9$ / $h{=}1.6$ & A2 + $-9$\,m/s$^2$ ($\tau{=}0.25$) & 16 / 15 / 0 (0/20 atk.) & 0/0 & $-0.06$ / $-0.08$ / 1.06 & 0.78 / 0.78 / 1.49\,s TG\\
-D2b+CBF / D2c+CBF / CA+CBF & A2 + $-9$\,m/s$^2$ ($\tau{=}0.25$) & 0 / 0 / 1 (0/20 atk.) & 0 / 0 / 20 & 0.79 / 0.86 / 0.77 & 0.96 / 1.10 / 0.85\,s TG\\\midrule
-D0 / CA (step $+3.0$) & Step consist.\ $(v,a)$ & 20 / 0 & 0 / 20 (0.095\,s) & $-5.88$ / 10.13 & 0.64 / 2.96\\
-D0 / CA / CA+E & Ramp ($J\le 10, \iota{=}0$) & 20 / 0 / 0 & 0 / 20 / 20 (3.06/2.30\,s) & $-5.95$ / 9.09 / 9.74 & 0.70 / 3.77\\
-CA / CA+CUSUM+E & Osc.\ ($|\Delta v|<1.5, \iota{=}0$) & 0 / 0 & 0 / 20 (5.70\,s) & 9.19 / 10.00 & 0.48 / 1.91\\
-D0 / D0+CBF / CA / CA+E & Tapered sine ($A{=}1.35$) & 0 / 0 / 0 / 0 & 0 / 0 / 0 / 20 (4.09\,s) & 9.76 / 10.21 / 9.76 / 10.16 & 2.51/31.37 (CBF); 1.83/3.80 (CA+E)\\\bottomrule
+CA+CBF (no CUSUM) & L2 / A1 / A2 / A3 & 0/20 & 20/20 (A1--A3) & 3.15 / 10.10 / 9.86 / 10.08 & 0.39 / 2.81 (A1)\\\midrule
+D0 / CA (no CBF) & Panic $-9$ ($\tau{=}0.25$) & 20 / 20 (20/20 p2,3) & 0 / 20 & $-24.45$ / $-7.82$ & 0.51 / 0.84\,s TG\\
+D0+CBF / $b_{\max}{=}9$ / $h{=}1.6$ & Panic $-9$ ($\tau{=}0.25$) & 16 / 15 / 0 (0/20 p2,3) & 0/0 & $-0.06$ / $-0.08$ / 1.06 & 0.78 / 0.78 / 1.49\,s TG\\
+D2b+CBF / D2c+CBF & Panic $-9$ ($\tau{=}0.25$) & 0 / 0 & 0/0 & 0.79 / 0.86 & 0.96 / 1.10\,s pre-brake TG\\
+Bounded+CBF & Panic $-9$ ($\tau{=}0.25$) & 0/20 & 0/0 & 0.79 & 5.34 / 6.47; TG not logged\\
+CA+CBF (no CUSUM) & Panic $-9$ ($\tau{=}0.25$) & 1/20 (p0,1; 0/20 p2,3) & 20/20 & 0.77 & 0.85\,s pre-brake TG\\\bottomrule
+\end{tabular}}\end{table}
+
+\begin{table}[!t]\centering\caption{Consistent-$(v,a)$ Spoofing Baselines (20 Seeds/Cell)}\label{tab:consist_va}\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.12}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llcccc}\toprule
+Defense & Attack ($\iota_k{=}0$) & Coll. & Det./Rev. (delay) & Min gap (m) & Peak decel / jerk\\\midrule
+\multicolumn{6}{l}{\emph{Without CUSUM+E}}\\
+D0 / CA / CA+CBF & Step $+3.0$ & 20 / 0 / 0 & 0 / 20 / 20 (0.095\,s) & $-5.88$ / 10.13 / 10.18 & 0.64 / 2.96 (CA)\\
+D0 / D0+CBF / CA & Ramp $1.0$\,m/s$^3$ & 20 / 0 / 0 & 0 / 0 / 20 (3.06\,s) & $-5.95$ / 10.06 / 9.09 & 1.01 / 3.13 (CA)\\
+D0 / D0+CBF / CA & Osc.\ ($|\Delta v|<1.5$) & 0 / 0 / 0 & 0 / 0 / 0 & 9.19 / 10.21 / 9.19 & 0.87 / 2.20 (CA)\\
+D0 / D0+CBF / CA & Tapered sine ($A{=}1.35$) & 0 / 0 / 0 & 0 / 0 / 0 & 9.76 / 10.21 / 9.76 & 2.51 / 31.37 (CBF)\\\midrule
+\multicolumn{6}{l}{\emph{With CUSUM+E (CA+CUSUM+E without CBF, and CA+CUSUM+E+CBF)}}\\
+CA+CUSUM+E / +CBF & Ramp $1.0$\,m/s$^3$ & 0 / 0 & 20 / 20 (2.30 / 2.29\,s) & 9.74 / 10.21 & 0.70 / 3.77 (no CBF)\\
+CA+CUSUM+E / +CBF & Osc.\ ($|\Delta v|<1.5$) & 0 / 0 & 20 / 20 (5.70 / 4.83\,s) & 10.00 / 10.12 & 0.48 / 1.91 (no CBF)\\
+CA+CUSUM+E / +CBF & Tapered sine ($A{=}1.35$) & 0 / 0 & 20 / 20 (4.09 / 4.09\,s) & 10.16 / 10.20 & 3.80 / 9.69 (jerk)\\\bottomrule
 \end{tabular}}\end{table}
 
 \paragraph*{Wireless Blackouts, Multi-Attacker Collusion, Switching, and Radar Spoofing}
 
-Under an 802.11p CSMA/CA Markov channel (up to $25.4\%$ drop, $192$\,ms p95 delay, 19-packet bursts) and 15 \texttt{ns-3.46} 5.9\,GHz runs ($83.07$--$99.91\%$ PDR), CA records zero collisions across L2 and A1--A3 (Table~\ref{tab:closures}), with one transient detection ($12.8$\,s, zero revocations) at $25.4\%$ drop. Replaying the 90-neighbor \texttt{ns-3.46} trace in SUMO TraCI again gives zero CA collisions in L2 and A2 (vs.\ $3/3$ D0 crashes). Under simultaneous A1/A2/A3 injection at $\{0,2,4\}$, CA+CBF prevents all collisions and detects every run (vs.\ $10/10$ D0 crashes). Post-revocation headway recovery ($h_{\rm post}=1.1$\,s) cuts A2 time gap from $0.965$\,s to $0.889$\,s with zero collisions.
+Under an 802.11p CSMA/CA Markov channel using \texttt{CA+CBF} without CUSUM (up to $25.4\%$ drop, $192$\,ms p95 delay, 19-packet bursts), CyberAdapt records zero collisions across L2 and A2 (Table~\ref{tab:closures_chan}), with one transient detection ($12.8$\,s, zero revocations) at $25.4\%$ drop. Across 15 standalone \texttt{ns-3.46} 5.9\,GHz runs ($83.07$--$99.91\%$ PDR) using \texttt{CA+CUSUM+E+CBF+RadarGuard}, CyberAdapt records zero collisions and full insider detection across L2 and A1--A3 (Table~\ref{tab:closures_chan}). Replaying the 90-neighbor \texttt{ns-3.46} trace in joint SUMO TraCI with core \texttt{CA} (without CBF or CUSUM) again gives zero collisions in L2 and A2 (vs.\ $3/3$ D0 crashes). Under simultaneous A1/A2/A3 injection at $\{0,2,4\}$ (\texttt{CA+CBF}, Table~\ref{tab:closures}), CyberAdapt prevents all collisions and detects every run (vs.\ $10/10$ D0 crashes). Post-revocation headway recovery (\texttt{CA} without CBF or CUSUM, comparing $h_{\rm post}=1.1$\,s against $h_{\rm fail}=1.6$\,s on the 20 A2 seeds) cuts A2 time gap from $0.965$\,s to $0.885$\,s with zero collisions ($9.89$\,m vs.\ $9.86$\,m min.\ gap).
 
-In $N=12$ platoons, Theorem~2 bounds downstream attenuation to $\|e_{11}\|_{L_2}/\|e_1\|_{L_2}\in[0.48,0.54]$. Range--derivative checks ($|\Delta d_{\rm rad}/\Delta t - (\bar{v}_{\rm rad}-\bar{v}_i)| > 1.2$\,m/s or $|\Delta d_{\rm rad}| > 2.5$\,m) remove $+5$\,m/s radar false revocations ($10/10 \to 0/10$) and prevent $+8$\,m range pull-away L2 collisions (Fig.~\ref{fig:cbf_radar_guard}(b)), while retaining $10/10$ A2 detection during concurrent radar velocity spoofing.
+In simulated $N=12$ platoons under \texttt{CA+CBF}, downstream attenuation measures $\|e_{11}\|_{L_2}/\|e_1\|_{L_2}\in[0.48,0.54]$ alongside Theorem~2's per-link switching stability ($\mu=0.127$). Range--derivative checks with \texttt{CA+CBF+RadarGuard} ($|\Delta d_{\rm rad}/\Delta t - (\bar{v}_{\rm rad}-\bar{v}_i)| > 1.2$\,m/s or $|\Delta d_{\rm rad}| > 2.5$\,m) remove $+5$\,m/s radar false revocations ($10/10 \to 0/10$) and prevent $+8$\,m range pull-away L2 collisions (Fig.~\ref{fig:cbf_radar_guard}(b)), while retaining $10/10$ A2 detection during concurrent radar velocity spoofing.
 
 \begin{figure}[!t]\centering\includegraphics[width=0.99\columnwidth]{figs/cbf_radar_guard.pdf}
 \caption{Safety closures during L2 braking ($t \in [30, 32.2]$\,s, seed~1; gaps clipped at 0\,m with $\times$ marking first contact). (a)~Radar-CBF (Theorem~1) prevents collision under $+1.15$\,m/s$^2$ stealth bias ($+2.87$\,m on seed~1, $+2.85$\,m mean vs.\ $-1.99$\,m). (b)~Range--derivative Radar Guard blocks an $+8$\,m range pull-away spoof on pair $2{\to}3$ ($+3.74$\,m on seed~1; platoon min.\ $+3.15$\,m vs.\ $-4.33$\,m mean unguarded, Table~\ref{tab:closures}).}\label{fig:cbf_radar_guard}\end{figure}
 
-\begin{table}[!t]\centering\caption{Validation of Extended Defense and Stability Mechanisms}\label{tab:closures}\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.15}
-\resizebox{\columnwidth}{!}{\begin{tabular}{llccc}\toprule
-Stress / mechanism & Condition tested & Baseline coll. / fault & New coll. / fault & Gap / metric\\\midrule
-Radar-CBF (Theorem~1) & L2 @ 10\,m/s & 1/10 coll. ($0.16$\,m) & 0/10 & $0.85 \pm 0.02$\,m\\
-Radar-CBF (Theorem~1) & $+1.15$\,m/s$^2$ stealth + L2 & 10/10 coll. ($-1.99$\,m) & 0/10 & $2.85 \pm 0.04$\,m\\
-802.11p Markov GE channel & Mod. / Heavy ($12\%$ / $25\%$ drop) & -- & 0/10 coll. (0 rev.) & $3.12$--$3.14$ / $9.99$--$10.04$\,m\\
-\texttt{ns-3.46} 802.11p ($0,40,90$ nb) & $0.1\%$, $3.4\%$, $16.9\%$ drop (15 runs) & 5/5 A2 (D0) & 0/5 each (L2, A1--A3) & $3.14$--$3.16$ / $10.09$--$10.20$\,m\\
-Joint SUMO + \texttt{ns-3.46} & Dense Nakagami fade ($16.9\%$ drop) & 3/3 A2 ($-4.50$\,m) & 0/3 each (L2, A2) & $0.67$ (L2) / $9.52$\,m (A2)\\[1.5pt]
-Multi-attacker $\{0,2,4\}$ & A1 / A2 / A3 simultaneous & 10/10 A2 ($-7.80$\,m) & 0/10 each & $8.72$ / $9.21$ / $8.53$\,m\\
-Post-rev. recovery & A2 $h_{\rm post}=1.1$\,s (20 seeds) & 0/20 ($0.965$\,s TG) & 0/20 & $9.89$\,m ($0.889$\,s TG)\\
-Radar Guard (vel. spoof) & $+5$\,m/s radar vel. in L2 & 10/10 false rev. & 0/10 coll., 0/10 rev. & $3.15$\,m ($w=0.921$)\\
-Radar Guard (range spoof) & $+8$\,m pull-away in L2 & 10/10 coll. ($-4.33$\,m) & 0/10 coll., 0/10 rev. & $3.15$\,m ($w=0.921$)\\
-$N=12$ $L_2$ switching (Thm.~2) & L1 / L2 / L3 / A2 & -- & 0/4 ($\mu=0.127$) & $\|e_{11}\|/\|e_1\|=0.48$--$0.54$\\\bottomrule
-\end{tabular}}\end{table}
+\begin{table*}[!t]\centering\caption{Channel Stress Validation (Markov GE, Standalone \texttt{ns-3.46}, and Joint SUMO+\texttt{ns-3.46})}\label{tab:closures_chan}\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{2.3cm}p{3.4cm}p{2.8cm}ccp{3.6cm}@{}}\toprule
+Channel stress & Config evaluated & Condition & Baseline coll. & CyberAdapt coll. & Gap / metric\\\midrule
+802.11p Markov GE & \texttt{CA+CBF} (no CUSUM) & Mod./Heavy ($12\%/25\%$ drop) & -- & 0/10 each (0 rev.) & $3.12$--$3.14$ (L2) / $9.99$--$10.04$\,m (A2)\\
+\texttt{ns-3.46} ($0,40,90$ nb) & \texttt{CA+CUSUM+E+\linebreak CBF+Guard} & $0.1\%, 3.4\%, 16.9\%$ drop & 5/5 A2 (D0) & 0/5 each (L2, A1--A3) & $3.14$--$3.16$ (L2) / $10.09$--$10.20$\,m\\
+Joint SUMO + \texttt{ns-3.46} & \texttt{CA} (no CBF, no CUSUM) & Dense fade ($16.9\%$ drop) & 3/3 A2 ($-4.50$\,m) & 0/3 each (L2, A2) & $0.67$ (L2) / $9.52$\,m (A2)\\\bottomrule
+\end{tabular}\end{table*}
+
+\begin{table*}[!t]\centering\caption{Safety, Governance Recovery, Radar Guard, and $N=12$ Attenuation Closures}\label{tab:closures}\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{2.7cm}p{3.4cm}p{3.1cm}p{2.3cm}p{2.2cm}p{2.5cm}@{}}\toprule
+Mechanism & Config evaluated & Condition & Baseline coll. / fault & New coll. / fault & Gap / metric\\\midrule
+Radar-CBF (Thm.~1) & \texttt{CA+CBF} (no CUSUM) & L2 @ 10\,m/s & 1/10 coll. ($0.16$\,m) & 0/10 & $0.85 \pm 0.02$\,m\\
+Radar-CBF (Thm.~1) & \texttt{CA+CBF} (no CUSUM) & $+1.15$\,m/s$^2$ stealth + L2 & 10/10 coll. ($-1.99$\,m) & 0/10 & $2.85 \pm 0.04$\,m\\
+Multi-attacker $\{0,2,4\}$ & \texttt{CA+CBF} (no CUSUM) & A1 / A2 / A3 simultaneous & 10/10 A2 ($-7.80$\,m) & 0/10 each & $8.72$ / $9.21$ / $8.53$\,m\\
+Post-rev. recovery & \texttt{CA} (no CBF, no CUSUM) & A2 $h_{\rm post}=1.1$\,s (20 seeds) & 0/20 ($0.965$\,s TG) & 0/20 & $9.89$\,m ($0.885$\,s TG)\\
+Radar Guard (vel. spoof) & \texttt{CA+CBF+Guard} (no CUSUM) & $+5$\,m/s radar vel. in L2 & 10/10 false rev. & 0/10 coll., 0/10 rev. & $3.15$\,m ($w=0.921$)\\
+Radar Guard (range spoof) & \texttt{CA+CBF+Guard} (no CUSUM) & $+8$\,m pull-away in L2 & 10/10 coll. ($-4.33$\,m) & 0/10 coll., 0/10 rev. & $3.15$\,m ($w=0.921$)\\
+$N=12$ simulated atten. & \texttt{CA+CBF} (no CUSUM) & L1 / L2 / L3 / A2 ($\mu=0.127$) & -- & 0/4 & $\|e_{11}\|/\|e_1\|=0.48$--$0.54$\\\bottomrule
+\end{tabular}\end{table*}
+
+\subsection{Recorded Leader-Motion Replay}\label{sec:openacc}
+To test CyberAdapt on empirical vehicle trajectories with all thresholds frozen ($J_{\rm lim} = 10$\,m/s$^3$), we replayed leader speeds (\texttt{Speed\_LV}, resampled without extra smoothing) from the processed Ultra-AV~\cite{zhou2024ultraav} OpenACC~\cite{makridis2021openacc} AstaZero dataset. Although the file lists 32 pairs, adjacent pairs share vehicles within the same five-car platoon runs, leaving 8 independent drive leaders (\texttt{Trajectory\_ID} $\in \{0,4,8,12,16,20,24,28\}$). For benign runs, each leader segment begins at its first sample with $v \ge 2$\,m/s and keeps all subsequent trailing stops ($2.92$\,h total). For attack runs, the 8 drives yield 99 non-overlapping 100\,s windows starting at $v \ge 2$\,m/s (excluding 4 cold-start windows), each tested under A1, A2, A3, and a $+0.4$\,m/s$^2$ constant drift injected at $t = 20$\,s (396 runs per configuration). Only leader motion is recorded data; followers, on-board radar, V2X beacons, and attack injections remain simulated, and \texttt{CA+CBF} here runs with CUSUM disabled (CBF and CUSUM were not combined in this replay).
+
+Table~\ref{tab:openacc} reports the overall outcomes. All configurations complete the $2.92$\,h benign replay collision-free with zero false revocations ($0.00$\,h$^{-1}$). Under attack, D0 collides on all 99 A2 windows ($-9.85$\,m worst gap), whereas \texttt{CA}, \texttt{CA+CUSUM+E}, and \texttt{CA+CBF} avoid all collisions ($0/396$). \texttt{CA+CUSUM+E} detects all $396/396$ runs ($1.867$\,s mean delay, catching $99/99$ constant-drift runs in $6.270$\,s), while \texttt{CA} and \texttt{CA+CBF} (without CUSUM) detect all $297/297$ A1--A3 runs ($0.799$\,s and $0.772$\,s) and miss the sub-threshold $0.4$\,m/s$^2$ drift ($0/99$). Because the strongest deceleration in the AstaZero dataset is $3.4$\,m/s$^2$ ($3.44$\,m/s$^2$ overall), core \texttt{CA} alone stays collision-free; this replay therefore confirms no false revocations observed on real leader motion under frozen parameters, rather than establishing a collision-avoidance gain from CBF.
+
+\begin{table*}[!t]\centering\caption{Overall OpenACC AstaZero Leader-Motion Replay (8 Drives, 2.92\,h Benign; 99 Windows $\times$ 4 Attacks)}\label{tab:openacc}\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccccccc}\toprule
+Config & Benign coll. & Min gap (B / A) & Min $h_b$ (B / A) & False rev./h & Attack coll. & Det.\ rate & Mean delay (s)\\\midrule
+D0 & 0/8 & 2.48 / $-9.85$\,m & 1.50 / $-16.62$\,m & 0.00 & 99/396 & 0/396 (0.0\%) & --\\
+CA & 0/8 & 2.48 / 5.66\,m & 1.50 / 2.44\,m & 0.00 & 0/396 & 297/396 (75.0\%) & 0.799\\
+CA+CUSUM+E & 0/8 & 2.48 / 5.66\,m & 1.50 / 3.15\,m & 0.00 & 0/396 & 396/396 (100.0\%) & 1.867\\
+CA+CBF (no CUSUM) & 0/8 & 2.48 / 5.57\,m & 1.50 / 3.13\,m & 0.00 & 0/396 & 297/396 (75.0\%) & 0.772\\\bottomrule
+\end{tabular}\end{table*}
 
 \section{Discussion}
 \subsection{Security Considerations}\label{sec:sec_consid}
 \textbf{Nonce reuse.} The token is secure only with fresh nonces, and our experiment confirms that reuse exposes the blinding scalar. A deployed prover should derive nonces deterministically from the secret and the context, or from a hardened random source, and should never accept caller-supplied nonces outside of tests.
 
-\textbf{Variable-time SMBP.} SMBP branches on secret bits and therefore leaks timing information; a deployment should use the constant-time fixed-base routine of the library, which is also faster.
-
 \textbf{Bloom filter.} The false-positive rate in (6) grows as the revocation list fills, and the filter cannot delete entries, so it must be rebuilt and redistributed periodically.
 
-\textbf{Revocation delay and sub-threshold evasion.} In A2, mean revocation occurs 15.7\,s after attack onset (vs.\ 0.34\,s detection), during which safety relies on trust weighting, headway expansion, and Radar-CBF rather than gate exclusion. Baseline CA misses sub-threshold $0.4$--$1.4$\,m/s$^2$ biases ($0/10$ detections, gaps to 4.50\,m); Energy-EWMA + Bounded-CUSUM catches all tested biases down to $0.4$\,m/s$^2$ ($120/120$ runs) with $0/60$ benign false revocations, though constant-sign/ramp biases strictly below the $\approx 0.30$\,m/s$^2$ CUSUM deadzone ($k_{\rm ref}\iota_{\rm lim}$) and zero-mean oscillations below the energy floor $E_{\rm thr}$ ($\approx 0.36$\,m/s$^2$ rms) remain undetectable without raising false alarms.
+\textbf{Revocation delay and sub-threshold evasion.} In A2, mean revocation occurs 15.7\,s after attack onset (vs.\ 0.34\,s detection), during which safety relies on trust weighting, headway expansion, and Radar-CBF rather than gate exclusion. Baseline CA does not detect sub-threshold biases of $0.4$--$1.4$\,m/s$^2$ ($0/10$ detections, gaps down to 4.50\,m). With Energy-EWMA and Bounded-CUSUM added, every tested bias down to $0.4$\,m/s$^2$ is caught ($120/120$ runs) with no false revocation in 60 benign runs. Two classes remain undetectable without raising false alarms: constant-sign or ramp biases strictly below the $\approx 0.30$\,m/s$^2$ CUSUM deadzone ($k_{\rm ref}\iota_{\rm lim}$), and zero-mean oscillations below the energy floor $E_{\rm thr}$ ($\approx 0.36$\,m/s$^2$ rms).
 
 \textbf{Privacy, revocation governance, and radar dependence.} Because $C$ persists across beacons, tokens remain linkable without pseudonym rotation. Single-reporter revocation ($w\le 0.2$ for 1\,s) relies on local sensor evidence; quorum ($k$-of-$n$) corroboration to prevent rogue followers from framing an honest predecessor is left as governance future work. Single-sensor radar velocity and range spoofs are neutralized by range--derivative checking; coherent physical lockstep spoofing of \emph{both} radar and V2X history remains unobservable locally.
 
 \subsection{Comparison With MA-ABSE-AR and Same-CPU IEEE 1609.2}
-Table~\ref{tab:cmp} contrasts CyberAdapt qualitatively with MA-ABSE-AR~\cite{chen2026} and against OpenSSL~\cite{openssl} and JDK~25 IEEE~1609.2 ECDSA-P256 on the \textbf{same i7-14650HX CPU} ($n=3000$). Uncached per-beacon verification ($61.90\,\mu$s ZK + $42.26\,\mu$s RSU Schnorr cert + $0.252\,\mu$s MAC + H-PO/Bloom $\approx 104.7\,\mu$s, or $62.4\,\mu$s cached) sits in the same latency class as OpenSSL ECDSA-P256 ($107.0\,\mu$s per check, $\approx 214\,\mu$s uncached w/ cert; Rust, OpenSSL, and JDK differ in runtime stack). As an authentication-only defense (modeled by D1 in Table~\ref{tab:coll}), MA-ABSE-AR blocks outsiders ($20/20$) but admits A2 insiders ($0/20$ detection, $20/20$ un-filtered collisions).
+Table~\ref{tab:cmp} contrasts CyberAdapt qualitatively with MA-ABSE-AR~\cite{chen2026} and against OpenSSL~\cite{openssl} and JDK~25 IEEE~1609.2 ECDSA-P256 on the \textbf{same i7-14650HX CPU} ($n=3000$). Uncached per-beacon verification ($61.90\,\mu$s ZK + $42.26\,\mu$s RSU Schnorr cert + $0.252\,\mu$s MAC + H-PO/Bloom $\approx 104.7\,\mu$s, or $62.4\,\mu$s cached) sits in the same latency class as OpenSSL ECDSA-P256 ($107.0\,\mu$s per check, $\approx 214\,\mu$s uncached w/ cert; Rust, OpenSSL, and JDK differ in runtime stack). In our simulations, the authentication-only proxy D1 (Table~\ref{tab:coll}) blocks outsiders ($20/20$) but admits A2 insiders ($0/20$ detection, $20/20$ unfiltered collisions); because MA-ABSE-AR enforces cryptographic access control without kinematic verification, it leaves the same insider vulnerability unaddressed.
 
 \begin{table}[!t]\centering\caption{Comparison With MA-ABSE-AR~\cite{chen2026} and Same-CPU IEEE 1609.2}\label{tab:cmp}\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.15}
 \resizebox{\columnwidth}{!}{\begin{tabular}{llll}\toprule
@@ -581,50 +549,229 @@ Testbed & External literature baseline & \textbf{i7-14650HX (OpenSSL / JDK 25)} 
 Insider false data & Not addressed & Not addressed & Detected and mitigated (A1--A3)\\\bottomrule
 \end{tabular}}\end{table}
 
+Because authorization comes from the RSU certificate, the gate could also be instantiated with IEEE~1609.2 ECDSA; ZK-TAT has comparable cost (Table~\ref{tab:cmp}) but, with a persistent commitment $C$, offers no unlinkability. We did not evaluate whether ZK-TAT improves on ECDSA inside the same pipeline, and we leave that comparison to future work.
+
 \textbf{Control-layer defenses.} Lyons~\emph{et al.}~\cite{lyons2026} guarantee collision avoidance under undetected false data on scaled robots without beacon authentication; CyberAdapt pairs Radar-CBF (Theorem~1) with Ristretto255 authentication, continuous grading, and Bounded-CUSUM drift detection, leaving scaled-robot tests as complementary future work.
 
 \subsection{Remaining Boundaries and Limitations}\label{sec:limits}
 \begin{enumerate}
 \item \emph{Simulation hardware:} Host benchmarks use Rust, SUMO TraCI, and \texttt{ns-3.46} traces without embedded OBUs, scaled robots, or bidirectional OMNeT++/PLEXE co-simulation~\cite{sommer2011,segata2014}.
-\item \emph{Scripted scenarios:} Thresholds and trajectories are scripted rather than OpenACC/NGSIM logs; $0.4$\,m/s$^2$ drifts take $6.4$--$21.4$\,s ($13.6$--$21.4$\,s ramp/sine) to flag, and~\cite{lyons2026} is represented by a bounded-feedforward proxy rather than its Kalman observer.
+\item \emph{Scripted components and mild recorded braking:} Although Section~\ref{sec:openacc} replays 8 processed Ultra-AV OpenACC AstaZero leader drives ($2.92$\,h benign, peak deceleration $3.4$\,m/s$^2$) with frozen thresholds, followers, radar, beacons, and attacks remain simulated; harder empirical braking ($> 3.5$\,m/s$^2$) and NGSIM logs were not evaluated. Under \texttt{CA+CUSUM+E}, $0.4$\,m/s$^2$ drifts take $6.4$--$21.4$\,s ($13.6$--$21.4$\,s ramp/sine) to flag, and~\cite{lyons2026} is represented by a bounded-feedforward proxy rather than its Kalman observer.
 \item \emph{Spoofing, governance \& bytecode:} Coherent dual radar/V2X spoofing is locally unobservable, quorum revocation awaits future work, and MA-ABSE-AR comparison lacks bundled JPBC bytecode.
 \end{enumerate}
 
 \section{Conclusion}
-CyberAdapt pairs a sub-millisecond Ristretto255 gate (ZK-TAT, RSU Schnorr cert, Ristretto255 ECDH keys, H-PO, and Bloom revocation) with a radar-verified trust supervisor, graded blending, slew-limited headway, Bounded-CUSUM drift monitoring, a range--derivative radar guard, and a Radar-CBF filter backed by collision invariance (Theorem~1) and a switching stability certificate (Theorem~2). Core CA eliminates nominal false-acceleration crashes without CBF (0/20 custom, 0/3 SUMO, 0/5 \texttt{ns-3.46}) and survives L2 braking across 14--28\,m/s. Adding Radar-CBF (CA+CBF) closes the 10\,m/s L2 margin (0/10), while Bounded-CUSUM and Energy-EWMA catch $\ge 0.4$\,m/s$^2$ drifts (6.4--21.4\,s) and consistent-$(v,a)$ spoofers (2.30--5.70\,s). Compared with gate-only and bounded-authority CBF baselines, CyberAdapt's gate removes outsider jerks, while its supervisor cuts A1 phantom braking over unbounded feedforward, halves bounded-authority decel/jerk, and revokes insiders. Future work targets embedded OBUs, OpenACC/NGSIM traces, quorum revocation, and scaled robots.
+CyberAdapt blocks both the tested outsider packet attacks and the tested detectable insider attacks by placing a sub-millisecond Ristretto255 gate (ZK-TAT, RSU Schnorr cert, Ristretto255 ECDH keys, H-PO, and Bloom revocation) ahead of radar-based trust grading, slew-limited headway control, Bounded-CUSUM drift detection, range--derivative checks, and Radar-CBF protection backed by Theorems~1 and~2. A radar-only CBF supplies the collision guarantee within Theorem~1's $7$\,m/s$^2$ braking limit (under a $-9$\,m/s$^2$ panic stop, D2b+CBF, D2c+CBF, and Bounded+CBF had $0/20$ collisions vs.\ $1/20$ upstream for CA+CBF); CyberAdapt adds detection, smoother control under insider attack, and revocation on top of it. Without CBF, core CA prevents nominal false-acceleration crashes across 20 custom seeds, 3 standalone SUMO runs, 3 joint SUMO + \texttt{ns-3.46} runs, and 99 OpenACC AstaZero attack windows ($0/396$ crashes, $0.00$\,h$^{-1}$ false revocations over $2.92$\,h benign), while handling scripted L2 braking from 14 to 28\,m/s. Enabling Radar-CBF (\texttt{CA+CBF} without CUSUM) closes the 10\,m/s L2 edge case ($0/10$ crashes), Markov 802.11p channel stress, multi-attacker $\{0,2,4\}$ runs, and Radar Guard ($+5$\,m/s velocity and $+8$\,m range spoofs), while standalone \texttt{ns-3.46} runs remain crash-free under \texttt{CA+CUSUM+E+CBF+RadarGuard}. Separately, \texttt{CA+CUSUM+E} (without CBF) detects $0.4$\,m/s$^2$ drifts in $6.4$--$21.4$\,s and all tested $0.4$--$1.4$\,m/s$^2$ biases in $0.46$--$21.4$\,s ($0/60$ benign false revocations) plus $99/99$ OpenACC $0.4$\,m/s$^2$ drift windows ($6.27$\,s), while \texttt{CA+CUSUM+E} and \texttt{CA+CUSUM+E+CBF} flag consistent-$(v,a)$ spoofers in $2.29$--$5.70$\,s. Against gate-only and bounded-feedforward CBF baselines, the gate stops outsider jerks, while continuous trust filtering avoids unbounded A1 phantom braking, halves bounded-authority deceleration and jerk, and revokes detected insiders. Moving from simulation to embedded OBUs, NGSIM or harder-braking multi-vehicle logs, quorum revocation, and scaled testbeds remains future work.
 
-\begin{thebibliography}{31}
-\bibitem{ploeg2011}J. Ploeg, B. T. M. Scheepers, E. van Nunen, N. van de Wouw, and H. Nijmeijer, ``Design and experimental evaluation of cooperative adaptive cruise control,'' in \emph{Proc. 14th Int. IEEE Conf. Intell. Transp. Syst.}, Washington, DC, USA, Oct. 2011, pp. 260--265.
-\bibitem{santini2017}S. Santini, A. Salvi, A. S. Valente, A. Pescap{\'e}, M. Segata, and R. Lo Cigno, ``A consensus-based approach for platooning with intervehicular communications and its validation in realistic scenarios,'' \emph{IEEE Trans. Veh. Technol.}, vol. 66, no. 3, pp. 1985--1999, Mar. 2017.
-\bibitem{ieee1609}\emph{IEEE Standard for Wireless Access in Vehicular Environments---Security Services for Applications and Management Messages}, IEEE Std 1609.2-2016, 2016.
-\bibitem{raya2007}M. Raya and J.-P. Hubaux, ``Securing vehicular ad hoc networks,'' \emph{J. Comput. Secur.}, vol. 15, no. 1, pp. 39--68, 2007.
-\bibitem{chen2026}L. Chen, Y. Liu, H. Zhang, and J. Weng, ``Multi-authority attribute-based searchable encryption with attribute revocation for Internet of Vehicles,'' \emph{IEEE Trans. Veh. Technol.}, vol. 75, no. 5, pp. 8522--8533, May 2026, doi: 10.1109/TVT.2025.3629863.
-\bibitem{amoozadeh2015}M. Amoozadeh \emph{et al.}, ``Security vulnerabilities of connected vehicle streams and their impact on cooperative driving,'' \emph{IEEE Commun. Mag.}, vol. 53, no. 6, pp. 126--132, Jun. 2015.
-\bibitem{dadras2015}S. Dadras, R. M. Gerdes, and R. Sharma, ``Vehicular platooning in an adversarial environment,'' in \emph{Proc. 10th ACM Symp. Inf., Comput. Commun. Secur.}, Singapore, Apr. 2015, pp. 167--178.
-\bibitem{lyons2026}L. Lyons, M. Boldrer, and L. Ferranti, ``Distributed attack-resilient platooning against false data injection,'' \emph{IEEE Trans. Veh. Technol.}, vol. 75, no. 3, pp. 3888--3903, Mar. 2026, doi: 10.1109/TVT.2025.3614452.
-\bibitem{devalence2023}H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley, and F. Valsorda, ``The ristretto255 and decaf448 groups,'' Internet Eng. Task Force, RFC 9496, Dec. 2023.
-\bibitem{bloom1970}B. H. Bloom, ``Space/time trade-offs in hash coding with allowable errors,'' \emph{Commun. ACM}, vol. 13, no. 7, pp. 422--426, Jul. 1970.
-\bibitem{kirsch2008}A. Kirsch and M. Mitzenmacher, ``Less hashing, same performance: Building a better Bloom filter,'' \emph{Random Struct. Algorithms}, vol. 33, no. 2, pp. 187--218, Sep. 2008.
-\bibitem{biron2018}Z. A. Biron, S. Dey, and P. Pisu, ``Real-time detection and estimation of denial of service attack in connected vehicle systems,'' \emph{IEEE Trans. Intell. Transp. Syst.}, vol. 19, no. 12, pp. 3893--3902, Dec. 2018.
-\bibitem{petrillo2018}A. Petrillo, A. Pescap{\'e}, and S. Santini, ``A collaborative approach for improving the security of vehicular scenarios: The case of platooning,'' \emph{Comput. Commun.}, vol. 122, pp. 59--75, Jun. 2018.
-\bibitem{vanderheijden2018}R. W. van der Heijden, T. Lukaseder, and F. Kargl, ``VeReMi: A dataset for comparable evaluation of misbehavior detection mechanisms in VANETs,'' in \emph{Proc. EAI SecureComm}, Singapore, Aug. 2018, pp. 318--337.
-\bibitem{hamburg2015}M. Hamburg, ``Decaf: Eliminating cofactors through point compression,'' in \emph{Advances in Cryptology---CRYPTO 2015}. Berlin, Germany: Springer, 2015, pp. 705--723.
-\bibitem{bernstein2006}D. J. Bernstein, ``Curve25519: New Diffie--Hellman speed records,'' in \emph{Public Key Cryptography---PKC 2006}. Berlin, Germany: Springer, 2006, pp. 207--228.
-\bibitem{pedersen1991}T. P. Pedersen, ``Non-interactive and information-theoretic secure verifiable secret sharing,'' in \emph{Advances in Cryptology---CRYPTO '91}. Berlin, Germany: Springer, 1992, pp. 129--140.
-\bibitem{schnorr1991}C. P. Schnorr, ``Efficient signature generation by smart cards,'' \emph{J. Cryptol.}, vol. 4, no. 3, pp. 161--174, 1991.
-\bibitem{fiat1986}A. Fiat and A. Shamir, ``How to prove yourself: Practical solutions to identification and signature problems,'' in \emph{Advances in Cryptology---CRYPTO '86}. Berlin, Germany: Springer, 1987, pp. 186--194.
-\bibitem{bgmw1992}E. F. Brickell, D. M. Gordon, K. S. McCurley, and D. B. Wilson, ``Fast exponentiation with precomputation,'' in \emph{Advances in Cryptology---EUROCRYPT '92}. Berlin, Germany: Springer, 1993, pp. 200--207.
-\bibitem{fips180}\emph{Secure Hash Standard (SHS)}, NIST FIPS PUB 180-4, Aug. 2015.
-\bibitem{rfc2104}H. Krawczyk, M. Bellare, and R. Canetti, ``HMAC: Keyed-hashing for message authentication,'' Internet Eng. Task Force, RFC 2104, Feb. 1997.
-\bibitem{dalek}\emph{curve25519-dalek: A pure-Rust implementation of group operations on Ristretto and Curve25519}, version 4.1. [Online]. Available: https://github.com/dalek-cryptography/curve25519-dalek
-\bibitem{page1954}E. S. Page, ``Continuous inspection schemes,'' \emph{Biometrika}, vol. 41, no. 1/2, pp. 100--115, Jun. 1954.
-\bibitem{ames2019}A. D. Ames, S. Coogan, M. Egerstedt, G. Notomista, K. Sreenath, and P. Tabuada, ``Control barrier functions: Theory and applications,'' in \emph{Proc. 18th Eur. Control Conf. (ECC)}, Naples, Italy, Jun. 2019, pp. 3420--3431.
-\bibitem{khalil2002}H. K. Khalil, \emph{Nonlinear Systems}, 3rd ed. Upper Saddle River, NJ, USA: Prentice Hall, 2002.
-\bibitem{lopez2018sumo}P. A. Lopez \emph{et al.}, ``Microscopic traffic simulation using SUMO,'' in \emph{Proc. 21st Int. IEEE Conf. Intell. Transp. Syst. (ITSC)}, Maui, HI, USA, Nov. 2018, pp. 2575--2582.
-\bibitem{henderson2008ns3}T. R. Henderson, M. Lacage, G. F. Riley, C. Dowell, and J. Kopena, ``Network simulations with the ns-3 simulator,'' in \emph{Proc. ACM SIGCOMM (Demo)}, Seattle, WA, USA, Aug. 2008.
-\bibitem{openssl}\emph{OpenSSL: Cryptography and SSL/TLS Toolkit}. [Online]. Available: https://www.openssl.org/
-\bibitem{sommer2011}C. Sommer, R. German, and F. Dressler, ``Bidirectionally coupled network and road traffic simulation for improved IVC analysis,'' \emph{IEEE Trans. Mobile Comput.}, vol. 10, no. 1, pp. 3--15, Jan. 2011.
-\bibitem{segata2014}M. Segata, S. Joerer, B. Bloessl, C. Sommer, F. Dressler, and R. Lo Cigno, ``Plexe: A platooning extension for Veins,'' in \emph{Proc. 6th IEEE Veh. Netw. Conf.}, Paderborn, Germany, Dec. 2014, pp. 53--60.
+\appendix
+\section{Authentication-Gate Propositions}\label{app:gate}
+\setcounter{proposition}{0}
+\begin{proposition}[Completeness]\label{prop:comp}
+An honestly generated token for context $\mathrm{ctx}$ is accepted.
+\end{proposition}
+\begin{proof}
+Substituting (4) into (5) gives $R' = (k_1 + er)G + (k_2 + ev)H - e(rG + vH) = k_1G + k_2H = R$, so the verifier recomputes the challenge that the prover used.
+\end{proof}
+
+\begin{proposition}[Knowledge extraction, binding, and hiding]\label{prop:pok}
+In the random-oracle model, any prover that produces accepting tokens with non-negligible probability knows an opening $(r, v)$ of $C$. The commitment is perfectly hiding, and it is computationally binding as long as $\log_G H$ is unknown.
+\end{proposition}
+\begin{proof}[Proof sketch]
+Two accepting transcripts with the same $R$ and different challenges $e \ne e'$ give $r = (s_1 - s_1')/(e - e')$ and $v = (s_2 - s_2')/(e - e')$, and the forking lemma supplies such a pair. Two different openings of the same $C$ would reveal $\log_G H$. For hiding, every $C$ is consistent with every $v$ for some $r$. The protocol is honest-verifier zero-knowledge, because a simulator can choose $e$, $s_1$, and $s_2$ at random and set $R = s_1G + s_2H - eC$. These are textbook results~\cite{schnorr1991,pedersen1991,fiat1986}, included for completeness rather than as a contribution.
+\end{proof}
+
+\begin{proposition}[A proof alone authorizes nothing]\label{prop:cert}
+A verifier that checks only the proof can be made to accept a token for any identity.
+\end{proposition}
+\begin{proof}
+The party picks arbitrary $r'$ and $v'$, forms $C' = r'G + v'H$, and runs the protocol honestly; by Proposition~\ref{prop:comp} the token is accepted. Authorization therefore has to come from somewhere else, and here that is the RSU. If the verifier also demands a valid RSU certificate on $C$, a forger must either forge the certificate or reuse an enrolled commitment. Our tests behave this way: a token for an uncertified identity passed the proof check and failed only at the certificate check, in both the Rust and Python implementations (Section~\ref{sec:eval_gate}).
+\end{proof}
+
+\begin{proposition}[Context binding and replay]\label{prop:ctx}
+A token cannot be moved to different beacon content, and a replayed beacon fails either the freshness window or the sequence check.
+\end{proposition}
+\begin{proof}
+The challenge $e$ is a hash that includes $\mathrm{ctx}$, and $\mathrm{ctx}$ binds the beacon content. Attaching the token to other content changes $\mathrm{ctx}$, so the verifier expects a different challenge and the check fails except with negligible probability. An unmodified replay is either older than 200\,ms or carries a sequence number no greater than the last one accepted.
+\end{proof}
+
+\emph{Remark (nonce reuse).} If the same pair $(k_1, k_2)$ is used for two tokens with different challenges $e \ne e'$, the algebra from Proposition~\ref{prop:pok} recovers $r$ and $v$. We reproduced this by recovering $r$ in both implementations, which is why nonces must be fresh or derived deterministically.
+
+\section*{CRediT authorship contribution statement}
+Srinath Manda: Conceptualization, Methodology, Software, Investigation, Validation, Writing - original draft. Shivaram More: Methodology, Software, Investigation, Validation, Writing - review and editing. Krishna Koushik: Software, Investigation, Writing - review and editing. P. Vimala Manohara Ruth: Supervision, Writing - review and editing.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The code and result files are available at \url{https://github.com/srinath-manda/CyberAdapt.git}. The third-party trajectory data are available from the sources cited in the article.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Gemini (Google) to assist with code development, simulation analysis. After using these tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{ploeg2011}
+J.~Ploeg, B.~T.~M. Scheepers, E.~van Nunen, N.~van~de Wouw, H.~Nijmeijer,
+  Design and experimental evaluation of cooperative adaptive cruise control,
+  in: Proc. 14th Int. IEEE Conf. Intell. Transp. Syst., Washington, DC, USA,
+  2011, pp. 260--265.
+
+\bibitem{santini2017}
+S.~Santini, A.~Salvi, A.~S. Valente, A.~Pescap{\'e}, M.~Segata, R.~{Lo Cigno},
+  A consensus-based approach for platooning with intervehicular communications
+  and its validation in realistic scenarios, IEEE Trans. Veh. Technol. 66~(3)
+  (2017) 1985--1999.
+
+\bibitem{ieee1609}
+{IEEE Standard for Wireless Access in Vehicular Environments---Security
+  Services for Applications and Management Messages}, IEEE Std 1609.2-2016
+  (2016).
+
+\bibitem{raya2007}
+M.~Raya, J.-P. Hubaux, Securing vehicular ad hoc networks, J. Comput. Secur.
+  15~(1) (2007) 39--68.
+
+\bibitem{chen2026}
+L.~Chen, Y.~Liu, H.~Zhang, J.~Weng, Multi-authority attribute-based searchable
+  encryption with attribute revocation for {Internet of Vehicles}, IEEE Trans.
+  Veh. Technol. 75~(5) (2026) 8522--8533.
+\newblock \href {https://doi.org/10.1109/TVT.2025.3629863}
+  {\path{doi:10.1109/TVT.2025.3629863}}.
+
+\bibitem{amoozadeh2015}
+M.~Amoozadeh, H.~Deng, C.-N. Chuah, H.~M. Zhang, D.~Ghosal, Security
+  vulnerabilities of connected vehicle streams and their impact on cooperative
+  driving, IEEE Commun. Mag. 53~(6) (2015) 126--132.
+
+\bibitem{dadras2015}
+S.~Dadras, R.~M. Gerdes, R.~Sharma, Vehicular platooning in an adversarial
+  environment, in: Proc. 10th ACM Symp. Inf., Comput. Commun. Secur.,
+  Singapore, 2015, pp. 167--178.
+
+\bibitem{lyons2026}
+L.~Lyons, M.~Boldrer, L.~Ferranti, Distributed attack-resilient platooning
+  against false data injection, IEEE Trans. Veh. Technol. 75~(3) (2026)
+  3888--3903.
+\newblock \href {https://doi.org/10.1109/TVT.2025.3614452}
+  {\path{doi:10.1109/TVT.2025.3614452}}.
+
+\bibitem{devalence2023}
+H.~{de Valence}, J.~Grigg, M.~Hamburg, I.~Lovecruft, G.~Tankersley,
+  F.~Valsorda, The ristretto255 and decaf448 groups, RFC 9496, Internet Eng.
+  Task Force (Dec. 2023).
+
+\bibitem{bloom1970}
+B.~H. Bloom, Space/time trade-offs in hash coding with allowable errors,
+  Commun. ACM 13~(7) (1970) 422--426.
+
+\bibitem{kirsch2008}
+A.~Kirsch, M.~Mitzenmacher, Less hashing, same performance: Building a better
+  {Bloom} filter, Random Struct. Algorithms 33~(2) (2008) 187--218.
+
+\bibitem{biron2018}
+Z.~A. Biron, S.~Dey, P.~Pisu, Real-time detection and estimation of denial of
+  service attack in connected vehicle systems, IEEE Trans. Intell. Transp.
+  Syst. 19~(12) (2018) 3893--3902.
+
+\bibitem{petrillo2018}
+A.~Petrillo, A.~Pescap{\'e}, S.~Santini, A collaborative approach for improving
+  the security of vehicular scenarios: The case of platooning, Comput. Commun.
+  122 (2018) 59--75.
+
+\bibitem{vanderheijden2018}
+R.~W. {van der Heijden}, T.~Lukaseder, F.~Kargl, {VeReMi}: A dataset for
+  comparable evaluation of misbehavior detection mechanisms in {VANETs}, in:
+  Proc. EAI SecureComm, Singapore, 2018, pp. 318--337.
+
+\bibitem{hamburg2015}
+M.~Hamburg, Decaf: Eliminating cofactors through point compression, in:
+  Advances in Cryptology---CRYPTO 2015, Springer, Berlin, Germany, 2015, pp.
+  705--723.
+
+\bibitem{bernstein2006}
+D.~J. Bernstein, Curve25519: New {Diffie--Hellman} speed records, in: Public
+  Key Cryptography---PKC 2006, Springer, Berlin, Germany, 2006, pp. 207--228.
+
+\bibitem{pedersen1991}
+T.~P. Pedersen, Non-interactive and information-theoretic secure verifiable
+  secret sharing, in: Advances in Cryptology---CRYPTO '91, Springer, Berlin,
+  Germany, 1992, pp. 129--140.
+
+\bibitem{schnorr1991}
+C.~P. Schnorr, Efficient signature generation by smart cards, J. Cryptol. 4~(3)
+  (1991) 161--174.
+
+\bibitem{fiat1986}
+A.~Fiat, A.~Shamir, How to prove yourself: Practical solutions to
+  identification and signature problems, in: Advances in Cryptology---CRYPTO
+  '86, Springer, Berlin, Germany, 1987, pp. 186--194.
+
+\bibitem{fips180}
+{Secure Hash Standard (SHS)}, FIPS PUB 180-4, NIST (Aug. 2015).
+
+\bibitem{rfc2104}
+H.~Krawczyk, M.~Bellare, R.~Canetti, {HMAC}: Keyed-hashing for message
+  authentication, RFC 2104, Internet Eng. Task Force (Feb. 1997).
+
+\bibitem{dalek}
+{curve25519-dalek}: A pure-{Rust} implementation of group operations on
+  {Ristretto} and {Curve25519}, version 4.1,
+  \url{https://github.com/dalek-cryptography/curve25519-dalek}.
+
+\bibitem{page1954}
+E.~S. Page, Continuous inspection schemes, Biometrika 41~(1/2) (1954) 100--115.
+
+\bibitem{ames2019}
+A.~D. Ames, S.~Coogan, M.~Egerstedt, G.~Notomista, K.~Sreenath, P.~Tabuada,
+  Control barrier functions: Theory and applications, in: Proc. 18th Eur.
+  Control Conf. (ECC), Naples, Italy, 2019, pp. 3420--3431.
+
+\bibitem{khalil2002}
+H.~K. Khalil, Nonlinear Systems, 3rd Edition, Prentice Hall, Upper Saddle
+  River, NJ, USA, 2002.
+
+\bibitem{lopez2018sumo}
+P.~A. Lopez, M.~Behrisch, L.~Bieker-Walz, J.~Erdmann, Y.-P. Fl{\"o}tter{\"o}d,
+  R.~Hilbrich, L.~L{\"u}cken, J.~Rummel, P.~Wagner, E.~Wie{\ss}ner, Microscopic
+  traffic simulation using {SUMO}, in: Proc. 21st Int. IEEE Conf. Intell.
+  Transp. Syst. (ITSC), Maui, HI, USA, 2018, pp. 2575--2582.
+
+\bibitem{henderson2008ns3}
+T.~R. Henderson, M.~Lacage, G.~F. Riley, C.~Dowell, J.~Kopena, Network
+  simulations with the ns-3 simulator, in: Proc. ACM SIGCOMM (Demo), Seattle,
+  WA, USA, 2008.
+
+\bibitem{openssl}
+{OpenSSL}: Cryptography and {SSL/TLS} toolkit, \url{https://www.openssl.org/}.
+
+\bibitem{sommer2011}
+C.~Sommer, R.~German, F.~Dressler, Bidirectionally coupled network and road
+  traffic simulation for improved {IVC} analysis, IEEE Trans. Mobile Comput.
+  10~(1) (2011) 3--15.
+
+\bibitem{segata2014}
+M.~Segata, S.~Joerer, B.~Bloessl, C.~Sommer, F.~Dressler, R.~{Lo Cigno}, Plexe:
+  A platooning extension for {Veins}, in: Proc. 6th IEEE Veh. Netw. Conf.,
+  Paderborn, Germany, 2014, pp. 53--60.
+
+\bibitem{zhou2024ultraav}
+H.~Zhou, K.~Ma, S.~Liang, X.~Li, X.~Qu, A unified longitudinal trajectory
+  dataset for automated vehicle, Sci. Data 11 (2024) 1123.
+\newblock \href {https://doi.org/10.1038/s41597-024-03795-y}
+  {\path{doi:10.1038/s41597-024-03795-y}}.
+
+\bibitem{makridis2021openacc}
+M.~Makridis, K.~Mattas, A.~Anesiadou, B.~Ciuffo, {OpenACC}. {An} open database of
+  car-following experiments to study the properties of commercial {ACC}
+  systems, Transp. Res. Part C, Emerg. Technol. 125 (2021) 103047.
+\newblock \href {https://doi.org/10.1016/j.trc.2021.103047}
+  {\path{doi:10.1016/j.trc.2021.103047}}.
+
 \end{thebibliography}
 
 \end{document}

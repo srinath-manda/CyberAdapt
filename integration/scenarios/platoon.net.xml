@@ -4,12 +4,12 @@
 <netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
 
     <input>
-        <node-files value="E:\final_proj_implementation\CyberAdapt_Final\integration\scenarios\platoon.nod.xml"/>
-        <edge-files value="E:\final_proj_implementation\CyberAdapt_Final\integration\scenarios\platoon.edg.xml"/>
+        <node-files value="platoon.nod.xml"/>
+        <edge-files value="platoon.edg.xml"/>
     </input>
 
     <output>
-        <output-file value="E:\final_proj_implementation\CyberAdapt_Final\integration\scenarios\platoon.net.xml"/>
+        <output-file value="platoon.net.xml"/>
     </output>
 
     <report>

@@ -2,36 +2,47 @@
 
 ## What You Have
 
-- **Main Benchmark (`results/sim_results.json`)**: `1,280` main runs (`8` scenarios × `8` defense variants × `20` seeds) + `400` $J_{\rm lim}$ sweep runs executed end-to-end via live Python–Rust FFI (`sim_integrated.py`, `1,520` gated runs, `10,594,776` live cryptographic beacons)
-- **Native Rust Crypto (`native/target/release/cyberadapt_native.dll`)**: Constant-time Ristretto255 ZK-TAT, RSU certs, Bloom filter, H-PO with `OnceLock` FFI caching
-- **Coupled Simulators (`sim/sim_integrated.py`, `integration/sumo_adapter.py`, `integration/ns3_v2x_platoon.cc`)**: Live FFI crypto gate + TrustSupervisor + Radar-CBF + Radar Guard + calibrated headless SUMO TraCI (`sumo_eval.py`) + real discrete-event `ns-3.46` IEEE 802.11p (`ns3_eval.py`)
-- **Research Extensions (`validation/`, `sim/v2x_channel.py`)**: Out-of-sample (`out_of_sample_eval.py`), Energy-EWMA CUSUM (`cusum_eval.py`), Markov 802.11p GE & multi-attacker closures (`limitations_eval.py`), and CQLF $L_2$ + Radar Guard + same-CPU ECDSA-P256 (`advanced_closures_eval.py`)
-- **Live Dashboard (`dashboard/server.py`)**: `python dashboard/server.py` → `http://127.0.0.1:8765`
+- **Main Benchmark (`results/sim_results.json`)**: `1,280` main runs (`8` scenarios × `8` defense variants × `20` seeds) + `400` $J_{\rm lim}$ sweep runs executed end-to-end via live Python–Rust FFI (`sim/sim_integrated.py`, `1,520` gated runs, `10,594,776` live cryptographic beacons).
+- **Native Rust Crypto (`native/src/`)**: Constant-time Ristretto255 ZK-TAT, RSU Schnorr certificates, Bloom revocation filter, H-PO tags, and ECDH key agreement compiled as `native/target/release/cyberadapt_native.dll` (or `.so`/`.dylib`).
+- **Coupled & Replay Validators (`validation/`, `integration/`)**:
+  - `validation/cusum_eval.py` — Energy-EWMA + Bounded-CUSUM sub-threshold drift evaluation
+  - `validation/fair_baselines_eval.py` — Equal-footing CBF, bounded-authority, and consistent-$(v,a)$ spoofer benchmarks
+  - `validation/limitations_eval.py` — Markov Gilbert–Elliott burst packet loss & multi-attacker collusion tests
+  - `validation/advanced_closures_eval.py` — Common quadratic Lyapunov $L_2$ switching stability, Radar Guard, & OpenSSL ECDSA-P256 timing
+  - `validation/out_of_sample_eval.py` — Randomized parameter & scenario generalization suite
+  - `validation/sumo_eval.py` — Calibrated Eclipse SUMO TraCI replication (`60` runs)
+  - `validation/ns3_eval.py` — Discrete-event `ns-3.46` IEEE 802.11p & joint SUMO + `ns-3` validation
+  - `validation/openacc_replay.py` — Replay driven by recorded Ultra-AV / OpenACC AstaZero leader motion (`1,616` runs across 8 drives; requires external `data/openacc/step3_ASta.csv`)
+- **Live Dashboard (`dashboard/server.py`)**: Run `python dashboard/server.py` and open `http://127.0.0.1:8765`.
 
 ## Common Workflows
 
-### 1. Regenerate Tables, Figures, Reports & Sync Submission Package
+### 1. Build Native Rust Gate & Run Full Test Suite
 ```bash
-cd E:\final_proj_implementation\CyberAdapt_Final
-python scripts/sync_submission.py
-```
-*(Runs `sim/gen.py`, `sim/report.py`, `scripts/generate_validation_report.py`, compiles `paper/paper.tex`, and mirrors outputs to `SUBMISSION/`.)*
-
-### 2. Run Verification & Full Test Suite
-```bash
+cd /path/to/CyberAdapt
+pip install -r requirements.txt
+cd native && cargo build --release && cd ..
 python scripts/run_all.py
 ```
-*(Runs `cargo test --release`, `pytest tests/`, `tests/verify_fast.py`, `scripts/verify_ablation.py`, and `scripts/verify_integrity.py`.)*
+*(Runs `cargo test --release`, `pytest tests/ -v`, `tests/verify_fast.py`, `scripts/verify_ablation.py`, and `scripts/verify_integrity.py`.)*
 
-### 3. Run SUMO, ns-3.46, Out-of-Sample, CUSUM & Closure Evaluations
+### 2. Run Validation Evaluations
 ```bash
-python validation/sumo_eval.py              # Saves results/sumo_results.json (60 TraCI runs)
-python validation/ns3_eval.py               # Runs ns-3.46 (WSL) + joint SUMO+ns3 -> results/ns3_results.json
-python validation/out_of_sample_eval.py     # Saves results/out_of_sample_results.json
-python validation/cusum_eval.py             # Saves results/cusum_results.json
-python validation/limitations_eval.py       # Saves results/limitations_eval.json
-python validation/advanced_closures_eval.py # Saves results/advanced_closures.json
-python validation/fair_baselines_eval.py    # Saves results/fair_baselines_results.json (24-core parallel)
+python validation/cusum_eval.py              # -> results/cusum_results.json
+python validation/fair_baselines_eval.py     # -> results/fair_baselines_results.json
+python validation/limitations_eval.py        # -> results/limitations_eval.json
+python validation/advanced_closures_eval.py  # -> results/advanced_closures.json
+python validation/out_of_sample_eval.py      # -> results/out_of_sample_results.json
+python validation/sumo_eval.py               # Requires Eclipse SUMO -> results/sumo_results.json
+python validation/ns3_eval.py                # Requires ns-3.46 (+ SUMO) -> results/ns3_results.json
+python validation/openacc_replay.py          # Requires data/openacc/step3_ASta.csv -> results/openacc_replay_results.json
+```
+
+### 3. Compile the Manuscript PDF
+```bash
+cd paper
+pdflatex -interaction=nonstopmode paper.tex
+pdflatex -interaction=nonstopmode paper.tex
 ```
 
 ### 4. Programmatic Usage (`src/analysis.py` & `src/metrics.py`)
@@ -51,9 +62,8 @@ comp = compare_configs(results, "A2", "D0", "CA", "gap_m")
 print(f"Diff: {comp['difference']:.2f}m, p={comp['p_value']:.4e}")
 ```
 
-## Reference Documents
-- [README.md](README.md) — Clean project map and quick commands
-- [docs/COMPLETE_PROJECT_DOCUMENT.md](docs/COMPLETE_PROJECT_DOCUMENT.md) — Comprehensive technical & audit reference
-- [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) — Generated 64-config validation metrics
-- [paper/paper.tex](paper/paper.tex) — Primary IEEE TVT manuscript source
-- [SUBMISSION/00_README.md](SUBMISSION/00_README.md) — Canonical submission bundle index
+## Key Files
+- [README.md](README.md) — Project overview, verified results, third-party dataset download links, and setup steps
+- [paper/paper.tex](paper/paper.tex) — *Vehicular Communications* (`elsarticle`) manuscript LaTeX source
+- [paper/paper.pdf](paper/paper.pdf) — Compiled manuscript PDF
+- [results/](results/) — Saved simulation and validation JSON outputs backing the paper

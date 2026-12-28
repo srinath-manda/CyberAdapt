@@ -1,0 +1,2324 @@
+{
+  "metadata": {
+    "source_csv": "data/openacc/step3_ASta.csv",
+    "leader_tids": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28
+    ],
+    "smoothing": null,
+    "filter_cutoff_hz": null,
+    "thresholds_frozen": true,
+    "CA+CBF_includes_cusum": false,
+    "seed": 1,
+    "total_benign_runs": 32,
+    "total_attack_runs": 1584,
+    "total_runs": 1616,
+    "elapsed_s": 323.8,
+    "workers": 24
+  },
+  "scripted_parity_check": {
+    "checked_runs": 1280,
+    "checked_keys": [
+      "A1_false_brake|CA_fixedh",
+      "A1_false_brake|CA_full",
+      "A1_false_brake|CA_noconsist",
+      "A1_false_brake|CA_norevoke",
+      "A1_false_brake|D0_none",
+      "A1_false_brake|D1_crypto",
+      "A1_false_brake|D2_binary_hnom",
+      "A1_false_brake|D2b_binary_hfail",
+      "A2_false_accel|CA_fixedh",
+      "A2_false_accel|CA_full",
+      "A2_false_accel|CA_noconsist",
+      "A2_false_accel|CA_norevoke",
+      "A2_false_accel|D0_none",
+      "A2_false_accel|D1_crypto",
+      "A2_false_accel|D2_binary_hnom",
+      "A2_false_accel|D2b_binary_hfail",
+      "A3_stealth_ramp|CA_fixedh",
+      "A3_stealth_ramp|CA_full",
+      "A3_stealth_ramp|CA_noconsist",
+      "A3_stealth_ramp|CA_norevoke",
+      "A3_stealth_ramp|D0_none",
+      "A3_stealth_ramp|D1_crypto",
+      "A3_stealth_ramp|D2_binary_hnom",
+      "A3_stealth_ramp|D2b_binary_hfail",
+      "A4_replay|CA_fixedh",
+      "A4_replay|CA_full",
+      "A4_replay|CA_noconsist",
+      "A4_replay|CA_norevoke",
+      "A4_replay|D0_none",
+      "A4_replay|D1_crypto",
+      "A4_replay|D2_binary_hnom",
+      "A4_replay|D2b_binary_hfail",
+      "A5_forged|CA_fixedh",
+      "A5_forged|CA_full",
+      "A5_forged|CA_noconsist",
+      "A5_forged|CA_norevoke",
+      "A5_forged|D0_none",
+      "A5_forged|D1_crypto",
+      "A5_forged|D2_binary_hnom",
+      "A5_forged|D2b_binary_hfail",
+      "L1_normal|CA_fixedh",
+      "L1_normal|CA_full",
+      "L1_normal|CA_noconsist",
+      "L1_normal|CA_norevoke",
+      "L1_normal|D0_none",
+      "L1_normal|D1_crypto",
+      "L1_normal|D2_binary_hnom",
+      "L1_normal|D2b_binary_hfail",
+      "L2_legit_brake|CA_fixedh",
+      "L2_legit_brake|CA_full",
+      "L2_legit_brake|CA_noconsist",
+      "L2_legit_brake|CA_norevoke",
+      "L2_legit_brake|D0_none",
+      "L2_legit_brake|D1_crypto",
+      "L2_legit_brake|D2_binary_hnom",
+      "L2_legit_brake|D2b_binary_hfail",
+      "L3_moderate_brake|CA_fixedh",
+      "L3_moderate_brake|CA_full",
+      "L3_moderate_brake|CA_noconsist",
+      "L3_moderate_brake|CA_norevoke",
+      "L3_moderate_brake|D0_none",
+      "L3_moderate_brake|D1_crypto",
+      "L3_moderate_brake|D2_binary_hnom",
+      "L3_moderate_brake|D2b_binary_hfail"
+    ],
+    "max_abs_min_gap_diff": 0.0,
+    "max_abs_mean_headway_diff": 0.0,
+    "max_abs_minw_diff": 0.0,
+    "identical": true
+  },
+  "excluded_low_speed_windows": [
+    {
+      "drive": 0,
+      "tid": 0,
+      "window_idx": 0,
+      "start_t": 0.1,
+      "start_v": 1.231
+    },
+    {
+      "drive": 1,
+      "tid": 4,
+      "window_idx": 0,
+      "start_t": 0.0,
+      "start_v": 1.6
+    },
+    {
+      "drive": 3,
+      "tid": 12,
+      "window_idx": 0,
+      "start_t": 0.0,
+      "start_v": 0.693
+    },
+    {
+      "drive": 5,
+      "tid": 20,
+      "window_idx": 0,
+      "start_t": 0.0,
+      "start_v": 0.106
+    }
+  ],
+  "by_drive": {
+    "0": {
+      "tid": 0,
+      "benign_start_t_s": 0.7,
+      "benign_start_v_ms": 2.109,
+      "benign_duration_s": 1943.0,
+      "later_low_speed": {
+        "episode_count": 1,
+        "total_low_speed_s": 2.4,
+        "min_speed_ms": 0.13,
+        "episodes": [
+          {
+            "t_start_s": 1941.4,
+            "t_end_s": 1943.7,
+            "samples": 24,
+            "duration_s": 2.4,
+            "min_speed_ms": 0.13
+          }
+        ]
+      },
+      "attack_windows": 18,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.5397,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.655,
+          "benign_min_hb_m": 1.674,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 72,
+          "attack_collisions": 18,
+          "attack_min_gap_m": -9.625,
+          "attack_min_hb_m": -15.205,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 6.8072679752684735,
+              "min_hb": 3.243886903504799,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 18,
+              "collisions": 18,
+              "min_gap": -9.624659717350596,
+              "min_hb": -15.204621024067482,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.420339334331402,
+              "min_hb": 4.152077569414171,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 6.7915956709982765,
+              "min_hb": 2.442587492166713,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.5397,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.655,
+          "benign_min_hb_m": 1.674,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 72,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 6.792,
+          "attack_min_hb_m": 2.443,
+          "detections": 54,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.752,
+          "revocations": 54,
+          "mean_rev_delay_s": 10.525,
+          "by_attack": {
+            "A1": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.623433881812616,
+              "min_hb": 4.315897464469611,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.634727974458656,
+              "min_hb": 4.315897464469611,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.3127777777777773
+            },
+            "A3": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.623433992999026,
+              "min_hb": 4.315897464469611,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.913333333333333
+            },
+            "drift_0.4": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 6.7915956709982765,
+              "min_hb": 2.442587492166713,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.5397,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.655,
+          "benign_min_hb_m": 1.674,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 72,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 8.623,
+          "attack_min_hb_m": 3.619,
+          "detections": 72,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.869,
+          "revocations": 72,
+          "mean_rev_delay_s": 4.31,
+          "by_attack": {
+            "A1": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.623433881812616,
+              "min_hb": 4.315897464469611,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.623434577088346,
+              "min_hb": 4.315897464469611,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.11888888888888813
+            },
+            "A3": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.623435108707781,
+              "min_hb": 4.315897464469611,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.0294444444444448
+            },
+            "drift_0.4": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.623461469279619,
+              "min_hb": 3.619168395297758,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.296666666666667
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.5397,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.652,
+          "benign_min_hb_m": 1.672,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 72,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 8.58,
+          "attack_min_hb_m": 4.291,
+          "detections": 54,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.748,
+          "revocations": 54,
+          "mean_rev_delay_s": 11.047,
+          "by_attack": {
+            "A1": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.626538533558914,
+              "min_hb": 4.357742306200186,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.63413946635319,
+              "min_hb": 4.357742306200186,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.30166666666666647
+            },
+            "A3": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.626538562415362,
+              "min_hb": 4.357742306200186,
+              "detections": 18,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.913333333333333
+            },
+            "drift_0.4": {
+              "n": 18,
+              "collisions": 0,
+              "min_gap": 8.579796066223253,
+              "min_hb": 4.291158810711585,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "tid": 4,
+      "benign_start_t_s": 0.3,
+      "benign_start_v_ms": 2.137,
+      "benign_duration_s": 2220.6,
+      "later_low_speed": {
+        "episode_count": 1,
+        "total_low_speed_s": 3.0,
+        "min_speed_ms": 0.1,
+        "episodes": [
+          {
+            "t_start_s": 2218.0,
+            "t_end_s": 2220.9,
+            "samples": 30,
+            "duration_s": 3.0,
+            "min_speed_ms": 0.1
+          }
+        ]
+      },
+      "attack_windows": 21,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.6168,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.673,
+          "benign_min_hb_m": 1.716,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 84,
+          "attack_collisions": 21,
+          "attack_min_gap_m": -9.853,
+          "attack_min_hb_m": -15.599,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 7.500618114677138,
+              "min_hb": 3.5487936821583315,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 21,
+              "collisions": 21,
+              "min_gap": -9.852688525534404,
+              "min_hb": -15.598542182495025,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 8.726895508734401,
+              "min_hb": 4.271136473077405,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 7.073345193675664,
+              "min_hb": 2.4593027154086964,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.6168,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.673,
+          "benign_min_hb_m": 1.716,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 84,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 7.078,
+          "attack_min_hb_m": 2.464,
+          "detections": 63,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.77,
+          "revocations": 63,
+          "mean_rev_delay_s": 13.934,
+          "by_attack": {
+            "A1": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.01837056092802,
+              "min_hb": 4.344929859031016,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 8.958358099366478,
+              "min_hb": 4.344929859031016,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.2299999999999996
+            },
+            "A3": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.01837056092802,
+              "min_hb": 4.344929859031016,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 2.049047619047619
+            },
+            "drift_0.4": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 7.077899245775143,
+              "min_hb": 2.4636146764585725,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.6168,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.673,
+          "benign_min_hb_m": 1.716,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 84,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 9.018,
+          "attack_min_hb_m": 3.563,
+          "detections": 84,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.863,
+          "revocations": 84,
+          "mean_rev_delay_s": 4.324,
+          "by_attack": {
+            "A1": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.01837056092802,
+              "min_hb": 4.344929859031016,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.01837056092802,
+              "min_hb": 4.344929859031016,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.11095238095238036
+            },
+            "A3": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.01837056092802,
+              "min_hb": 4.344929859031016,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.0580952380952386
+            },
+            "drift_0.4": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.01837056092802,
+              "min_hb": 3.563479245383898,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.253809523809524
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.6168,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.673,
+          "benign_min_hb_m": 1.716,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 84,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 8.958,
+          "attack_min_hb_m": 4.381,
+          "detections": 63,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.798,
+          "revocations": 63,
+          "mean_rev_delay_s": 13.287,
+          "by_attack": {
+            "A1": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.049766597061762,
+              "min_hb": 4.381418268433251,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 8.957866187037894,
+              "min_hb": 4.381418268433251,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.32999999999999946
+            },
+            "A3": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.049766597061762,
+              "min_hb": 4.381418268433251,
+              "detections": 21,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 2.0347619047619045
+            },
+            "drift_0.4": {
+              "n": 21,
+              "collisions": 0,
+              "min_gap": 9.049766597061762,
+              "min_hb": 4.381418268433251,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "tid": 8,
+      "benign_start_t_s": 0.0,
+      "benign_start_v_ms": 16.571,
+      "benign_duration_s": 1216.8,
+      "later_low_speed": {
+        "episode_count": 1,
+        "total_low_speed_s": 2.1,
+        "min_speed_ms": 0.117,
+        "episodes": [
+          {
+            "t_start_s": 1214.8,
+            "t_end_s": 1216.8,
+            "samples": 21,
+            "duration_s": 2.1,
+            "min_speed_ms": 0.117
+          }
+        ]
+      },
+      "attack_windows": 12,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.338,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.698,
+          "benign_min_hb_m": 1.702,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 48,
+          "attack_collisions": 12,
+          "attack_min_gap_m": -6.183,
+          "attack_min_hb_m": -13.971,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 9.036386588705739,
+              "min_hb": 4.087497728346461,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 12,
+              "collisions": 12,
+              "min_gap": -6.18250130680326,
+              "min_hb": -13.9706970019974,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.651274541262808,
+              "min_hb": 5.28136487799209,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 9.981684415627115,
+              "min_hb": 3.8223515219823767,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.338,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.698,
+          "benign_min_hb_m": 1.702,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 48,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 10.049,
+          "attack_min_hb_m": 3.822,
+          "detections": 36,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.697,
+          "revocations": 36,
+          "mean_rev_delay_s": 18.03,
+          "by_attack": {
+            "A1": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.864757376679279,
+              "min_hb": 5.547914392703662,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 11.37933850884582,
+              "min_hb": 5.616916201787351,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.129999999999999
+            },
+            "A3": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.868606927159192,
+              "min_hb": 5.518271529695928,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.9299999999999997
+            },
+            "drift_0.4": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.048702269325076,
+              "min_hb": 3.8223515219823767,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.338,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.698,
+          "benign_min_hb_m": 1.702,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 48,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 10.817,
+          "attack_min_hb_m": 4.618,
+          "detections": 48,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.859,
+          "revocations": 48,
+          "mean_rev_delay_s": 4.343,
+          "by_attack": {
+            "A1": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.864757376679279,
+              "min_hb": 5.547914392703662,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.85149369510151,
+              "min_hb": 5.5085578719068575,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.129999999999999
+            },
+            "A3": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.91758739158945,
+              "min_hb": 5.561492563768701,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.0466666666666675
+            },
+            "drift_0.4": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.81723785823516,
+              "min_hb": 4.617687030328092,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.23
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.338,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.696,
+          "benign_min_hb_m": 1.7,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 48,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 10.938,
+          "attack_min_hb_m": 5.557,
+          "detections": 36,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.694,
+          "revocations": 36,
+          "mean_rev_delay_s": 17.963,
+          "by_attack": {
+            "A1": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.937732679077158,
+              "min_hb": 5.588197545196962,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 11.499322216783582,
+              "min_hb": 5.91433374999114,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.12166666666666585
+            },
+            "A3": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 10.958709460637351,
+              "min_hb": 5.556879084797416,
+              "detections": 12,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.9299999999999997
+            },
+            "drift_0.4": {
+              "n": 12,
+              "collisions": 0,
+              "min_gap": 12.034705364373963,
+              "min_hb": 6.119437579614628,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "tid": 12,
+      "benign_start_t_s": 1.2,
+      "benign_start_v_ms": 2.037,
+      "benign_duration_s": 1231.8,
+      "later_low_speed": {
+        "episode_count": 1,
+        "total_low_speed_s": 3.0,
+        "min_speed_ms": 0.128,
+        "episodes": [
+          {
+            "t_start_s": 1230.1,
+            "t_end_s": 1233.0,
+            "samples": 30,
+            "duration_s": 3.0,
+            "min_speed_ms": 0.128
+          }
+        ]
+      },
+      "attack_windows": 11,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.3422,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.48,
+          "benign_min_hb_m": 1.498,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 11,
+          "attack_min_gap_m": -8.851,
+          "attack_min_hb_m": -15.617,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 7.512915672634506,
+              "min_hb": 3.7181931222991675,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 11,
+              "min_gap": -8.850646059546307,
+              "min_hb": -15.616787077638376,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.137583650994031,
+              "min_hb": 4.710353007480387,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 8.298880929663937,
+              "min_hb": 2.9730753415012643,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.3422,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.48,
+          "benign_min_hb_m": 1.498,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 8.354,
+          "attack_min_hb_m": 2.973,
+          "detections": 33,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.694,
+          "revocations": 33,
+          "mean_rev_delay_s": 15.523,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.560427903241646,
+              "min_hb": 4.862043560135759,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.977523526192499,
+              "min_hb": 4.862043560135759,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.1209090909090901
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.519587946161266,
+              "min_hb": 4.862043560135759,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.9299999999999997
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 8.354140912421599,
+              "min_hb": 2.9730753415012643,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.3422,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.48,
+          "benign_min_hb_m": 1.498,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 9.311,
+          "attack_min_hb_m": 3.981,
+          "detections": 44,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.85,
+          "revocations": 44,
+          "mean_rev_delay_s": 4.32,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.560427903241646,
+              "min_hb": 4.862043560135759,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.548843502599937,
+              "min_hb": 4.862043560135759,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.1209090909090901
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.61583066906411,
+              "min_hb": 4.862043560135759,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.0481818181818183
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.311274925660996,
+              "min_hb": 3.9808917280653136,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.202727272727273
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.3422,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.479,
+          "benign_min_hb_m": 1.496,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 9.52,
+          "attack_min_hb_m": 4.976,
+          "detections": 33,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.685,
+          "revocations": 33,
+          "mean_rev_delay_s": 15.581,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.560427903241646,
+              "min_hb": 4.992632524149674,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 10.0597970372487,
+              "min_hb": 5.145572688065916,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.09363636363636342
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 9.519587946161266,
+              "min_hb": 4.975981662066756,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.9299999999999997
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 10.117656571443149,
+              "min_hb": 5.145572688065916,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "tid": 16,
+      "benign_start_t_s": 0.0,
+      "benign_start_v_ms": 3.019,
+      "benign_duration_s": 1155.1,
+      "later_low_speed": {
+        "episode_count": 1,
+        "total_low_speed_s": 2.2,
+        "min_speed_ms": 0.135,
+        "episodes": [
+          {
+            "t_start_s": 1153.0,
+            "t_end_s": 1155.1,
+            "samples": 22,
+            "duration_s": 2.2,
+            "min_speed_ms": 0.135
+          }
+        ]
+      },
+      "attack_windows": 11,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.3209,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.669,
+          "benign_min_hb_m": 1.639,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 11,
+          "attack_min_gap_m": -7.91,
+          "attack_min_hb_m": -15.003,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 11,
+              "min_gap": -7.909748319644223,
+              "min_hb": -15.003404579218964,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.1331030607421324,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.3209,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.669,
+          "benign_min_hb_m": 1.639,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 5.655,
+          "attack_min_hb_m": 3.133,
+          "detections": 33,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.917,
+          "revocations": 33,
+          "mean_rev_delay_s": 15.296,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.6018181818181819
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 2.1199999999999997
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.1331030607421324,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.3209,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.669,
+          "benign_min_hb_m": 1.639,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 5.655,
+          "attack_min_hb_m": 3.154,
+          "detections": 44,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.889,
+          "revocations": 44,
+          "mean_rev_delay_s": 4.336,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.09363636363636342
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.0645454545454542
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.6550063485021695,
+              "min_hb": 3.153755903092529,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.366363636363637
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.3209,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.665,
+          "benign_min_hb_m": 1.636,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 44,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 5.566,
+          "attack_min_hb_m": 3.131,
+          "detections": 33,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.748,
+          "revocations": 33,
+          "mean_rev_delay_s": 15.235,
+          "by_attack": {
+            "A1": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.566284286937567,
+              "min_hb": 3.1306406323299703,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.566284286937567,
+              "min_hb": 3.1306406323299703,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.09363636363636406
+            },
+            "A3": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.566284286937567,
+              "min_hb": 3.1306406323299703,
+              "detections": 11,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 2.1199999999999997
+            },
+            "drift_0.4": {
+              "n": 11,
+              "collisions": 0,
+              "min_gap": 5.566284286937567,
+              "min_hb": 3.1306406323299703,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    },
+    "5": {
+      "tid": 20,
+      "benign_start_t_s": 2.2,
+      "benign_start_v_ms": 2.072,
+      "benign_duration_s": 909.7,
+      "later_low_speed": {
+        "episode_count": 1,
+        "total_low_speed_s": 2.2,
+        "min_speed_ms": 0.119,
+        "episodes": [
+          {
+            "t_start_s": 909.8,
+            "t_end_s": 911.9,
+            "samples": 22,
+            "duration_s": 2.2,
+            "min_speed_ms": 0.119
+          }
+        ]
+      },
+      "attack_windows": 8,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.2527,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.568,
+          "benign_min_hb_m": 1.551,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 32,
+          "attack_collisions": 8,
+          "attack_min_gap_m": -9.221,
+          "attack_min_hb_m": -16.049,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 7.67348963548352,
+              "min_hb": 3.769099691181333,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 8,
+              "collisions": 8,
+              "min_gap": -9.220562654941432,
+              "min_hb": -16.049075544755407,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.261154844694943,
+              "min_hb": 4.7061272200664,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 8.242825868172076,
+              "min_hb": 2.9701895519951265,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.2527,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.568,
+          "benign_min_hb_m": 1.551,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 32,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 8.357,
+          "attack_min_hb_m": 3.026,
+          "detections": 24,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.78,
+          "revocations": 24,
+          "mean_rev_delay_s": 14.984,
+          "by_attack": {
+            "A1": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.637653217705974,
+              "min_hb": 4.77850967813392,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.93448453064093,
+              "min_hb": 4.77850967813392,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.0924999999999998
+            },
+            "A3": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.59920699959605,
+              "min_hb": 4.77850967813392,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 2.2162499999999996
+            },
+            "drift_0.4": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 8.357499964997032,
+              "min_hb": 3.0264783298663493,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.2527,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.568,
+          "benign_min_hb_m": 1.551,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 32,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 9.377,
+          "attack_min_hb_m": 3.851,
+          "detections": 32,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.877,
+          "revocations": 32,
+          "mean_rev_delay_s": 4.348,
+          "by_attack": {
+            "A1": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.637653217705974,
+              "min_hb": 4.77850967813392,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.611414324616362,
+              "min_hb": 4.77850967813392,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.0924999999999998
+            },
+            "A3": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.685991506262667,
+              "min_hb": 4.77850967813392,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.1549999999999998
+            },
+            "drift_0.4": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.37746361270598,
+              "min_hb": 3.851372106360123,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.23
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.2527,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.555,
+          "benign_min_hb_m": 1.537,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 32,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 9.599,
+          "attack_min_hb_m": 4.984,
+          "detections": 24,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.775,
+          "revocations": 24,
+          "mean_rev_delay_s": 15.109,
+          "by_attack": {
+            "A1": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.63765323958296,
+              "min_hb": 4.998296864018086,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 10.147058270225614,
+              "min_hb": 5.112850957498884,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.08000000000000007
+            },
+            "A3": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 9.59920699959605,
+              "min_hb": 4.984318867991787,
+              "detections": 8,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 2.2162499999999996
+            },
+            "drift_0.4": {
+              "n": 8,
+              "collisions": 0,
+              "min_gap": 10.241524433773293,
+              "min_hb": 5.112850957498884,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    },
+    "6": {
+      "tid": 24,
+      "benign_start_t_s": 0.0,
+      "benign_start_v_ms": 3.426,
+      "benign_duration_s": 926.4,
+      "later_low_speed": {
+        "episode_count": 1,
+        "total_low_speed_s": 2.4,
+        "min_speed_ms": 0.126,
+        "episodes": [
+          {
+            "t_start_s": 924.1,
+            "t_end_s": 926.4,
+            "samples": 24,
+            "duration_s": 2.4,
+            "min_speed_ms": 0.126
+          }
+        ]
+      },
+      "attack_windows": 9,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.2573,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.545,
+          "benign_min_hb_m": 1.55,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 9,
+          "attack_min_gap_m": -9.63,
+          "attack_min_hb_m": -16.618,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 9,
+              "min_gap": -9.630091604609788,
+              "min_hb": -16.618445908575584,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 2.74254297156548,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.2573,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.545,
+          "benign_min_hb_m": 1.55,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 6.089,
+          "attack_min_hb_m": 2.848,
+          "detections": 27,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 1.011,
+          "revocations": 27,
+          "mean_rev_delay_s": 13.667,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.2066666666666659
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.7955555555555551
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 2.847782122018831,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.2573,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.545,
+          "benign_min_hb_m": 1.55,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 6.089,
+          "attack_min_hb_m": 3.345,
+          "detections": 36,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.869,
+          "revocations": 36,
+          "mean_rev_delay_s": 4.313,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.139999999999999
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.9966666666666669
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 6.089199906395109,
+              "min_hb": 3.344845777227393,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.307777777777778
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.2573,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 2.545,
+          "benign_min_hb_m": 1.55,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 5.868,
+          "attack_min_hb_m": 3.28,
+          "detections": 27,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.949,
+          "revocations": 27,
+          "mean_rev_delay_s": 13.663,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 5.86756209263455,
+              "min_hb": 3.279617772143401,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 5.86756209263455,
+              "min_hb": 3.279617772143401,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.9744444444444444
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 5.86756209263455,
+              "min_hb": 3.279617772143401,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.8411111111111107
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 5.86756209263455,
+              "min_hb": 3.279617772143401,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    },
+    "7": {
+      "tid": 28,
+      "benign_start_t_s": 0.0,
+      "benign_start_v_ms": 14.088,
+      "benign_duration_s": 905.3,
+      "later_low_speed": {
+        "episode_count": 0,
+        "total_low_speed_s": 0.0,
+        "min_speed_ms": 14.088,
+        "episodes": []
+      },
+      "attack_windows": 9,
+      "configs": {
+        "D0": {
+          "benign_n": 1,
+          "benign_hours": 0.2515,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 11.389,
+          "benign_min_hb_m": 5.609,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 9,
+          "attack_min_gap_m": -6.024,
+          "attack_min_hb_m": -13.393,
+          "detections": 0,
+          "detection_rate": 0.0,
+          "mean_det_delay_s": null,
+          "revocations": 0,
+          "mean_rev_delay_s": null,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 9.11004055936445,
+              "min_hb": 3.669389531911204,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 9,
+              "min_gap": -6.023970256439043,
+              "min_hb": -13.392968512296537,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.710876015479016,
+              "min_hb": 4.856922611449187,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 9.973303921170327,
+              "min_hb": 3.785936872539489,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA": {
+          "benign_n": 1,
+          "benign_hours": 0.2515,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 11.389,
+          "benign_min_hb_m": 5.609,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 9.973,
+          "attack_min_hb_m": 3.828,
+          "detections": 27,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.889,
+          "revocations": 27,
+          "mean_rev_delay_s": 14.874,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.799553215383526,
+              "min_hb": 5.080975507113602,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.739412372081574,
+              "min_hb": 4.869997926940432,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.6077777777777776
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.88196388018872,
+              "min_hb": 5.029436730421268,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 2.03
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 9.973303921170327,
+              "min_hb": 3.828439742626366,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        },
+        "CA+CUSUM+E": {
+          "benign_n": 1,
+          "benign_hours": 0.2515,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 11.389,
+          "benign_min_hb_m": 5.609,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 10.706,
+          "attack_min_hb_m": 4.039,
+          "detections": 36,
+          "detection_rate": 1.0,
+          "mean_det_delay_s": 1.863,
+          "revocations": 36,
+          "mean_rev_delay_s": 4.31,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.799553215383526,
+              "min_hb": 5.080975507113602,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.750903327609763,
+              "min_hb": 4.878937872746809,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.1288888888888881
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.805702660914562,
+              "min_hb": 5.137205659417136,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.0188888888888894
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.705641065249438,
+              "min_hb": 4.038910138482031,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 6.274444444444445
+            }
+          }
+        },
+        "CA+CBF": {
+          "benign_n": 1,
+          "benign_hours": 0.2515,
+          "benign_collisions": 0,
+          "benign_min_gap_m": 11.214,
+          "benign_min_hb_m": 6.05,
+          "false_revocations": 0,
+          "false_rev_per_hr": 0.0,
+          "attack_n": 36,
+          "attack_collisions": 0,
+          "attack_min_gap_m": 10.972,
+          "attack_min_hb_m": 5.447,
+          "detections": 27,
+          "detection_rate": 0.75,
+          "mean_det_delay_s": 0.815,
+          "revocations": 27,
+          "mean_rev_delay_s": 14.263,
+          "by_attack": {
+            "A1": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.972406962904302,
+              "min_hb": 5.500511241936476,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.030000000000001137
+            },
+            "A2": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 11.21409142145625,
+              "min_hb": 5.4472194493646,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 0.5744444444444442
+            },
+            "A3": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 10.996779741704131,
+              "min_hb": 5.53116037094448,
+              "detections": 9,
+              "det_rate": 1.0,
+              "mean_det_delay_s": 1.8399999999999999
+            },
+            "drift_0.4": {
+              "n": 9,
+              "collisions": 0,
+              "min_gap": 11.21409142145625,
+              "min_hb": 6.049959126482121,
+              "detections": 0,
+              "det_rate": 0.0,
+              "mean_det_delay_s": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "overall": {
+    "D0": {
+      "benign_n": 8,
+      "benign_hours": 2.9191,
+      "benign_collisions": 0,
+      "benign_min_gap_m": 2.48,
+      "benign_min_hb_m": 1.498,
+      "false_revocations": 0,
+      "false_rev_per_hr": 0.0,
+      "attack_n": 396,
+      "attack_collisions": 99,
+      "attack_min_gap_m": -9.853,
+      "attack_min_hb_m": -16.618,
+      "detections": 0,
+      "detection_rate": 0.0,
+      "mean_det_delay_s": null,
+      "revocations": 0,
+      "mean_rev_delay_s": null,
+      "by_attack": {
+        "A1": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 0,
+          "det_rate": 0.0,
+          "mean_det_delay_s": null
+        },
+        "A2": {
+          "n": 99,
+          "collisions": 99,
+          "min_gap": -9.852688525534404,
+          "min_hb": -16.618445908575584,
+          "detections": 0,
+          "det_rate": 0.0,
+          "mean_det_delay_s": null
+        },
+        "A3": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 0,
+          "det_rate": 0.0,
+          "mean_det_delay_s": null
+        },
+        "drift_0.4": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 2.442587492166713,
+          "detections": 0,
+          "det_rate": 0.0,
+          "mean_det_delay_s": null
+        }
+      }
+    },
+    "CA": {
+      "benign_n": 8,
+      "benign_hours": 2.9191,
+      "benign_collisions": 0,
+      "benign_min_gap_m": 2.48,
+      "benign_min_hb_m": 1.498,
+      "false_revocations": 0,
+      "false_rev_per_hr": 0.0,
+      "attack_n": 396,
+      "attack_collisions": 0,
+      "attack_min_gap_m": 5.655,
+      "attack_min_hb_m": 2.443,
+      "detections": 297,
+      "detection_rate": 0.75,
+      "mean_det_delay_s": 0.799,
+      "revocations": 297,
+      "mean_rev_delay_s": 14.285,
+      "by_attack": {
+        "A1": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 0.030000000000001137
+        },
+        "A2": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 0.37414141414141366
+        },
+        "A3": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 1.9933333333333332
+        },
+        "drift_0.4": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 2.442587492166713,
+          "detections": 0,
+          "det_rate": 0.0,
+          "mean_det_delay_s": null
+        }
+      }
+    },
+    "CA+CUSUM+E": {
+      "benign_n": 8,
+      "benign_hours": 2.9191,
+      "benign_collisions": 0,
+      "benign_min_gap_m": 2.48,
+      "benign_min_hb_m": 1.498,
+      "false_revocations": 0,
+      "false_rev_per_hr": 0.0,
+      "attack_n": 396,
+      "attack_collisions": 0,
+      "attack_min_gap_m": 5.655,
+      "attack_min_hb_m": 3.154,
+      "detections": 396,
+      "detection_rate": 1.0,
+      "mean_det_delay_s": 1.867,
+      "revocations": 396,
+      "mean_rev_delay_s": 4.324,
+      "by_attack": {
+        "A1": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 0.030000000000001137
+        },
+        "A2": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 0.11666666666666599
+        },
+        "A3": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 1.0497979797979802
+        },
+        "drift_0.4": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.6550063485021695,
+          "min_hb": 3.153755903092529,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 6.270404040404041
+        }
+      }
+    },
+    "CA+CBF": {
+      "benign_n": 8,
+      "benign_hours": 2.9191,
+      "benign_collisions": 0,
+      "benign_min_gap_m": 2.479,
+      "benign_min_hb_m": 1.496,
+      "false_revocations": 0,
+      "false_rev_per_hr": 0.0,
+      "attack_n": 396,
+      "attack_collisions": 0,
+      "attack_min_gap_m": 5.566,
+      "attack_min_hb_m": 3.131,
+      "detections": 297,
+      "detection_rate": 0.75,
+      "mean_det_delay_s": 0.772,
+      "revocations": 297,
+      "mean_rev_delay_s": 14.188,
+      "by_attack": {
+        "A1": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.566284286937567,
+          "min_hb": 3.1306406323299703,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 0.030000000000001137
+        },
+        "A2": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.566284286937567,
+          "min_hb": 3.1306406323299703,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 0.30767676767676744
+        },
+        "A3": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.566284286937567,
+          "min_hb": 3.1306406323299703,
+          "detections": 99,
+          "det_rate": 1.0,
+          "mean_det_delay_s": 1.977171717171717
+        },
+        "drift_0.4": {
+          "n": 99,
+          "collisions": 0,
+          "min_gap": 5.566284286937567,
+          "min_hb": 3.1306406323299703,
+          "detections": 0,
+          "det_rate": 0.0,
+          "mean_det_delay_s": null
+        }
+      }
+    }
+  }
+}

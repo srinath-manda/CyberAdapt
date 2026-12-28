@@ -1,5 +1,5 @@
 """Longitudinal platoon simulator for CyberAdapt evaluation (custom, Python). 8 vehicles, 100 s, dt=10 ms, 10 Hz V2X beacons."""
-import math, random
+import csv, math, os, random
 DT = 0.01; T = 100.0; N = 8
 V0, D0, H_NOM, H_FAIL = 14.0, 2.5, 0.6, 1.6
 KP, KD, KFF, TAU = 0.2, 0.7, 1.0, 0.1
@@ -39,20 +39,190 @@ def leader_profile(t, scen):
         if tt < 17.4375: return 1.0
         return a_base
     return a_base
+
+_TIME_UNIT_SCALE = {
+    "s": 1.0, "sec": 1.0, "secs": 1.0, "second": 1.0, "seconds": 1.0,
+    "ms": 1e-3, "us": 1e-6, "min": 60.0, "h": 3600.0, "hr": 3600.0,
+}
+_SPEED_UNIT_SCALE = {
+    "m/s": 1.0, "mps": 1.0, "m/s^2": None,
+    "km/h": 1.0 / 3.6, "kmh": 1.0 / 3.6, "kph": 1.0 / 3.6,
+    "mph": 0.44704,
+}
+
+
+def _zero_phase_lowpass(vals, dt, cutoff_hz):
+    """Apply a zero-phase normalized Hann FIR low-pass filter with odd reflection padding."""
+    if cutoff_hz is None or cutoff_hz <= 0.0 or len(vals) < 3:
+        return list(vals)
+    # Hann FIR -3 dB cutoff is approximately 1.0 / (2 * half_width * dt).
+    half_w = max(1, int(round(0.5 / (cutoff_hz * dt))))
+    half_w = min(half_w, len(vals) - 1)
+    weights = [0.5 * (1.0 + math.cos(math.pi * j / (half_w + 1))) for j in range(-half_w, half_w + 1)]
+    w_sum = sum(weights)
+    weights = [w_ / w_sum for w_ in weights]
+    n_pts = len(vals)
+    out = []
+    for i in range(n_pts):
+        acc = 0.0
+        for off, wt in zip(range(-half_w, half_w + 1), weights):
+            idx = i + off
+            if idx < 0:
+                val = 2.0 * vals[0] - vals[-idx]
+            elif idx >= n_pts:
+                val = 2.0 * vals[-1] - vals[2 * (n_pts - 1) - idx]
+            else:
+                val = vals[idx]
+            acc += wt * val
+        out.append(max(0.0, acc))
+    return out
+
+
+def load_leader_trace(
+    csv_path,
+    time_col="time",
+    speed_col="speed",
+    time_unit="s",
+    speed_unit="m/s",
+    skip_rows=0,
+    delimiter=",",
+    dt=DT,
+    max_gap=0.5,
+    filter_cutoff_hz=2.0,
+):
+    """Load, validate, resample, and low-pass differentiate a recorded leader speed CSV."""
+    if skip_rows < 0:
+        raise ValueError(f"skip_rows must be >= 0, got {skip_rows}")
+    if dt <= 0.0:
+        raise ValueError(f"dt must be > 0, got {dt}")
+    if max_gap <= 0.0:
+        raise ValueError(f"max_gap must be > 0, got {max_gap}")
+    t_key = str(time_unit).strip().lower()
+    v_key = str(speed_unit).strip().lower()
+    t_scale = _TIME_UNIT_SCALE.get(t_key)
+    v_scale = _SPEED_UNIT_SCALE.get(v_key)
+    if t_scale is None:
+        raise ValueError(f"Unsupported time_unit: {time_unit!r}")
+    if v_scale is None:
+        raise ValueError(f"Unsupported speed_unit: {speed_unit!r}")
+
+    t_vals, v_vals = [], []
+    with open(csv_path, "r", encoding="utf-8-sig", newline="") as fh:
+        for _ in range(skip_rows):
+            if fh.readline() == "":
+                raise ValueError(f"CSV ended before skip_rows={skip_rows} preamble lines")
+        reader = csv.reader(fh, delimiter=delimiter)
+        if isinstance(time_col, int) and isinstance(speed_col, int):
+            t_idx, v_idx = time_col, speed_col
+        else:
+            try:
+                header = [c.strip() for c in next(reader)]
+            except StopIteration as exc:
+                raise ValueError("CSV file has no header row after skipped lines") from exc
+            t_idx = time_col if isinstance(time_col, int) else (
+                header.index(time_col) if time_col in header else None
+            )
+            v_idx = speed_col if isinstance(speed_col, int) else (
+                header.index(speed_col) if speed_col in header else None
+            )
+            if t_idx is None:
+                raise ValueError(f"Time column {time_col!r} not found in header {header}")
+            if v_idx is None:
+                raise ValueError(f"Speed column {speed_col!r} not found in header {header}")
+
+        req_idx = max(t_idx, v_idx)
+        for row_num, row in enumerate(reader, start=skip_rows + 1):
+            if not row or all(not c.strip() for c in row):
+                continue
+            if len(row) <= req_idx:
+                raise ValueError(f"Row {row_num} has {len(row)} columns, expected > {req_idx}")
+            try:
+                tv = float(row[t_idx]) * t_scale
+                vv = float(row[v_idx]) * v_scale
+            except ValueError as exc:
+                raise ValueError(f"Non-numeric sample at row {row_num}") from exc
+            if not (math.isfinite(tv) and math.isfinite(vv)):
+                raise ValueError(f"Non-finite sample at row {row_num}: ({row[t_idx]!r}, {row[v_idx]!r})")
+            if vv < 0.0:
+                raise ValueError(f"Negative leader speed {vv} m/s at row {row_num}")
+            if t_vals:
+                gap_s = tv - t_vals[-1]
+                if gap_s <= 0.0:
+                    raise ValueError(f"Non-increasing timestamp at row {row_num}: {tv} <= {t_vals[-1]}")
+                if gap_s > max_gap + 1e-12:
+                    raise ValueError(
+                        f"Time gap {gap_s:.4f} s at row {row_num} exceeds max_gap={max_gap:.4f} s"
+                    )
+            t_vals.append(tv)
+            v_vals.append(vv)
+
+    if len(t_vals) < 2:
+        raise ValueError(f"Need at least 2 leader samples, got {len(t_vals)}")
+
+    t0 = t_vals[0]
+    t_rel = [tv - t0 for tv in t_vals]
+    raw_dur = t_rel[-1]
+    n_steps = int(math.floor(raw_dur / dt + 1e-9))
+    if n_steps < 1:
+        raise ValueError(f"Trace duration {raw_dur:.4f} s is shorter than one step dt={dt} s")
+
+    # Resample to uniform simulator grid via piecewise-linear interpolation.
+    v_grid = []
+    j = 0
+    last_j = len(t_rel) - 2
+    for step in range(n_steps + 1):
+        tg = step * dt
+        while j < last_j and t_rel[j + 1] < tg:
+            j += 1
+        t_a, t_b = t_rel[j], t_rel[j + 1]
+        alpha = max(0.0, min(1.0, (tg - t_a) / (t_b - t_a)))
+        v_grid.append(v_vals[j] + alpha * (v_vals[j + 1] - v_vals[j]))
+
+    v_filt = _zero_phase_lowpass(v_grid, dt, filter_cutoff_hz)
+    a_grid = [(v_filt[k + 1] - v_filt[k]) / dt for k in range(n_steps)]
+    return {
+        "dt": dt,
+        "duration": n_steps * dt,
+        "t": [k * dt for k in range(n_steps)],
+        "v0": float(v_filt[0]),
+        "v": v_filt,
+        "a": a_grid,
+        "n_raw": len(t_vals),
+        "raw_duration": raw_dur,
+        "time_col": time_col,
+        "speed_col": speed_col,
+        "time_unit": time_unit,
+        "speed_unit": speed_unit,
+        "filter_cutoff_hz": filter_cutoff_hz,
+        "max_gap": max_gap,
+    }
+
+
 def run(cfgname, scen, seed, trace=False, attack_injector=None,
         v0=None, num_vehicles=None, attacker_idx=None, cusum=False,
         cbf=False, channel=None, post_rev_headway=None, extra_attackers=None,
-        radar_guard=False, radar_spoof=None):
+        radar_guard=False, radar_spoof=None, leader_trace=None, leader_trace_opts=None):
     cfg = CFG[cfgname]; rnd = random.Random(seed)
-    _V0 = V0 if v0 is None else float(v0)
+    loaded_trace = None
+    if leader_trace is not None:
+        if isinstance(leader_trace, (str, os.PathLike)):
+            opts = dict(leader_trace_opts or {})
+            opts.setdefault("dt", DT)
+            loaded_trace = load_leader_trace(leader_trace, **opts)
+        elif isinstance(leader_trace, dict) and "a" in leader_trace and "v0" in leader_trace:
+            loaded_trace = leader_trace
+        else:
+            raise ValueError("leader_trace must be a CSV file path or dict returned by load_leader_trace()")
+    _V0 = (loaded_trace["v0"] if loaded_trace is not None else V0) if v0 is None else float(v0)
     _N = N if num_vehicles is None else int(num_vehicles)
     _ATK_I = 2 if attacker_idx is None else int(attacker_idx)
     _RX_I = _ATK_I + 1
     atk_set = {_ATK_I}
     if extra_attackers:
         atk_set.update(int(idx) for idx in extra_attackers)
-    n = int(T/DT)
-    x = [0.0]*_N; v = [_V0]*_N; a = [0.0]*_N; u = [0.0]*_N
+    n = len(loaded_trace["a"]) if loaded_trace is not None else int(T/DT)
+    a0_init = float(loaded_trace["a"][0]) if loaded_trace is not None else 0.0
+    x = [0.0]*_N; v = [_V0]*_N; a = [a0_init] + [0.0]*(_N - 1); u = [0.0]*_N
     d_init = D0 + H_NOM*_V0 + 0.0
     for i in range(_N): x[i] = -i*(d_init + 4.5)             # vehicle length 4.5 m
     VL = 4.5
@@ -64,14 +234,19 @@ def run(cfgname, scen, seed, trace=False, attack_injector=None,
     revoked = set(); rev_pending = {}; rev_at = {}; rev_time = None; first_det = None
     seqn = [0]*_N; atk_log = []; rec_for_replay = []
     minw = 1.0; w_hist_clean = []; sw_until = [0.0]*_N; viol_time = [-9.0]*_N
-    res = dict(min_gap=1e9, collision=False, vmin=1e9, peak_decel=0.0, peak_jerk=0.0, headway=[], first_det=None, rev=None, minw=1.0, ever_w_lt_half=False)
+    res = dict(min_gap=1e9, min_hb=1e9, collision=False, vmin=1e9, peak_decel=0.0, peak_jerk=0.0, headway=[], first_det=None, rev=None, rev_count=0, minw=1.0, ever_w_lt_half=False)
     u_prev = [0.0]*_N; a_prev_true = [0.0]*_N; t_atk_end = T
     next_beacon = 0.0; sh = 0.0
     hstate = [H_NOM]*_N
     weff = [1.0]*_N; tr = []
     tm = 55.0 if scen == "A4_replay" else 5.0
     for i in range(1, _N):
-        wp = dict(ts=-0.1, v=_V0, a=0.0, seq=0, cred=True, src=i-1, rx=0.0); lastp[i] = wp; prevp[i] = wp
+        wp = dict(ts=-0.1, v=_V0, a=(a0_init if i == 1 and loaded_trace is not None else 0.0), seq=0, cred=True, src=i-1, rx=0.0)
+        if i == 1 and loaded_trace is not None:
+            pp = dict(ts=-0.1, v=max(0.0, _V0 - a0_init * 0.1), a=a0_init, seq=0, cred=True, src=0, rx=0.0)
+            lastp[i] = wp; prevp[i] = pp
+        else:
+            lastp[i] = wp; prevp[i] = wp
         radar[i] = (d_init, _V0)
     for step in range(n):
         t = step*DT
@@ -206,7 +381,8 @@ def run(cfgname, scen, seed, trace=False, attack_injector=None,
                                 rad_fault[i] = True
                                 vrr = v_rel_from_gap + v[i]
                 radar[i] = (gap, vrr); vrad_hist[i].append((t, vrr)); vrad_hist[i] = [z_ for z_ in vrad_hist[i] if z_[0] > t - 1.0]
-        a_leader = leader_profile(t, scen); u[0] = a_leader
+        a_leader = loaded_trace["a"][step] if loaded_trace is not None else leader_profile(t, scen)
+        u[0] = a_leader
         for i in range(1, _N):
             gap, vrr = radar[i]
             lp = lastp[i]; stale = (lp is None) or (t - lp["rx"] > T_STALE)
@@ -261,6 +437,8 @@ def run(cfgname, scen, seed, trace=False, attack_injector=None,
             for i in range(1, _N):
                 g = x[i-1] - x[i] - VL
                 res["min_gap"] = min(res["min_gap"], g)
+                hb_true = g - 0.8 - 0.30*v[i] - max(0.0, v[i]*v[i] - max(0.0, v[i-1])*max(0.0, v[i-1])) / 14.0
+                res["min_hb"] = min(res["min_hb"], hb_true)
                 if g <= 0: res["collision"] = True
                 res["vmin"] = min(res["vmin"], v[i])
             if step % 10 == 0 and t >= max(30.0, tm):
@@ -269,6 +447,7 @@ def run(cfgname, scen, seed, trace=False, attack_injector=None,
     hw = res.pop("headway"); res["mean_headway"] = sum(hw)/len(hw) if hw else 0.0
     res["first_det"] = (first_det - T_ATK) if first_det else None
     res["rev"] = (rev_time - T_ATK) if rev_time else None
+    res["rev_count"] = len(rev_at)
     res["minw"] = minw
     if trace: res["trace"] = tr
     return res

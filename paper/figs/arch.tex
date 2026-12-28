@@ -1,0 +1,45 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\tikzset{
+ box/.style={draw=black!70,rounded corners=1.5pt,align=center,font=\footnotesize,inner sep=2.5pt,minimum height=7mm,line width=0.4pt},
+ cry/.style={box,fill=blue!7,draw=blue!55!black},
+ phy/.style={box,fill=green!8,draw=green!35!black},
+ io/.style={box,fill=black!5},
+ arr/.style={-{Stealth[length=1.6mm]},line width=0.4pt},
+ lab/.style={font=\scriptsize\itshape}
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=4mm and 5mm]
+\node[io] (tel) {Telemetry\\$v,a,t_s,\mathrm{seq}$};
+\node[cry,right=of tel] (tag) {H-PO tag\\epoch-bound};
+\node[cry,right=of tag] (tok) {ZK-TAT token\\$(C,e,s_1,s_2)$+cert};
+\draw[arr](tel)--(tag);\draw[arr](tag)--(tok);
+\node[cry,right=18mm of tok] (f) {Stage 1: Fresh.,\\MAC, seq};
+\node[cry,right=of f] (rv) {Revocation\\Bloom filter};
+\node[cry,right=of rv] (zk) {Cert + ZK\\verify};
+\node[cry,right=of zk] (hp) {H-PO\\match};
+\draw[arr](tok)--node[above,lab]{V2X packet}(f);
+\draw[arr](f)--(rv);\draw[arr](rv)--(zk);\draw[arr](zk)--(hp);
+\node[io,above=8mm of rv,xshift=8mm] (rej) {hard reject (not a score)};
+\draw[arr,dashed](rv.north)--++(0,3mm)-|(rej.south);
+\node[io,below=14mm of f,xshift=-4mm] (rad) {Radar\\$v_{\rm rad}$, gap + guard};
+\node[phy,right=6mm of rad] (chk) {Physical checks\\jerk, $\Delta v$, $\iota$, CUSUM};
+\node[phy,right=of chk] (sc) {Score $S$\\$\to$ weight $w$};
+\node[phy,right=of sc] (bl) {Blend $w\,$CACC\\$+(1-w)\,$ACC};
+\node[phy,right=of bl] (hw) {Headway\\$h(w),\,h_{\rm post}$};
+\draw[arr](rad)--(chk);\draw[arr](chk)--(sc);\draw[arr](sc)--(bl);\draw[arr](bl)--(hw);
+\draw[arr](hp.south)|-node[pos=0.2,right,lab]{accepted telemetry}(chk.north east);
+\node[phy,below=6mm of bl] (ctl) {Radar-CBF + limits\\$u \le u_{\rm CBF}$, jerk 3.8 $\to$ plant};
+\draw[arr](bl)--(ctl);\draw[arr](hw.south)|-(ctl.east);
+\node[cry,below=6mm of sc,xshift=-18mm] (rvk) {Trust-triggered\\revocation report};
+\draw[arr,dashed](sc)--(rvk);
+\node[font=\scriptsize\itshape,below=1mm of rvk,align=center] {stale or unrecoverable fault: radar-only ACC with $h_{\rm fail}$};
+\node[above=1mm of tok,font=\scriptsize\bfseries] {Sender OBU};
+\node[font=\scriptsize\bfseries,anchor=north west] at ($(f.south west)+(0,-1.5mm)$) {Receiver OBU: cryptographic gate};
+\node[font=\scriptsize\bfseries,anchor=south west] at ($(rad.north west)+(0,1mm)$) {Receiver OBU: cyber-physical layer};
+\end{tikzpicture}
+\end{document}

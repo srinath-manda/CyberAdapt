@@ -4,10 +4,24 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .kiro/
+
+# LaTeX build artifacts & Turnitin / Word drafts
 paper/*.aux
 paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.bbl
 paper/*.blg
+paper/*.docx
+paper/*.spl
+paper/plag*.pdf
+paper/compile.log
+
+# Third-party trajectory data & archives (not redistributed)
+data/
+*.zip
+
+# Excluded local docs, submission bundles & scratch sweeps
+docs/
+SUBMISSION/
 results/parameter_sweep_test/
