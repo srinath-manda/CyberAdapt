@@ -21,13 +21,13 @@
 \begin{document}
 \begin{frontmatter}
 \title{CyberAdapt: Cross-Layer Trust Framework Against Authenticated Insider Attacks in V2X Platooning}
-\author[cbit]{Srinath~Manda\corref{cor1}}
+\author{Srinath~Manda\corref{cor1}}
 \ead{mandasrinath16@gmail.com}
-\author[cbit]{Shivaram~More}
-\author[cbit]{P.~Vimala~Manohara~Ruth}
-\author[cbit]{Krishna~Koushik}
+\author{Shivaram~More}
+\author{P.~Vimala~Manohara~Ruth}
+\author{Krishna~Koushik}
 \cortext[cor1]{Corresponding author.}
-\address[cbit]{Department of Computer Science and Engineering (IoT and Cyber Security including Blockchain Technology), Chaitanya Bharathi Institute of Technology (A), Osman Sagar Rd, Kokapet, Gandipet, Hyderabad, Telangana 500075, India}
+\address{Department of Computer Science and Engineering (IoT and Cyber Security including Blockchain Technology), Chaitanya Bharathi Institute of Technology (A), Osman Sagar Rd, Kokapet, Gandipet, Hyderabad, Telangana 500075, India}
 
 \begin{abstract}
 Cooperative adaptive cruise control (CACC) uses the predecessor's V2X-reported acceleration, so a platoon member with valid keys can inject false kinematics that pass every signature check. A radar-based control barrier function (CBF) can protect spacing under bounded braking assumptions, but alone it still permits 3.17\,m/s$^2$ phantom braking and leaves the insider in the platoon. We present CyberAdapt (CA), which combines an authentication gate, a radar-verified trust supervisor with slew-limited headway control, and a CBF. With predecessor deceleration at most 7\,m/s$^2$, CA+CBF recorded no collisions in the tested scenarios; under a $-9$\,m/s$^2$ panic stop, 1 of 20 seeds collided. CA+CBF reduces false-brake peak deceleration from 3.17\,m/s$^2$ with CBF alone to 0.39\,m/s$^2$ and detects every nominal A1--A3 insider run. A separate drift-monitor extension without CBF combining a bounded cumulative sum (CUSUM) detector and energy-weighted moving average (CA+CUSUM+E) detects tested biases of 0.4--1.4\,m/s$^2$ in 0.46--21.4\,s with no false revocations in 60 benign runs. In simulations driven by recorded OpenACC leader motion (2.92\,h benign; 396 attack runs), core CA had no collisions or false revocations, and CA+CUSUM+E detected all attacks. Followers, radar, beacons and attacks were simulated.
